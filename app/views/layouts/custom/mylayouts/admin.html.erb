@@ -16,7 +16,7 @@
 
   <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">
 <div class="wrapper">
-  
+  <div id="popup"></div>
   <%= render 'layouts/custom/menus/nav'%>
   <%= render 'layouts/custom/menus/admin'%>
 
@@ -60,7 +60,7 @@
   <!-- Control Sidebar -->
   <aside class="control-sidebar control-sidebar-dark">
     <!-- Control sidebar content goes here -->
-    amir
+    <%= render "/api_doc" if current_user&.present? %>
   </aside>
   <!-- /.control-sidebar -->
 

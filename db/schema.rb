@@ -10,9 +10,36 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2020_06_25_090659) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_16_105248) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "delayed_jobs", force: :cascade do |t|
+    t.integer "priority", default: 0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.text "handler", null: false
+    t.text "last_error"
+    t.datetime "run_at"
+    t.datetime "locked_at"
+    t.datetime "failed_at"
+    t.string "locked_by"
+    t.string "queue"
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.index ["priority", "run_at"], name: "delayed_jobs_priority"
+  end
+
+  create_table "devices", force: :cascade do |t|
+    t.string "name"
+    t.integer "status", default: 0, null: false
+    t.string "webhook_url"
+    t.text "qr_code"
+    t.string "error"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_devices_on_user_id"
+  end
 
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
@@ -39,4 +66,21 @@ ActiveRecord::Schema[8.0].define(version: 2020_06_25_090659) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
+
+  create_table "wa_messages", force: :cascade do |t|
+    t.text "msg"
+    t.integer "status", default: 0, null: false
+    t.string "wa_number"
+    t.string "error"
+    t.bigint "device_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["device_id"], name: "index_wa_messages_on_device_id"
+    t.index ["user_id"], name: "index_wa_messages_on_user_id"
+  end
+
+  add_foreign_key "devices", "users"
+  add_foreign_key "wa_messages", "devices"
+  add_foreign_key "wa_messages", "users"
 end

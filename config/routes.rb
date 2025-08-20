@@ -1,4 +1,14 @@
 Rails.application.routes.draw do
+  resources :wa_messages
+  resources :devices do
+    member do
+      get :scan_qr
+    end
+  end
   devise_for :users
   root 'home#index'
+  get 'home/doc'
+  namespace :api do
+    resources :wa_messages
+  end
 end

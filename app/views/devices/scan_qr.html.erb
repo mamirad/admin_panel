@@ -1,0 +1,63 @@
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title" id='card-title'>Wait, QR is Loading...<%=image_tag 'loading.gif', width: '25px', height: '25px'%></h3>
+  </div>
+  <div id="qr" class="card-body">
+  <img id='qr_code' width="30%" height="auto" />
+  <label id='info'><%=image_tag 'loading2.gif', width: '50%', height: 'auto'%></label>
+  </div>
+</div>
+<script>
+async function addDevice() {
+  let qrLoaded = false;
+  let pollQr = setInterval(async () => {
+    console.log('triggering');
+    try {
+      const response = await fetch('<%=device_path(@device, format: :json)%>');
+      const device = await response.json();
+
+      // show QR code once
+      if (device.qr_code && !qrLoaded) {
+        document.getElementById("qr_code").src = device.qr_code;
+        document.getElementById("info").innerHTML = '';
+        document.getElementById('card-title').innerHTML = 'Scan the Qr Code'
+        qrLoaded = true;
+      }
+
+      // check status
+      if (device.status === "device_linked") {
+        clearInterval(pollQr);
+        document.getElementById("qr_code").src = '<%=asset_url('green_tick.gif')%>'
+        document.getElementById("info").innerHTML = '';
+        document.getElementById('card-title').innerHTML = 'Device Linked successfully'
+      }
+      else if (device.status === "device_scanned") {
+        clearInterval(pollQr);
+        document.getElementById('card-title').innerHTML = 'Device has been scanned successfully.'
+        document.getElementById("info").innerHTML = 'please wait a minute only ...';
+      }
+      // else if (device.status === "failed") {
+        // clearInterval(pollQr);
+        // clearTimeout(timeout);
+        //alert("❌ Linking failed. Please try again.");
+        //location.reload(); 
+      //}
+    } catch (err) {
+      console.error("Polling failed:", err);
+    }
+  }, 3000); // every 3 seconds
+  let timeout = setTimeout(() => {
+    if(device.status == 'device_pending'){
+      clearInterval(pollQr);
+      alert("⏳ Timeout: Reloading the page to retry.");
+      location.reload();
+
+    }
+  }, 50000); // 50,000 ms = 50 seconds
+}
+
+// 🚀 Run automatically when page loads
+document.addEventListener("DOMContentLoaded", () => {
+  addDevice();
+});
+</script>

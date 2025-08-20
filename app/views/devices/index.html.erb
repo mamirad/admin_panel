@@ -1,0 +1,59 @@
+<p style="color: green"><%= notice %></p>
+<!--<button type="button" class="btn btn-warning btn-xs" data-toggle="modal" data-target="#exampleModal" data-backdrop="static">
+            link
+          </button>
+-->
+<%#= render 'layouts/popup', id: 'exampleModal', title: 'QR Code', content: ''%>
+
+
+
+
+<!-- Main content -->
+    <section class="content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12">
+            <div class="card card-success">
+              <div class="card-header">
+                <h3 class="card-title"> <%=@devices.count%> Device(s)</h3>
+                <%= link_to "New device", new_device_path, class: 'btn btn-warning float-right' %>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                <div class="row mt-4">
+                  <%@devices.each do |device| %>
+                    <div class="col-sm-4 mb-4">
+                      <div class="position-relative p-3 bg-gray" style="height: 180px">
+                        <div class="ribbon-wrapper ribbon-lg">
+                          <div class="ribbon <%=status_color(device.status)%> text-lg">
+                            <%=device.status.sub('device_','').humanize%>
+                          </div>
+                        </div>
+                        ID# <%=device.id%> <br />
+                        Phone: <%=device.name.humanize%> 
+                        <br /> Total Msg: <%=device.wa_messages.count%> <br />
+                        <small>Created At: <%=device.created_at.strftime('%d-%m-%Y')%></small>
+                        <br>
+                        <small>webhook: <%=device.webhook_url%></small>
+                        <br>
+                        <div class="d-flex">
+                          <%= link_to "Show", device, class: 'btn btn-info btn-xs m-l' %> | 
+                          <%= link_to "link", scan_qr_device_path(device), class: 'btn btn-warning btn-xs' if device.device_pending?%> | 
+                          <%= button_to "Destroy", device, method: :delete ,class: 'btn btn-danger btn-xs'%>
+                        </div>
+                      </div>
+                    </div>
+                  <%end%>
+                </div>
+              </div>
+              <!-- /.card-body -->
+            </div>
+            <!-- /.card -->
+          </div>
+          <!-- /.col -->
+        </div>
+        <!-- /.row -->
+      </div>
+      <!-- /.container-fluid -->
+    </section>
+    <!-- /.content -->

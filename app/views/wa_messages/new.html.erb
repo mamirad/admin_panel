@@ -1,0 +1,11 @@
+<% content_for :title, "New wa message" %>
+
+<h1>New wa message</h1>
+
+<%= render "form", wa_message: @wa_message %>
+
+<br>
+
+<div>
+  <%= link_to "Back to wa messages", wa_messages_path %>
+</div>

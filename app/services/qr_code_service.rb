@@ -6,7 +6,7 @@ class QrCodeService < BaseService
   def call
     wait   = Selenium::WebDriver::Wait.new(timeout: 25)
     driver.get("https://web.whatsapp.com/")
-    sleep 1
+    sleep 20
     if driver.page_source.include?("Linked devices")
       puts "Headless mode is loading a fresh QR "
       qr_element = wait.until do
@@ -29,7 +29,7 @@ class QrCodeService < BaseService
       sleep 50
       
       begin
-        continue_btn = Selenium::WebDriver::Wait.new(timeout: 20).until do
+        continue_btn = Selenium::WebDriver::Wait.new(timeout: 50).until do
         driver.find_element(xpath: "//button//div[text()='Continue']") rescue nil
       end
         continue_btn.click if continue_btn

@@ -12,13 +12,11 @@ class BaseService
   end
 
   def setup_options
+    # "/home/deploy/wa_sms/wa_sessions/device-#{device.id}"
     user_data_dir = File.expand_path("~/.config/wa-google-chrome/device-#{device.id}")
-
-    profile_dir   = "profile #{device.id}"
 
     options = Selenium::WebDriver::Chrome::Options.new
     options.add_argument("--user-data-dir=#{user_data_dir}")
-    # options.add_argument("--profile-directory=#{profile_dir}")
     options.add_argument("--headless=new")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-gpu")

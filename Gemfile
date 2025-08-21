@@ -19,6 +19,7 @@ gem "breadcrumbs_on_rails"
 gem 'delayed_job_active_record'
 gem 'acts_as_tenant'
 gem 'selenium-webdriver'
+gem 'terser' # for es6 js
 
 # Use postgresql as the database for Active Record
 gem 'pg'

@@ -322,6 +322,8 @@ GEM
       sprockets (>= 3.0.0)
     ssrf_filter (1.3.0)
     stringio (3.1.7)
+    terser (1.2.6)
+      execjs (>= 0.3.0, < 3)
     thor (1.4.0)
     tilt (2.6.1)
     timeout (0.4.3)
@@ -389,6 +391,7 @@ DEPENDENCIES
   simple_form
   spring
   spring-watcher-listen
+  terser
   toastr-rails
   turbolinks
   uglifier

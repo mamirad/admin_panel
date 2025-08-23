@@ -1,155 +1,17 @@
 <div class="container-fluid">
   <div class="row">
-    <!-- Sidebar -->
-    <div class="col-md-3 col-lg-2 bg-dark text-white">
-      <div class="sticky-top">
-        <div class="d-flex flex-column p-3">
-          <h4 class="text-center mb-4 mt-2">
-            <i class="fas fa-comment-sms me-2"></i>WA API Docs
-          </h4>
-          <hr class="bg-white">
-          <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item">
-              <a href="#overview" class="nav-link text-white active">
-                <i class="fas fa-home me-2"></i>Overview
-              </a>
-            </li>
-            <li>
-              <a href="#authentication" class="nav-link text-white">
-                <i class="fas fa-key me-2"></i>Authentication
-              </a>
-            </li>
-            <li>
-              <a href="#send-message" class="nav-link text-white">
-                <i class="fas fa-paper-plane me-2"></i>Send Message
-              </a>
-            </li>
-            <li>
-              <a href="#get-status" class="nav-link text-white">
-                <i class="fas fa-info-circle me-2"></i>Get Status
-              </a>
-            </li>
-            <li>
-              <a href="#list-messages" class="nav-link text-white">
-                <i class="fas fa-list me-2"></i>List Messages
-              </a>
-            </li>
-            <li>
-              <a href="#error-codes" class="nav-link text-white">
-                <i class="fas fa-exclamation-circle me-2"></i>Error Codes
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
+    <%= render 'home/docs/side_bar' %>
 
     <!-- Main content -->
     <div class="col-md-9 col-lg-10 p-4">
-      <div class="row">
-        <div class="col-12">
-          <div class="p-4 bg-white rounded shadow-sm mb-4">
-            <h1 class="display-4 text-primary mb-4">WhatsApp Messages API</h1>
-            <p class="lead">A comprehensive guide to integrating with our WhatsApp messaging API using curl
-              commands.</p>
-            <hr class="my-4">
-            <p>This API allows you to send WhatsApp messages, check message status, and manage your messages
-              programmatically.</p>
-          </div>
-        </div>
-      </div>
+      <%= render 'home/docs/over_view' %>
+      <%= render 'home/docs/auth' %>
+      <%= render 'home/docs/sms/send_sms' %>
+      <%= render 'home/docs/sms/show_sms' %>
+      <%= render 'home/docs/sms/list_all_sms' %>
 
-      <!-- Overview Section -->
-      <div id="overview" class="p-4 bg-white rounded shadow-sm mb-4">
-        <h2 class="text-primary mb-4"><i class="fas fa-home me-2"></i>Overview</h2>
-        <p>The WhatsApp Messages API provides a simple way to send and manage WhatsApp messages programmatically. All
-          API endpoints require authentication and return JSON responses.</p>
 
-        <div class="alert alert-info">
-          <h5 class="alert-heading">Base URL</h5>
-          <p class="mb-0">All endpoints are relative to: <code>https://yourdomain.com/api</code></p>
-        </div>
-      </div>
 
-      <!-- Authentication Section -->
-      <div id="authentication" class="p-4 bg-white rounded shadow-sm mb-4">
-        <h2 class="text-primary mb-4"><i class="fas fa-key me-2"></i>Authentication</h2>
-        <p>This API uses Basic Authentication. Include your credentials in the Authorization header.</p>
-
-        <h4 class="mt-4">Header Format</h4>
-        <div class="bg-dark text-light p-3 rounded mb-3">
-          <code>Authorization: Basic base64(email:password)</code>
-        </div>
-
-        <h4 class="mt-4">Example with curl</h4>
-        <div class="bg-dark text-light p-3 rounded">
-                        <pre class="mb-0 text-light">curl -u "email@example.com:your_password" \
-  -H "Content-Type: application/json" \
-  https://yourdomain.com/api/wa_messages.json</pre>
-        </div>
-
-        <div class="alert alert-warning mt-4">
-          <h5 class="alert-heading">Important</h5>
-          <p class="mb-0">The <code>-u</code> flag in curl automatically encodes your credentials in base64 format.</p>
-        </div>
-      </div>
-
-      <!-- Send Message Section -->
-      <div id="send-message" class="p-4 bg-white rounded shadow-sm mb-4">
-        <h2 class="text-primary mb-4"><i class="fas fa-paper-plane me-2"></i>Send WhatsApp Message</h2>
-        <p>Send a WhatsApp message to the specified number.</p>
-
-        <div class="d-flex align-items-center mb-3">
-          <span class="badge bg-success me-2">POST</span>
-          <code>/wa_messages.json</code>
-        </div>
-
-        <h4 class="mt-4">Request Body</h4>
-        <div class="bg-dark text-light p-3 rounded mb-3">
-                        <pre class="mb-0 text-light">{
-  "wa_message": {
-    "msg": "string, required",
-    "wa_number": "string, required",
-    "device_id": "integer, required",
-    "template_name": "string, optional",
-    "recipient_name": "string, optional"
-  }
-}</pre>
-        </div>
-
-        <h4 class="mt-4">Example Request</h4>
-        <div class="bg-dark text-light p-3 rounded mb-3">
-                        <pre class="mb-0 text-light">curl -X POST https://yourdomain.com/api/wa_messages.json \
-  -u "user@example.com:password" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "wa_message": {
-      "msg": "Hello, this is a test message",
-      "wa_number": "923014965032",
-      "device_id": 1,
-      "template_name": "welcome_template",
-      "recipient_name": "John Doe"
-    }
-  }'</pre>
-        </div>
-
-        <h4 class="mt-4">Success Response (201 Created)</h4>
-        <div class="bg-dark text-light p-3 rounded mb-3">
-                        <pre class="mb-0 text-light">{
-  "success": true,
-  "message": "WhatsApp message sent successfully",
-  "data": {
-    "id": 123,
-    "msg": "Hello, this is a test message",
-    "wa_number": "923014965032",
-    "device_id": 1,
-    "status": "queued",
-    "created_at": "2025-08-20T10:16:36.000Z"
-  }
-}</pre>
-        </div>
-      </div>
 
       <!-- Get Status Section -->
       <div id="get-status" class="p-4 bg-white rounded shadow-sm mb-4">

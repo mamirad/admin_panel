@@ -59,10 +59,10 @@ class DevicesController < ApplicationController
 
   # DELETE /devices/1 or /devices/1.json
   def destroy
-    # profile = "profile #{@device.id}"
-    @device.destroy!
-    # folder_path = Rails.root.join('~/.config/wa-google-chrome',profile)
-    # FileUtils.rm_rf(folder_path)
+    path = File.expand_path("~/.config/wa-google-chrome/device-#{@device.id}")
+    deleted_dir = FileUtils.rm_rf(path)
+    @device.destroy! unless Dir.exist?(path)
+
 
     respond_to do |format|
       format.html { redirect_to devices_path, notice: "Device was successfully destroyed.", status: :see_other }

@@ -1,0 +1,22 @@
+<!-- Authentication Section -->
+<div id="authentication" class="p-4 bg-white rounded shadow-sm mb-4">
+  <h2 class="text-primary mb-4"><i class="fas fa-key me-2"></i>Authentication</h2>
+  <p>This API uses Basic Authentication. Include your credentials in the Authorization header.</p>
+
+  <h4 class="mt-4">Header Format</h4>
+  <div class="bg-dark text-light p-3 rounded mb-3">
+    <code>Authorization: Basic base64(email:password)</code>
+  </div>
+
+  <h4 class="mt-4">Example with curl</h4>
+  <div class="bg-dark text-light p-3 rounded">
+                        <pre class="mb-0 text-light">curl -u "email@example.com:your_password" \
+  -H "Content-Type: application/json" \
+  https://yourdomain.com/api/wa_messages.json</pre>
+  </div>
+
+  <div class="alert alert-warning mt-4">
+    <h5 class="alert-heading">Important</h5>
+    <p class="mb-0">The <code>-u</code> flag in curl automatically encodes your credentials in base64 format.</p>
+  </div>
+</div>

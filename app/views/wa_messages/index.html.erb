@@ -17,6 +17,7 @@
           <th>Number</th>
           <th>Created At</th>
           <th>Error</th>
+          <th>Files</th>
           <th>Action(s)</th>
         </tr>
       </thead>
@@ -30,6 +31,11 @@
             <td><%= wa_message.wa_number %> </td>
             <td><%= wa_message.created_at.strftime('%d-%m-%Y')%></td>
             <td><%= wa_message.error %> </td>
+            <td>
+              <%wa_message.wa_files.each do |img| %>
+                <%=link_to img.name, url_for(img)%>
+              <%end%>
+            </td>
             <td class="d-flex">
               <%= link_to "Show", wa_message, class: 'btn btn-info btn-xs m-l' %>
               <%= button_to "Destroy", wa_message, method: :delete ,class: 'btn btn-danger btn-xs'%>

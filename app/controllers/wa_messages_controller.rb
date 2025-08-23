@@ -65,6 +65,6 @@ class WaMessagesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def wa_message_params
-      params.expect(wa_message: [ :msg, :status, :wa_number, :device_id ])
+      params.expect(wa_message: [ :msg, :status, :wa_number, :device_id , wa_files:[] ])
     end
 end

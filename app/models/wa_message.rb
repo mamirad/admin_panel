@@ -3,6 +3,7 @@ class WaMessage < ApplicationRecord
   acts_as_tenant(:user)
   enum :status, [ :pending, :sent, :failed ]
   validates :msg,:wa_number, presence: true
+  has_many_attached :wa_files
 
   def process_sms
     SendSmsService.new(message: self, device: device).call

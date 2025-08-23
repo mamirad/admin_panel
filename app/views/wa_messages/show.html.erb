@@ -1,6 +1,9 @@
 <p style="color: green"><%= notice %></p>
 
 <%= render @wa_message %>
+<%@wa_message.wa_files.each do |img| %>
+  <%=link_to img.name, url_for(img)%>
+<%end%>
 
 <div>
   <%= link_to "Edit this wa message", edit_wa_message_path(@wa_message) %> |

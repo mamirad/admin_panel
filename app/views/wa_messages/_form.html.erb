@@ -18,6 +18,11 @@
     <%= form.label :device, style: "display: block" %>
     <%= form.select :device_id, options_for_select(Device.device_linked.map { |d| [d.name, d.id] }), {} , class: 'form-control' %>
   </div>
+
+  <div>
+    <%= form.label :wa_files, style: "display: block" %>
+     <%= form.file_field :wa_files , class: 'form-control', multiple: true%>
+  </div>
   
   <br>
   <div>

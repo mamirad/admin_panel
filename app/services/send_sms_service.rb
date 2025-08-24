@@ -5,11 +5,11 @@ class SendSmsService < BaseService
     @device = device
     super(device: device)
     ActiveStorage::Current.url_options = { host: 'http://167.86.102.171:8083' }
+    # ActiveStorage::Current.url_options = { host: 'http://localhost:3000' }
   end
 
   def call
     @wait   = Selenium::WebDriver::Wait.new(timeout: 20)
-    
     open_chat
     sleep 20
     inactive_device
@@ -35,20 +35,39 @@ class SendSmsService < BaseService
   end
 
   def simple_sms
+    puts "simple sms to #{message.wa_number}..."
     input_box = wait.until do
       driver.find_element(xpath: "//div[@contenteditable='true' and @data-tab='10']") rescue nil
     end
 
     input_box.send_keys(message.msg)
     input_box.send_keys(:enter)
+  rescue Exception => e
+    raise "simple_sms #{e.message}"
   end
 
   def sms_with_attachments
+    click_attachment_btn
+    files_attachment
+    sleep 30
+    send_attachment_btn
+  end
+
+  def click_attachment_btn
+    puts "click attachment to #{message.wa_number}..."
     attach_btn = wait.until do  
      driver.find_element(xpath: "//button[@title='Attach' and @data-tab='10']") rescue nil
     end
     attach_btn.click
-    file_inputs = driver.find_elements(css: "input[type='file']")
+  rescue Exception => e
+    raise "click_attachment_btn #{e.message}"
+  end
+
+  def files_attachment
+    puts "linking attachments #{message.wa_number}..."
+    file_inputs = wait.until do 
+      driver.find_elements(css: "input[type='file']")
+    end
     puts "Detected #{file_inputs.size} file input element(s)."
     doc_input = file_inputs.find { |el| el.attribute('accept') == "*/*" } || file_inputs.first
 
@@ -57,13 +76,18 @@ class SendSmsService < BaseService
     end
 
     doc_input.send_keys(file_paths.join("\n"))
+  rescue Exception => e
+    raise "files_attachment #{e.message}"
+  end
 
-    sleep 30
-
+  def send_attachment_btn
+    puts "attachment sent #{message.wa_number}..."
     send_btn = wait.until do
       driver.find_element(css: "span[data-icon='wds-ic-send-filled']")
     end
     send_btn.click
+  rescue Exception => e
+    raise "send_attachment_btn #{e.message}"
   end
 
   def download_file(url, filename)
@@ -76,6 +100,7 @@ class SendSmsService < BaseService
 
   def inactive_device
     if driver.page_source.include?("Linked devices")
+      puts "In active device #{message.wa_number}..."
       device.device_failed!
       raise 'Device is not active.'
     end

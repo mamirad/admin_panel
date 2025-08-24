@@ -9,9 +9,4 @@ class Device < ApplicationRecord
     QrCodeService.new(device: self).call
   end
   handle_asynchronously :new_setup
-
-  def recall_session
-    RefreshDevicesService.new(device: self).call
-  end
-  handle_asynchronously :recall_session
 end

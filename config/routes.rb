@@ -1,5 +1,9 @@
 Rails.application.routes.draw do
-  resources :wa_messages
+  resources :wa_messages do
+    member do
+      get :resend
+    end
+  end
   resources :devices do
     member do
       get :scan_qr

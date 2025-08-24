@@ -1,5 +1,5 @@
 class WaMessagesController < ApplicationController
-  before_action :set_wa_message, only: %i[ show edit update destroy ]
+  before_action :set_wa_message, only: %i[ show edit update destroy resend ]
 
   # GET /wa_messages or /wa_messages.json
   def index
@@ -54,6 +54,13 @@ class WaMessagesController < ApplicationController
     respond_to do |format|
       format.html { redirect_to wa_messages_path, notice: "Wa message was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
+    end
+  end
+
+  def resend
+    @wa_message.process_sms
+    respond_to do |format|
+      format.html { redirect_to @wa_message, notice: "Wa message was successfully resend.", status: :see_other }
     end
   end
 

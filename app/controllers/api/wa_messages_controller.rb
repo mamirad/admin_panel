@@ -1,4 +1,6 @@
 class Api::WaMessagesController < ActionController::API
+  include ActionController::HttpAuthentication::Basic::ControllerMethods
+
   before_action :authenticate_api_user!
   before_action :set_wa_message, only: %i[ show edit update destroy ]
   set_current_tenant_through_filter
@@ -33,16 +35,12 @@ class Api::WaMessagesController < ActionController::API
   end
 
   def authenticate_api_user!
-    auth_header = request.headers['Authorization']
-
-    if auth_header && auth_header.start_with?('Basic ')
-      encoded_credentials = auth_header.split(' ', 2).last
-      decoded_credentials = Base64.decode64(encoded_credentials)
-      email, password = decoded_credentials.split(':', 2)
+    authenticate_or_request_with_http_basic do |email, password|
       user = User.find_by(email: email)
-      return render json: 'Invalid email or password.', status: :unprocessable_entity if user.blank?
-      return render json: 'Invalid email or password.', status: :unprocessable_entity unless user.valid_password?(password)
-      set_current_tenant(user)
+      user_authorized = user&.valid_password?(password)
+      return set_current_tenant(user) if user_authorized
+
+      render json: 'Invalid email or password. Try again', status: :unprocessable_entity
     end
   end
 end

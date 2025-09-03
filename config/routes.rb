@@ -1,5 +1,4 @@
 Rails.application.routes.draw do
-  resources :contacts
   resources :campaigns do
     member do
       get :run
@@ -19,6 +18,5 @@ Rails.application.routes.draw do
   root 'home#index'
   get 'home/doc'
   namespace :api do
-    resources :wa_messages
-  end
+    end
 end

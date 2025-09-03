@@ -1,5 +1,0 @@
-<% if @device.errors.present? %>
-  $('#errors').html("<%= j render '/display_errors',resource: @device %>");
-<% else %>
-  window.location.href = "<%= scan_qr_device_path(@device) %>";
-<% end %>

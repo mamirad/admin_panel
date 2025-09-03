@@ -4,6 +4,7 @@ class WaMessagesController < ApplicationController
   # GET /wa_messages or /wa_messages.json
   def index
     @wa_messages = WaMessage.all.order(id: :desc)
+    @wa_messages = WaMessages::IndexService.new(scope:@wa_messages, params: params).call
   end
 
   # GET /wa_messages/1 or /wa_messages/1.json

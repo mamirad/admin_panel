@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_23_080745) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_27_111341) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,37 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_23_080745) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "campaign_contacts", force: :cascade do |t|
+    t.bigint "campaign_id", null: false
+    t.bigint "contact_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id"], name: "index_campaign_contacts_on_campaign_id"
+    t.index ["contact_id"], name: "index_campaign_contacts_on_contact_id"
+    t.index ["user_id"], name: "index_campaign_contacts_on_user_id"
+  end
+
+  create_table "campaigns", force: :cascade do |t|
+    t.string "name"
+    t.string "description"
+    t.text "msg"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_campaigns_on_user_id"
+  end
+
+  create_table "contacts", force: :cascade do |t|
+    t.string "name"
+    t.string "phone"
+    t.string "city"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_contacts_on_user_id"
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
@@ -100,17 +131,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_23_080745) do
     t.integer "status", default: 0, null: false
     t.string "wa_number"
     t.string "error"
-    t.bigint "device_id", null: false
+    t.integer "device_id"
+    t.integer "campaign_id"
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["device_id"], name: "index_wa_messages_on_device_id"
     t.index ["user_id"], name: "index_wa_messages_on_user_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "campaign_contacts", "campaigns"
+  add_foreign_key "campaign_contacts", "contacts"
+  add_foreign_key "campaign_contacts", "users"
+  add_foreign_key "campaigns", "users"
+  add_foreign_key "contacts", "users"
   add_foreign_key "devices", "users"
-  add_foreign_key "wa_messages", "devices"
   add_foreign_key "wa_messages", "users"
 end

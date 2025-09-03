@@ -1,0 +1,71 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Campaigns" %>
+<!-- Main content -->
+    <section class="content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12">
+            <div class="card card-default">
+              <div class="card-header">
+                <h3 class="card-title"> Total Campaigns <%=@campaigns.count%></h3>
+                <%= link_to "New campaign", new_campaign_path, class: 'btn btn-warning float-right' %>
+              </div>
+              <!-- /.card-header -->
+              <div class="card-body">
+                <div class="row mt-4">
+                  <%@campaigns.each do |campaign| %>
+                    <div class="col-sm-4 mb-4">
+                      <div class="position-relative p-3 bg-gray" style="height: 180px">
+                        <div class="ribbon-wrapper ribbon-lg">
+                          <div class="ribbon text-lg bg-success">
+                             ID:<%=campaign.id%>
+                          </div>
+                        </div>
+                        <div>
+                          <a href="<%=contacts_path(campaign_id: campaign)%>">
+                            <span class="right badge badge-info">Contacts:<%=campaign.contacts.count%>
+                            </span>
+                          </a>
+                          <br>
+                          <a href="<%=wa_messages_path(campaign_id: campaign)%>">
+                            <span class="right badge badge-primary">SMS:<%=campaign.wa_messages.count%></span>
+                          </a>
+                          <a href="<%=wa_messages_path(campaign_id: campaign, status: 'pending')%>">
+                            <span class="right badge badge-warning">Pending:<%=campaign.wa_messages.pending.count%></span>
+                          </a>
+                          <a href="<%=wa_messages_path(campaign_id: campaign, status: 'sent')%>">
+                            <span class="right badge badge-success">Sent:<%=campaign.wa_messages.sent.count%></span>
+                          </a>
+                          <a href="<%=wa_messages_path(campaign_id: campaign, status: 'failed')%>">
+                            <span class="right badge badge-danger">Failed:<%=campaign.wa_messages.failed.count%></span>
+                          </a>
+                          
+                        </div>
+                        
+                        <small>Created At: <%=campaign.created_at.strftime('%d-%m-%Y')%></small>
+                        <br>
+                        <br>
+                        <div class="d-flex">
+                          <%= link_to "Show", campaign, class: 'btn btn-info btn-xs m-l' %> | 
+                          <%= link_to "Run", run_campaign_path(campaign), class: 'btn btn-warning btn-xs m-l' %> |
+                          <%= button_to "Destroy", campaign, method: :delete ,class: 'btn btn-danger btn-xs'%>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+              <!-- /.card-body -->
+            </div>
+            <!-- /.card -->
+          </div>
+          <!-- /.col -->
+        </div>
+        <!-- /.row -->
+      </div>
+      <!-- /.container-fluid -->
+    </section>
+    <!-- /.content -->
+
+<%= link_to "New campaign", new_campaign_path %>

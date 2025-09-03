@@ -1,27 +1,27 @@
 require "open-uri"
 class SendSmsService < BaseService
-  def initialize(message:, device:)
+  def initialize(message:, device:nil)
     @message = message
-    @device = device
+    @device = device || Device.device_linked.last
     super(device: device)
     ActiveStorage::Current.url_options = { host: 'http://167.86.102.171:8083' }
     # ActiveStorage::Current.url_options = { host: 'http://localhost:3000' }
   end
 
   def call
-    @wait   = Selenium::WebDriver::Wait.new(timeout: 20)
+    @wait   = Selenium::WebDriver::Wait.new(timeout: 50)
     open_chat
-    inactive_device
+    # inactive_device
     simple_sms
     sms_with_attachments  unless message.wa_files.count == 0
-    human_delay(60, 70)
+    # human_delay(60, 70)
     update_sms_status
-
     rescue Exception => e
       puts "Exception #{e.message}"
       message.error = e.message
       message.failed!
     ensure
+      human_delay(2, 5)
       driver.quit
   end
 
@@ -31,13 +31,13 @@ class SendSmsService < BaseService
   def open_chat
     puts "opening chat to #{message.wa_number}..."
     driver.get("https://web.whatsapp.com/send?phone=#{message.wa_number}")
-    human_delay(20, 30)
-    human_scroll(rand(1..3))
-    human_mouse_wiggle
   end
 
   def simple_sms
     puts "simple sms to #{message.wa_number}..."
+    human_delay(1, 5)
+    human_scroll(rand(1..3))
+    human_mouse_wiggle
     input_box = wait.until do
       driver.find_element(xpath: "//div[@contenteditable='true' and @data-tab='10']") rescue nil
     end
@@ -52,7 +52,7 @@ class SendSmsService < BaseService
   def sms_with_attachments
     click_attachment_btn
     files_attachment
-    human_delay(25, 35)
+    human_delay(5, 10)
     send_attachment_btn
   end
 
@@ -101,44 +101,52 @@ class SendSmsService < BaseService
     end
     file_path
   end
-
   def inactive_device
-    if driver.page_source.include?("Linked devices")
-      puts "In active device #{message.wa_number}..."
-      device.device_failed!
-      raise 'Device is not active.'
+    wait.until do
+      driver.page_source.include?("Linked devices")
     end
+
+    puts "Inactive device for #{message.wa_number}..."
+    device.device_failed!
+    raise 'Device is not active.'
+  rescue Selenium::WebDriver::Error::TimeoutError
+    puts "Device is active for #{message.wa_number}."
   end
+
 
   def update_sms_status
     last_msg = wait.until do
       driver.find_elements(xpath: "//div[contains(@class,'message-out')]").last
     end
 
-    # Find the status icon inside the last sent message
-    status_icon = last_msg.find_element(css: "span[data-icon]").attribute("data-icon")
-    puts "✅ Sent to #{status_icon}"
-    case status_icon
-    when "msg-time"
-      message.failed!
-    when "msg-check"
-      message.sent!
-    when "msg-dblcheck"
-      message.sent!
-    when "msg-dblcheck-ack"
-      message.sent!
-    when "document-PNG-icon"
-      message.sent!
-    when "document-JPE-icon"
-      message.sent!
-    when "document-PDF-icon"
-      message.sent!
-    when "tail-out"
-      message.sent!
-    when "document-WEB-icon"
-      message.sent!
-    else
-      raise "update sms status #{status_icon} not found."
+    timeout = 30 
+    interval = 2
+    start_time = Time.now
+
+
+    loop do
+      status_icon = last_msg.find_element(css: "span[data-icon]").attribute("data-icon")
+      puts "ℹ️ Current status for #{message.wa_number}: #{status_icon}"
+
+      case status_icon
+        when "msg-time"
+          # still pending, keep waiting
+        when "msg-check", "msg-dblcheck", "msg-dblcheck-ack",
+          "document-PNG-icon", "document-JPE-icon",
+          "document-PDF-icon", "document-WEB-icon",
+          "tail-out"
+          message.sent!
+          puts "✅ Sent (#{status_icon})"
+        return
+      else
+        puts "⚠️ Unknown status: #{status_icon}"
+      end
+
+      break if Time.now - start_time > timeout
+      sleep interval
     end
+
+    message.failed!
+    puts "❌ Message failed or status not updated within #{timeout}s"
   end
 end

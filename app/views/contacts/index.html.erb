@@ -1,0 +1,44 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Contacts" %>
+
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">contacts</h3>
+  </div>
+
+  <div id="contacts" class="card-body">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>name</th>
+          <th>phone</th>
+          <th>city</th>
+          <th>Campaign(s)</th>
+          <th>Action(s)</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <% @contacts.each do |contact| %>
+          <tr>
+            <td><%= contact.name %></td>
+            <td><%= contact.phone %></td>
+            <td><%= contact.city %> </td>
+            <td>
+              <%contact.campaigns.each do |campaign| %>
+                <%=link_to campaign.name, campaigns_path(campaign_id: campaign) %>
+              <%end%> 
+            </td>
+            <td><%= contact.created_at.strftime('%d-%m-%Y')%></td>
+            <td class="d-flex">
+              <%= link_to "Show", contact, class: 'btn btn-info btn-xs m-l' %>
+              <%= button_to "Destroy", contact, method: :delete ,class: 'btn btn-danger btn-xs'%>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%= link_to "New contact", new_contact_path %>

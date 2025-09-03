@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  resources :contacts
+  resources :campaigns do
+    member do
+      get :run
+    end
+  end
   resources :wa_messages do
     member do
       get :resend

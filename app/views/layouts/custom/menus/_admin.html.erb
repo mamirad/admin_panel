@@ -1,146 +1,196 @@
 <!-- Main Sidebar Container -->
-  <aside class="main-sidebar sidebar-dark-primary elevation-4">
-    <!-- Brand Logo -->
-    <a href="index3.html" class="brand-link">
-      <!--
-      <img src="dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
-      -->
-      <span class="brand-text font-weight-light">Accounts System</span>
-    </a>
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+  <!-- Brand Logo -->
+  <a href="index3.html" class="brand-link">
+    <!--
+    <img src="dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+    -->
+    <span class="brand-text font-weight-light">Accounts System</span>
+  </a>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
-      <!-- Sidebar user panel (optional) -->
-      <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-        <div class="image">
-          <!--
-          <img src="dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
-          -->
-        </div>
-        <div class="info">
-          <a href="#" class="d-block"><%=current_user&.email%></a>
-        </div>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <!-- Sidebar user panel (optional) -->
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+      <div class="image">
+        <!--
+        <img src="dist/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image">
+        -->
       </div>
-
-      <!-- Sidebar Menu -->
-      <nav class="mt-2">
-        <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-          <!-- Add icons to the links using the .nav-icon class
-               with font-awesome or any other icon font library -->
-          <li class="nav-item has-treeview" id='devices_menu'>
-            <a href="#" class="nav-link active">
-              <i class="nav-icon  fas fa-mobile"></i>
-              <p>
-                Accounts(s)
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="/accounts/new" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>New Account</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="/accounts" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>My Account(s)</p>
-                </a>
-              </li>
-            </ul>
-          </li>
-          <li class="nav-item has-treeview" id='devices_menu'>
-            <a href="#" class="nav-link active">
-              <i class="nav-icon  fas fa-mobile"></i>
-              <p>
-                products(s)
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="/products/new" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>New product</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="/products" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>My product(s)</p>
-                </a>
-              </li>
-            </ul>
-          </li>
-          <li class="nav-item has-treeview" id='devices_menu'>
-            <a href="#" class="nav-link active">
-              <i class="nav-icon  fas fa-mobile"></i>
-              <p>
-                tax rates(s)
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="/tax_rates/new" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>New tax rate</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="/tax_rates" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>My tax rate(s)</p>
-                </a>
-              </li>
-            </ul>
-          </li>
-           <li class="nav-item has-treeview" id='devices_menu'>
-            <a href="#" class="nav-link active">
-              <i class="nav-icon  fas fa-mobile"></i>
-              <p>
-                Expense(s)
-                <i class="right fas fa-angle-left"></i>
-              </p>
-            </a>
-            <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="/expenses/new" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>New Expense</p>
-                </a>
-              </li>
-              <li class="nav-item">
-                <a href="/expenses" class="nav-link">
-                  <i class="far fas fa-mobile nav-icon"></i>
-                  <p>My Expense(s)</p>
-                </a>
-              </li>
-            </ul>
-          </li>
-          <li class="nav-item">
-            <a href="<%#=new_wa_message_path%>" class="nav-link">
-              <i class="nav-icon fas fa-th"></i>
-              <p>
-                Single SMS
-                <span class="right badge badge-danger">New</span>
-              </p>
-            </a>
-          </li>
-          <li class="nav-header">DOCUMENTATION</li>
-          <li class="nav-item">
-            <a href="/home/doc" class="nav-link">
-              <i class="nav-icon fas fa-calendar-alt"></i>
-              <p>
-                Read
-                <span class="badge badge-info right">New</span>
-              </p>
-            </a>
-          </li>
-        </ul>
-      </nav>
-      <!-- /.sidebar-menu -->
+      <div class="info">
+        <a href="#" class="d-block"><%= current_user&.email %></a>
+      </div>
     </div>
-    <!-- /.sidebar -->
-  </aside>
+
+    <!-- Sidebar Menu -->
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <!-- Add icons to the links using the .nav-icon class
+             with font-awesome or any other icon font library -->
+        <li class="nav-item has-treeview" id='accounts'>
+          <a href="#" class="nav-link active">
+            <i class="nav-icon  fas fa-mobile"></i>
+            <p>
+              Accounts(s)
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/accounts/new" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>New Account</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/accounts" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>My Account(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item has-treeview" id='customers'>
+          <a href="#" class="nav-link active">
+            <i class="nav-icon  fas fa-mobile"></i>
+            <p>
+              Customer(s)
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/customers/new" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>New Customer</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/customers" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>My Customer(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li class="nav-item has-treeview" id='products'>
+          <a href="#" class="nav-link active">
+            <i class="nav-icon  fas fa-mobile"></i>
+            <p>
+              products(s)
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/products/new" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>New product</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/products" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>My product(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item has-treeview" id='tax_rates'>
+          <a href="#" class="nav-link active">
+            <i class="nav-icon  fas fa-mobile"></i>
+            <p>
+              tax rates(s)
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/tax_rates/new" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>New tax rate</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/tax_rates" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>My tax rate(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item has-treeview" id='expenses'>
+          <a href="#" class="nav-link active">
+            <i class="nav-icon  fas fa-mobile"></i>
+            <p>
+              Expense(s)
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/expenses/new" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>New Expense</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/expenses" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>My Expense(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item has-treeview" id='vouchers'>
+          <a href="#" class="nav-link active">
+            <i class="nav-icon  fas fa-mobile"></i>
+            <p>
+              Voucher(s)
+              <i class="right fas fa-angle-left"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="/vouchers/new" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>New Voucher</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/vouchers" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>My Voucher(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item">
+          <a href="<%#=new_wa_message_path%>" class="nav-link">
+            <i class="nav-icon fas fa-th"></i>
+            <p>
+              Single SMS
+              <span class="right badge badge-danger">New</span>
+            </p>
+          </a>
+        </li>
+        <li class="nav-header">DOCUMENTATION</li>
+        <li class="nav-item">
+          <a href="/home/doc" class="nav-link">
+            <i class="nav-icon fas fa-calendar-alt"></i>
+            <p>
+              Read
+              <span class="badge badge-info right">New</span>
+            </p>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <!-- /.sidebar-menu -->
+  </div>
+  <!-- /.sidebar -->
+</aside>
+<script !src="">
+  $('#<%=controller_name %>').addClass('menu-open');
+</script>

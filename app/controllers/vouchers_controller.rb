@@ -13,6 +13,8 @@ class VouchersController < ApplicationController
   # GET /vouchers/new
   def new
     @voucher = Voucher.new
+    @voucher.voucher_code = Time.now.to_i
+    @voucher.date_at = Time.now
   end
 
   # GET /vouchers/1/edit

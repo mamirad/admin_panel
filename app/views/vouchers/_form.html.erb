@@ -11,51 +11,48 @@
       </ul>
     </div>
   <% end %>
-    <div class="mb-3">
+  <div class="mb-3">
     <%= form.label :voucher_type, class: "form-label" %>
     <%= form.select :voucher_type, options_for_select(Voucher.voucher_types, voucher.voucher_type), {}, class: "form-control" %>
   </div>
   <div class="row">
     <div class="col-md-6">
-        <div class="mb-3">
-    <%= form.label :voucher_code, class: "form-label" %>
-    <%= form.text_field :voucher_code, class: "form-control", placeholder: "Enter voucher code" %>
-  </div>
+      <div class="mb-3">
+        <%= form.label :voucher_code, class: "form-label" %>
+        <%= form.text_field :voucher_code, class: "form-control", placeholder: "Enter voucher code" %>
+      </div>
     </div>
     <div class="col-md-6">
-        <div class="mb-3">
-    <%= form.label :date_at, "Voucher Date", class: "form-label" %>
-    <%= form.date_field :date_at, class: "form-control" %>
-  </div>
+      <div class="mb-3">
+        <%= form.label :date_at, "Voucher Date", class: "form-label" %>
+        <%= form.date_field :date_at, class: "form-control" %>
+      </div>
     </div>
   </div>
 
 
-<div class="row">
-  <div class="col-md-4">
-    
-  <div class="mb-3">
-    <%= form.label :detail, "Account", class: "form-label" %>
-    <%= form.select :account, options_for_select(Plutus::Account.all.map{|acc|[acc.name, acc.id]}), {}, class: "form-control select2" %>
-  </div>
-  </div>
-  <div class="col-md-4">
+  <div class="row">
+    <div class="col-md-4">
+
       <div class="mb-3">
-    <%= form.label :amount, class: "form-label" %>
-    <%= form.number_field :amount, step: "0.01", class: "form-control", placeholder: "Enter amount" %>
-  </div>
-  </div>
-  <div class="col-md-4">
+        <%= form.label :detail, "Account", class: "form-label" %>
+        <%= form.select :account, options_for_select(Plutus::Account.all.map { |acc| [acc.name, acc.id] }), {}, class: "form-control select2" %>
+      </div>
+    </div>
+    <div class="col-md-4">
       <div class="mb-3">
-    <%= form.label :status, class: "form-label" %>
-      <%= form.select :status, options_for_select(Voucher.statuses, voucher.status), {}, class: "form-control" %>
+        <%= form.label :amount, class: "form-label" %>
+        <%= form.number_field :amount, step: "0.01", class: "form-control", placeholder: "Enter amount" %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="mb-3">
+        <%= form.label :status, class: "form-label" %>
+        <%= form.select :status, options_for_select(Voucher.statuses, voucher.status), {}, class: "form-control" %>
+      </div>
+
+    </div>
   </div>
-
-  </div>
-</div>
-
-
-
   <div class="mb-3">
     <%= form.label :voucherable_id, "Associated Record ID", class: "form-label" %>
     <%= form.number_field :voucherable_id, class: "form-control", placeholder: "Enter associated record ID if any" %>

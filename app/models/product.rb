@@ -21,7 +21,7 @@ class Product < ApplicationRecord
 	end
 
 	def persist_platus_entries
-		acc_id = category == 'raw_material' 5 : 7
+		acc_id = category == 'raw_material' ?  5 : 7
 		total_amt = qty_on_hand * cost_price
 		credit = Plutus::Account.find(credit_from)
 		debit = Plutus::Account.find(acc_id)
@@ -32,6 +32,6 @@ class Product < ApplicationRecord
                   {account: debit, amount: total_amt}],
                 credits: [
                   {account: credit, amount: total_amt}])
-		entity.save!
+		entry.save!
 	end
 end

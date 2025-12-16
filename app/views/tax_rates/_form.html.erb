@@ -10,38 +10,49 @@
       </ul>
     </div>
   <% end %>
-
-  <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name, class: 'form-control' %>
+  <div class="row">
+    <div class="col-md-4">
+      <div>
+        <%= form.label :name, style: "display: block" %>
+        <%= form.text_field :name, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <%= form.label :code, style: "display: block" %>
+        <%= form.text_field :code, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <%= form.label :rate, style: "display: block" %>
+        <%= form.text_field :rate, class: 'form-control' %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :code, style: "display: block" %>
-    <%= form.text_field :code, class: 'form-control' %>
-  </div>
 
-  <div>
-    <%= form.label :rate, style: "display: block" %>
-    <%= form.text_field :rate, class: 'form-control' %>
+  <div class="row">
+    <div class="col-md-4">
+      <div>
+        <%= form.label :tax_type, style: "display: block" %>
+        <%= form.select :tax_type, options_for_select(TaxRate.tax_types.keys), {}, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <%= form.label :status, style: "display: block" %>
+        <%= form.select :status, options_for_select(TaxRate.statuses.keys), {}, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <%= form.label :detail, style: "display: block" %>
+        <%= form.textarea :detail, class: 'form-control' %>
+      </div>
+    </div>
   </div>
-
-  <div>
-    <%= form.label :tax_type, style: "display: block" %>
-      <%= form.select :tax_type, options_for_select(TaxRate.tax_types.keys), {}, class: 'form-control' %>
-  </div>
-
-  <div>
-    <%= form.label :detail, style: "display: block" %>
-    <%= form.textarea :detail, class: 'form-control' %>
-  </div>
-
-  <div>
-    <%= form.label :status, style: "display: block" %>
-    <%= form.select :status, options_for_select(TaxRate.statuses.keys), {}, class: 'form-control' %>
-  </div>
-
-  <div>
+  <div class="mt-3">
     <%= form.submit %>
   </div>
 <% end %>

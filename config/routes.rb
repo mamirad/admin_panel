@@ -1,22 +1,11 @@
 Rails.application.routes.draw do
-  resources :campaigns do
-    member do
-      get :run
-    end
-  end
-  resources :wa_messages do
-    member do
-      get :resend
-    end
-  end
-  resources :devices do
-    member do
-      get :scan_qr
-    end
-  end
+  resources :customers
+  resources :vouchers
+  resources :expenses
+  resources :tax_rates
+  resources :products
+  resources :accounts, only: [:index, :new, :create]
   devise_for :users
   root 'home#index'
   get 'home/doc'
-  namespace :api do
-    end
 end

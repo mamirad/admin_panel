@@ -10,29 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_27_111341) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_16_091148) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "active_storage_attachments", force: :cascade do |t|
-    t.string "name", null: false
-    t.string "record_type", null: false
-    t.bigint "record_id", null: false
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
     t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
   create_table "active_storage_blobs", force: :cascade do |t|
-    t.string "key", null: false
-    t.string "filename", null: false
-    t.string "content_type"
-    t.text "metadata"
-    t.string "service_name", null: false
     t.bigint "byte_size", null: false
     t.string "checksum"
+    t.string "content_type"
     t.datetime "created_at", null: false
+    t.string "filename", null: false
+    t.string "key", null: false
+    t.text "metadata"
+    t.string "service_name", null: false
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
@@ -42,83 +42,121 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_111341) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "campaign_contacts", force: :cascade do |t|
-    t.bigint "campaign_id", null: false
-    t.bigint "contact_id", null: false
-    t.bigint "user_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["campaign_id"], name: "index_campaign_contacts_on_campaign_id"
-    t.index ["contact_id"], name: "index_campaign_contacts_on_contact_id"
-    t.index ["user_id"], name: "index_campaign_contacts_on_user_id"
-  end
-
-  create_table "campaigns", force: :cascade do |t|
-    t.string "name"
-    t.string "description"
-    t.text "msg"
-    t.bigint "user_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_campaigns_on_user_id"
-  end
-
-  create_table "contacts", force: :cascade do |t|
-    t.string "name"
-    t.string "phone"
+  create_table "customers", force: :cascade do |t|
+    t.text "address"
     t.string "city"
-    t.bigint "user_id", null: false
+    t.string "company_name"
+    t.string "country"
     t.datetime "created_at", null: false
+    t.integer "customer_type", default: 0
+    t.string "email"
+    t.string "name"
+    t.text "notes"
+    t.string "phone"
+    t.string "postal_code"
+    t.integer "status", default: 0
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_contacts_on_user_id"
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
-    t.integer "priority", default: 0, null: false
     t.integer "attempts", default: 0, null: false
+    t.datetime "created_at"
+    t.datetime "failed_at"
     t.text "handler", null: false
     t.text "last_error"
-    t.datetime "run_at"
     t.datetime "locked_at"
-    t.datetime "failed_at"
     t.string "locked_by"
+    t.integer "priority", default: 0, null: false
     t.string "queue"
-    t.datetime "created_at"
+    t.datetime "run_at"
     t.datetime "updated_at"
     t.index ["priority", "run_at"], name: "delayed_jobs_priority"
   end
 
-  create_table "devices", force: :cascade do |t|
-    t.string "name"
-    t.integer "status", default: 0, null: false
-    t.string "webhook_url"
-    t.text "qr_code"
-    t.string "error"
-    t.bigint "user_id", null: false
+  create_table "expenses", force: :cascade do |t|
+    t.float "amount"
     t.datetime "created_at", null: false
+    t.datetime "date_at"
+    t.text "details"
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_devices_on_user_id"
+  end
+
+  create_table "plutus_accounts", id: :serial, force: :cascade do |t|
+    t.boolean "contra", default: false
+    t.datetime "created_at", precision: nil
+    t.string "name"
+    t.string "type"
+    t.datetime "updated_at", precision: nil
+    t.index ["name", "type"], name: "index_plutus_accounts_on_name_and_type"
+  end
+
+  create_table "plutus_amounts", id: :serial, force: :cascade do |t|
+    t.integer "account_id"
+    t.decimal "amount", precision: 20, scale: 10
+    t.integer "entry_id"
+    t.string "type"
+    t.index ["account_id", "entry_id"], name: "index_plutus_amounts_on_account_id_and_entry_id"
+    t.index ["entry_id", "account_id"], name: "index_plutus_amounts_on_entry_id_and_account_id"
+    t.index ["type"], name: "index_plutus_amounts_on_type"
+  end
+
+  create_table "plutus_entries", id: :serial, force: :cascade do |t|
+    t.integer "commercial_document_id"
+    t.string "commercial_document_type"
+    t.datetime "created_at", precision: nil
+    t.date "date"
+    t.string "description"
+    t.datetime "updated_at", precision: nil
+    t.index ["commercial_document_id", "commercial_document_type"], name: "index_entries_on_commercial_doc"
+    t.index ["date"], name: "index_plutus_entries_on_date"
+  end
+
+  create_table "products", force: :cascade do |t|
+    t.integer "category", default: 0
+    t.float "cost_price"
+    t.datetime "created_at", null: false
+    t.text "detail"
+    t.string "name"
+    t.integer "qty_on_hand"
+    t.float "sale_price"
+    t.string "sku"
+    t.integer "status", default: 0
+    t.integer "tax_rate"
+    t.integer "unit_of_measure", default: 0
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "tax_rates", force: :cascade do |t|
+    t.string "code"
+    t.datetime "created_at", null: false
+    t.text "detail"
+    t.string "name"
+    t.float "rate"
+    t.integer "status", default: 0
+    t.integer "tax_type", default: 0
+    t.datetime "updated_at", null: false
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "email", default: "", null: false
-    t.string "encrypted_password", default: "", null: false
-    t.string "reset_password_token"
-    t.datetime "reset_password_sent_at", precision: nil
-    t.datetime "remember_created_at", precision: nil
-    t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at", precision: nil
-    t.datetime "last_sign_in_at", precision: nil
-    t.inet "current_sign_in_ip"
-    t.inet "last_sign_in_ip"
+    t.datetime "confirmation_sent_at", precision: nil
     t.string "confirmation_token"
     t.datetime "confirmed_at", precision: nil
-    t.datetime "confirmation_sent_at", precision: nil
-    t.string "unconfirmed_email"
-    t.integer "failed_attempts", default: 0, null: false
-    t.string "unlock_token"
-    t.datetime "locked_at", precision: nil
     t.datetime "created_at", precision: nil, null: false
+    t.datetime "current_sign_in_at", precision: nil
+    t.inet "current_sign_in_ip"
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.integer "failed_attempts", default: 0, null: false
+    t.datetime "last_sign_in_at", precision: nil
+    t.inet "last_sign_in_ip"
+    t.datetime "locked_at", precision: nil
+    t.datetime "remember_created_at", precision: nil
+    t.datetime "reset_password_sent_at", precision: nil
+    t.string "reset_password_token"
+    t.integer "role", default: 0
+    t.integer "sign_in_count", default: 0, null: false
+    t.string "unconfirmed_email"
+    t.string "unlock_token"
     t.datetime "updated_at", precision: nil, null: false
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
@@ -126,26 +164,20 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_27_111341) do
     t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
-  create_table "wa_messages", force: :cascade do |t|
-    t.text "msg"
-    t.integer "status", default: 0, null: false
-    t.string "wa_number"
-    t.string "error"
-    t.integer "device_id"
-    t.integer "campaign_id"
-    t.bigint "user_id", null: false
+  create_table "vouchers", force: :cascade do |t|
+    t.float "amount"
     t.datetime "created_at", null: false
+    t.date "date_at"
+    t.text "detail"
+    t.integer "status"
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_wa_messages_on_user_id"
+    t.string "voucher_code"
+    t.integer "voucher_type"
+    t.bigint "voucherable_id", null: false
+    t.string "voucherable_type", null: false
+    t.index ["voucherable_type", "voucherable_id"], name: "index_vouchers_on_voucherable"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "campaign_contacts", "campaigns"
-  add_foreign_key "campaign_contacts", "contacts"
-  add_foreign_key "campaign_contacts", "users"
-  add_foreign_key "campaigns", "users"
-  add_foreign_key "contacts", "users"
-  add_foreign_key "devices", "users"
-  add_foreign_key "wa_messages", "users"
 end

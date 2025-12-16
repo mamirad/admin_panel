@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Tax rates" %>
+
+<h1>Tax rates</h1>
+
+<div id="tax_rates">
+  <% @tax_rates.each do |tax_rate| %>
+    <%= render tax_rate %>
+    <p>
+      <%= link_to "Show this tax rate", tax_rate %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New tax rate", new_tax_rate_path %>

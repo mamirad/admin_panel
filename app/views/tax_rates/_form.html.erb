@@ -1,0 +1,47 @@
+<%= form_with(model: tax_rate, local: true) do |form| %>
+  <% if tax_rate.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(tax_rate.errors.count, "error") %> prohibited this tax_rate from being saved:</h2>
+
+      <ul>
+        <% tax_rate.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, style: "display: block" %>
+    <%= form.text_field :name, class: 'form-control' %>
+  </div>
+
+  <div>
+    <%= form.label :code, style: "display: block" %>
+    <%= form.text_field :code, class: 'form-control' %>
+  </div>
+
+  <div>
+    <%= form.label :rate, style: "display: block" %>
+    <%= form.text_field :rate, class: 'form-control' %>
+  </div>
+
+  <div>
+    <%= form.label :tax_type, style: "display: block" %>
+      <%= form.select :tax_type, options_for_select(TaxRate.tax_types.keys), {}, class: 'form-control' %>
+  </div>
+
+  <div>
+    <%= form.label :detail, style: "display: block" %>
+    <%= form.textarea :detail, class: 'form-control' %>
+  </div>
+
+  <div>
+    <%= form.label :status, style: "display: block" %>
+    <%= form.select :status, options_for_select(TaxRate.statuses.keys), {}, class: 'form-control' %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

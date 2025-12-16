@@ -8,7 +8,7 @@
     <div class="card-body register-card-body">
       <p class="login-box-msg">Register a new membership</p>
 
-       <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+       <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
         <% if notice  %>
           <p class="alert alert-warning" role="alert"><%= notice %></p>
         <% elsif alert  %>

@@ -1,0 +1,16 @@
+<form action="/accounts" method="POST">
+	<input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+	<label>Account Name</label>
+	<input type="text" name="account_name", class="form-control" placeholder="Account Name" required>
+	<label>Select Account type</label>
+	<select name='account_type' class="form-control">
+		<option value='Plutus::Asset'>Asset</option>
+		<option value='Plutus::Equity'>Equity</option>
+		<option value='Plutus::Expense'>Expense</option>
+		<option value='Plutus::Liability'>Liability</option>
+		<option value='Plutus::Revenue'>Revenue</option>
+	</select>
+	<br>
+	<input type="submit", class="btn btn-success">
+	
+</form>

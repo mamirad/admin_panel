@@ -5,7 +5,7 @@
       <!--
       <img src="dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
       -->
-      <span class="brand-text font-weight-light">WA API Tool</span>
+      <span class="brand-text font-weight-light">Accounts System</span>
     </a>
 
     <!-- Sidebar -->
@@ -31,21 +31,90 @@
             <a href="#" class="nav-link active">
               <i class="nav-icon  fas fa-mobile"></i>
               <p>
-                Device(s)
+                Accounts(s)
                 <i class="right fas fa-angle-left"></i>
               </p>
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="<%#=new_device_path%>" class="nav-link">
-                  <i class="far fas fa-plus nav-icon"></i>
-                  <p>New Device</p>
+                <a href="/accounts/new" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>New Account</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="<%#=devices_path%>" class="nav-link">
+                <a href="/accounts" class="nav-link">
                   <i class="far fas fa-mobile nav-icon"></i>
-                  <p>My Device(s)</p>
+                  <p>My Account(s)</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-item has-treeview" id='devices_menu'>
+            <a href="#" class="nav-link active">
+              <i class="nav-icon  fas fa-mobile"></i>
+              <p>
+                products(s)
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/products/new" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>New product</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/products" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>My product(s)</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li class="nav-item has-treeview" id='devices_menu'>
+            <a href="#" class="nav-link active">
+              <i class="nav-icon  fas fa-mobile"></i>
+              <p>
+                tax rates(s)
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/tax_rates/new" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>New tax rate</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/tax_rates" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>My tax rate(s)</p>
+                </a>
+              </li>
+            </ul>
+          </li>
+           <li class="nav-item has-treeview" id='devices_menu'>
+            <a href="#" class="nav-link active">
+              <i class="nav-icon  fas fa-mobile"></i>
+              <p>
+                Expense(s)
+                <i class="right fas fa-angle-left"></i>
+              </p>
+            </a>
+            <ul class="nav nav-treeview">
+              <li class="nav-item">
+                <a href="/expenses/new" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>New Expense</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="/expenses" class="nav-link">
+                  <i class="far fas fa-mobile nav-icon"></i>
+                  <p>My Expense(s)</p>
                 </a>
               </li>
             </ul>
@@ -59,20 +128,12 @@
               </p>
             </a>
           </li>
-           <li class="nav-item">
-            <a href="<%#=wa_messages_path%>" class="nav-link">
-              <i class="nav-icon fas fa-th"></i>
-              <p>
-                SMS Logs
-              </p>
-            </a>
-          </li>
           <li class="nav-header">DOCUMENTATION</li>
           <li class="nav-item">
             <a href="/home/doc" class="nav-link">
               <i class="nav-icon fas fa-calendar-alt"></i>
               <p>
-                API
+                Read
                 <span class="badge badge-info right">New</span>
               </p>
             </a>

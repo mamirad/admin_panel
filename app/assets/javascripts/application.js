@@ -25,6 +25,7 @@
 //= require rails-ujs
 //= require activestorage
 //= require toastr
+//= require select2
 // require turbolinks
 //= require_tree .
 
@@ -33,6 +34,9 @@
 
 
 $(document).ready(function() {
+    $( ".select2" ).select2({
+        
+    });
     toastr.options = {
         "closeButton": true,
         "debug": false,

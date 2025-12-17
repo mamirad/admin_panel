@@ -1,0 +1,1 @@
+<%= form.select field.to_sym, options_for_select(Plutus::Account.all.map { |acc| ["#{acc.name}(Bal: #{acc.balance})", acc.id] }), {}, class: "form-control select2 #{klasses}" %>

@@ -13,4 +13,8 @@ module AccountsHelper
 			'Revenue'
 		end
 	end
+
+	def accounts_list(form, field, scope=Plutus::Account.all, klasses=nil)
+		form.select field.to_sym, options_for_select(scope.map { |acc| ["#{acc.name}(Bal: #{acc.balance})", acc.id] }), {}, class: "form-control select2 #{klasses}"
+	end
 end

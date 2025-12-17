@@ -3,7 +3,7 @@ class VouchersController < ApplicationController
 
   # GET /vouchers or /vouchers.json
   def index
-    @vouchers = Voucher.all
+    @vouchers = Voucher.all.includes(:plutus_entries)
   end
 
   # GET /vouchers/1 or /vouchers/1.json
@@ -67,6 +67,6 @@ class VouchersController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def voucher_params
-      params.expect(voucher: [ :voucher_code, :date_at, :voucher_type, :detail, :amount, :status, :voucherable_id, :voucherable_type ])
+      params.expect(voucher: [ :voucher_code, :date_at, :voucher_type, :detail, :amount, :status, :from, :to ])
     end
 end

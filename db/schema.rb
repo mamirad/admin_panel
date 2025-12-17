@@ -173,9 +173,6 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_091148) do
     t.datetime "updated_at", null: false
     t.string "voucher_code"
     t.integer "voucher_type"
-    t.bigint "voucherable_id", null: false
-    t.string "voucherable_type", null: false
-    t.index ["voucherable_type", "voucherable_id"], name: "index_vouchers_on_voucherable"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

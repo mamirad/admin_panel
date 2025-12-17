@@ -13,6 +13,7 @@ class ExpensesController < ApplicationController
   # GET /expenses/new
   def new
     @expense = Expense.new
+    @expense.date_at = Time.now
   end
 
   # GET /expenses/1/edit
@@ -65,6 +66,6 @@ class ExpensesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def expense_params
-      params.expect(expense: [ :date_at, :amount, :details ])
+      params.expect(expense: [ :date_at, :amount, :details, :expense_name, :expense_payable ])
     end
 end

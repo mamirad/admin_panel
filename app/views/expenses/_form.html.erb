@@ -14,13 +14,13 @@
     <div class="col-md-6">
       <div>
         <%= form.label :expense_name, style: "display: block" %>
-        <%= form.select :expense_name, options_for_select(Plutus::Expense.all.map { |exp| ["Expense - #{exp.name}", exp.id] }), {}, class: 'form-control select2' %>
+        <%=accounts_list(form, 'expense_name', Plutus::Expense.all) %>
       </div>
     </div>
     <div class="col-md-6">
       <div>
         <%= form.label :expense_payable, style: "display: block" %>
-        <%= form.select :expense_payable, options_for_select(Plutus::Asset.all.map { |acc| [acc.name, acc.id] }), {}, class: 'form-control select2' %>
+        <%=accounts_list(form, 'expense_payable', Plutus::Asset.all) %>
       </div>
     </div>
   </div>
@@ -30,7 +30,7 @@
   <div class="col-md-6">
     <div>
       <%= form.label :date_at, style: "display: block" %>
-      <%= form.datetime_field :date_at, class: 'form-control' %>
+      <%= form.date_field :date_at, class: 'form-control' %>
     </div>
   </div>
   <div class="col-md-6">

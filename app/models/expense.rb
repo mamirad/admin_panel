@@ -15,5 +15,8 @@ class Expense < ApplicationRecord
                 credits: [
                   {account: credit, amount: amount}])
 		entry.save!
+	rescue => e
+		errors.add(:base, e.message)
+		raise
 	end
 end

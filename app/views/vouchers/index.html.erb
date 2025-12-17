@@ -1,16 +1,29 @@
 <p style="color: green"><%= notice %></p>
-
-<% content_for :title, "Vouchers" %>
-
 <h1>Vouchers</h1>
+<table class="table table-bordered">
+  <tr>
+    <th>ID</th>
+    <th>Voucher Code</th>
+    <th>Date</th>
+    <th>Amount</th>
+    <th>Type</th>
+    <th>Status</th>
 
-<div id="vouchers">
+  </tr>
   <% @vouchers.each do |voucher| %>
-    <%= render voucher %>
-    <p>
-      <%= link_to "Show this voucher", voucher %>
-    </p>
+    <tr>
+      <td><%= voucher.id %></td>
+      <td><%= voucher.voucher_code %></td>
+      <td><%= voucher.date_at %></td>
+      <td><%= voucher.amount %></td>
+      <td><%=voucher.voucher_type %></td>
+      <td><%= voucher.status%></td>
+      <td><%= link_to "show", voucher %></td>
+      <td><%= %></td>
+      <td><%= %></td>
+      <td><%= %></td>
+    </tr>
   <% end %>
-</div>
+</table>
 
 <%= link_to "New voucher", new_voucher_path %>

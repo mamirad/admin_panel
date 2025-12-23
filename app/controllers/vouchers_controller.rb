@@ -3,7 +3,7 @@ class VouchersController < ApplicationController
 
   # GET /vouchers or /vouchers.json
   def index
-    @vouchers = Voucher.all.includes(:plutus_entries)
+    @vouchers = Vouchers::IndexService.new(params).call
   end
 
   # GET /vouchers/1 or /vouchers/1.json

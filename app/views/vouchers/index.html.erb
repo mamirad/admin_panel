@@ -1,29 +1,35 @@
 <p style="color: green"><%= notice %></p>
-<h1>Vouchers</h1>
+<%content_for :yield_heading, 'Vouchers'%>
+<%content_for :filter_form do %>
+<%=render 'vouchers/filter_form'%>
+<%end%>
 <table class="table table-bordered">
-  <tr>
-    <th>ID</th>
-    <th>Voucher Code</th>
-    <th>Date</th>
-    <th>Amount</th>
-    <th>Type</th>
-    <th>Status</th>
-
-  </tr>
-  <% @vouchers.each do |voucher| %>
+  <thead class="bg-dark">
     <tr>
-      <td><%= voucher.id %></td>
-      <td><%= voucher.voucher_code %></td>
-      <td><%= voucher.date_at %></td>
-      <td><%= voucher.amount %></td>
-      <td><%=voucher.voucher_type %></td>
-      <td><%= voucher.status%></td>
-      <td><%= link_to "show", voucher %></td>
-      <td><%= %></td>
-      <td><%= %></td>
-      <td><%= %></td>
+      <th>ID</th>
+      <th>Voucher Code</th>
+      <th>Date</th>
+      <th>Amount</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>Options</th>
     </tr>
-  <% end %>
+  </thead>
+  <tbody>
+    <% @vouchers.each do |voucher| %>
+      <tr>
+        <td><%= voucher.id %></td>
+        <td><%= voucher.voucher_code %></td>
+        <td><%= voucher.date_at %></td>
+        <td><%= voucher.amount %></td>
+        <td><%=voucher.voucher_type %></td>
+        <td><%= voucher.status%></td>
+        <td><%= link_to "show", voucher %></td>
+      </tr>
+    <% end %>
+  </tbody>
 </table>
+<%= render 'shared/will_paginate', scope: @vouchers %>
+
 
 <%= link_to "New voucher", new_voucher_path %>

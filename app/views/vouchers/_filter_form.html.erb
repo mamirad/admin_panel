@@ -1,0 +1,39 @@
+<form action="/vouchers">
+  <div class="form-group">
+    <label>Voucher ID</label>
+    <input type="text" name="voucher_id" placeholder="Voucher ID" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Voucher Code</label>
+    <input type="text" name="voucher_code" placeholder="Voucher Code" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Voucher Date</label>
+    <input type="date" name="voucher_start_date" placeholder="Voucher Date" class="form-control">
+    <input type="date" name="voucher_end_date" placeholder="Voucher Date" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Voucher Amount</label>
+    <input type="text" name="voucher_amount" placeholder="Voucher Amount" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Type</label>
+    <select name="voucher_type" class="form-control">
+      <option value="">select Type</option>
+      <%Voucher.voucher_types.each do |voucher, id|%>
+      <option value="<%=voucher%>"><%=voucher%></option>
+      <%end%>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Status</label>
+    <select name="voucher_status" class="form-control">
+      <option value="">select status</option>
+      <%Voucher.statuses.each do |status, id|%>
+      <option value="<%=status%>"><%=status%></option>
+      <%end%>
+    </select>
+  </div>
+  <input type="submit" name="">
+
+</form>

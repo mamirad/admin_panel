@@ -1,7 +1,6 @@
 class AccountsController < ApplicationController
   def index
-    @accounts = Plutus::Account.all.order(:type)
-    @accounts = @accounts.paginate(page: params[:page])
+    @accounts = Accounts::IndexService.new(params).call
   end
 
   def create

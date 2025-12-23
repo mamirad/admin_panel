@@ -1,0 +1,18 @@
+<form action="/accounts">
+  <div class="form-group">
+    <label>Acc ID</label>
+      <input type="text" name="account_id" placeholder="Account ID" class="form-control">
+  </div>
+
+  <div class="form-group">
+    <label>Type</label>
+      <select name="account_type" class="form-control">
+        <option value="">select Type</option>
+        <%Plutus::Account.pluck(:type).uniq.each do |account|%>
+          <option value="<%=account%>"><%=friendly_account_name(account)%></option>
+        <%end%>
+      </select>
+  </div>
+  <input type="submit" name="">
+
+</form>

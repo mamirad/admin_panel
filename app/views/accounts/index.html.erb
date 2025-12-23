@@ -1,23 +1,25 @@
 <%content_for :yield_heading, "Account(s)"%>
-
+<%content_for :filter_form do %>
+  <%=render 'accounts/filter_form' %>
+<%end%>
 <table class="table table-bordered">
-	<thead>
-		<tr>
-			<th>ID</th>
-			<th>Type</th>
-			<th>Name</th>
-			<th>Balance</th>
-		</tr>
-	</thead>
-	<tbody>
-		<%@accounts.each do |account|%>
-			<tr>
-				<td><%=account.id%></td>
-				<td><%=friendly_account_name(account.type)%></td>
-				<td><%=account.name%></td>
-				<td><%=account.balance%></td>
-			</tr>
-		<%end%>
-	</tbody>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Type</th>
+      <th>Name</th>
+      <th>Balance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <%@accounts.each do |account|%>
+    <tr>
+      <td><%=account.id%></td>
+      <td><%=friendly_account_name(account.type)%></td>
+      <td><%=account.name%></td>
+      <td><%=account.balance%></td>
+    </tr>
+    <%end%>
+  </tbody>
 </table>
 <%= render 'shared/will_paginate', scope: @accounts %>

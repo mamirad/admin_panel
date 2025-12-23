@@ -14,6 +14,7 @@
  *= require adminlte.min
  *= require OverlayScrollbars.min
  *= require select2
+ *= require will_pageinate
 
  *= require toastr
  *= require_self

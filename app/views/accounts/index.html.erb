@@ -1,3 +1,5 @@
+<%content_for :yield_heading, "Account(s)"%>
+
 <table class="table table-bordered">
 	<thead>
 		<tr>
@@ -18,3 +20,4 @@
 		<%end%>
 	</tbody>
 </table>
+<%= render 'shared/will_paginate', scope: @accounts %>

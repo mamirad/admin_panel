@@ -7,9 +7,7 @@ gem 'paranoia'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails'
-gem 'bootstrap-sass'
 gem 'devise'
-gem 'jquery-rails'
 gem "pundit"
 gem 'toastr-rails'
 gem "breadcrumbs_on_rails"
@@ -17,6 +15,7 @@ gem 'delayed_job_active_record'
 gem 'acts_as_tenant'
 gem 'terser' # for es6 js
 gem "select2-rails"
+gem 'will_paginate'
 
 gem 'pg'
 gem 'puma'

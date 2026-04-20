@@ -1,0 +1,66 @@
+<%= form_with(model: inventory) do |form| %>
+  <% if inventory.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(inventory.errors.count, "error") %> prohibited this inventory from being saved:</h2>
+
+      <ul>
+        <% inventory.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :item_id, style: "display: block" %>
+    <%= form.select :item_id, options_for_select(Item.all.map{|item| [item.name, item.id]}) %>
+  </div>
+
+  <div>
+    <%= form.label :warehouse_id, style: "display: block" %>
+    <%= form.select :warehouse_id, options_for_select(Warehouse.all.map{|wh| [wh.name, wh.id]}) %>
+  </div>
+
+  <div>
+    <%= form.label :business_partner_id, style: "display: block" %>
+    <%= form.select :business_partner_id, options_for_select(BusinessPartner.all.map{|partner| [partner.name, partner.id]}) %>
+  </div>
+
+  <div>
+    <%= form.hidden_field :transaction_type%>
+  </div>
+
+  <div>
+    <%= form.label :quantity, style: "display: block" %>
+    <%= form.number_field :quantity %>
+  </div>
+
+  <div>
+    <%= form.label :unit_purchase_cost, style: "display: block" %>
+    <%= form.number_field :unit_purchase_cost %>
+  </div>
+
+  <div>
+    <%= form.label :unit_sale_cost, style: "display: block" %>
+    <%= form.number_field :unit_sale_cost %>
+  </div>
+
+  <div>
+    <%= form.label :transaction_date, style: "display: block" %>
+    <%= form.date_field :transaction_date %>
+  </div>
+
+  <div>
+    <%= form.label :notes, style: "display: block" %>
+    <%= form.text_area :notes %>
+  </div>
+  <%= form.label :debit, style: "display: block" %>
+  <%=accounts_list(form, 'debit' ) %>
+
+  <%= form.label :credit, style: "display: block" %>
+  <%=accounts_list(form, 'credit') %>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

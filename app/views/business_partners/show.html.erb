@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @business_partner %>
+
+<div>
+  <%= link_to "Edit this business partner", edit_business_partner_path(@business_partner) %> |
+  <%= link_to "Back to business partners", business_partners_path %>
+
+  <%= button_to "Destroy this business partner", @business_partner, method: :delete %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_16_091148) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_06_053600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,29 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_091148) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "business_partners", force: :cascade do |t|
+    t.string "address_line_1"
+    t.string "address_line_2"
+    t.string "city"
+    t.string "country"
+    t.datetime "created_at", null: false
+    t.decimal "credit_limit"
+    t.string "email"
+    t.string "mobile"
+    t.string "name"
+    t.text "notes"
+    t.integer "partner_type", default: 0
+    t.integer "payment_terms", default: 0
+    t.string "phone"
+    t.string "postal_code"
+    t.string "registration_number"
+    t.string "state"
+    t.integer "status", default: 0
+    t.string "tax_number"
+    t.datetime "updated_at", null: false
+    t.string "website"
   end
 
   create_table "customers", force: :cascade do |t|
@@ -79,6 +102,37 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_091148) do
     t.datetime "date_at"
     t.text "details"
     t.datetime "updated_at", null: false
+  end
+
+  create_table "inventories", force: :cascade do |t|
+    t.integer "approve_by"
+    t.integer "business_partner_id"
+    t.datetime "created_at", null: false
+    t.bigint "item_id", null: false
+    t.text "note"
+    t.integer "quantity"
+    t.bigint "reference_id"
+    t.string "reference_type"
+    t.date "transaction_date"
+    t.integer "transaction_type"
+    t.integer "unit_purchase_cost"
+    t.integer "unit_sale_cost"
+    t.datetime "updated_at", null: false
+    t.bigint "warehouse_id", null: false
+    t.index ["item_id"], name: "index_inventories_on_item_id"
+    t.index ["warehouse_id"], name: "index_inventories_on_warehouse_id"
+  end
+
+  create_table "items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.integer "product_kind"
+    t.string "sku"
+    t.integer "status"
+    t.integer "unit_of_measure"
+    t.datetime "updated_at", null: false
+    t.integer "valuation_method"
+    t.index ["sku"], name: "index_items_on_sku"
   end
 
   create_table "plutus_accounts", id: :serial, force: :cascade do |t|
@@ -175,6 +229,18 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_16_091148) do
     t.integer "voucher_type"
   end
 
+  create_table "warehouses", force: :cascade do |t|
+    t.string "code"
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.integer "status"
+    t.datetime "updated_at", null: false
+    t.integer "warehouse_type"
+    t.index ["code"], name: "index_warehouses_on_code"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "inventories", "items"
+  add_foreign_key "inventories", "warehouses"
 end

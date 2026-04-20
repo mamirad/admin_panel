@@ -1,0 +1,12 @@
+<% content_for :title, "Editing business partner" %>
+
+<h1>Editing business partner</h1>
+
+<%= render "form", business_partner: @business_partner %>
+
+<br>
+
+<div>
+  <%= link_to "Show this business partner", @business_partner %> |
+  <%= link_to "Back to business partners", business_partners_path %>
+</div>

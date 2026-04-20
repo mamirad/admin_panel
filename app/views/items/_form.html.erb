@@ -1,0 +1,47 @@
+<%= form_with(model: item) do |form| %>
+  <% if item.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(item.errors.count, "error") %> prohibited this item from being saved:</h2>
+
+      <ul>
+        <% item.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, style: "display: block" %>
+    <%= form.text_field :name %>
+  </div>
+
+  <div>
+    <%= form.label :sku, style: "display: block" %>
+    <%= form.text_field :sku %>
+  </div>
+
+  <div>
+    <%= form.label :unit_of_measure, style: "display: block" %>
+    <%= form.select :unit_of_measure,options_for_select(Item.unit_of_measures.keys) %>
+  </div>
+
+  <div>
+    <%= form.label :valuation_method, style: "display: block" %>
+    <%= form.select :valuation_method,options_for_select(Item.valuation_methods.keys) %>
+  </div>
+
+  <div>
+    <%= form.label :product_kind, style: "display: block" %>
+    <%= form.select :product_kind,options_for_select(Item.product_kinds.keys) %>
+  </div>
+
+  <div>
+    <%= form.label :status, style: "display: block" %>
+    <%= form.select :status,options_for_select(Item.statuses.keys) %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

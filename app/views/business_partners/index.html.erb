@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Business partners" %>
+
+<h1>Business partners</h1>
+
+<div id="business_partners">
+  <% @business_partners.each do |business_partner| %>
+    <%= render business_partner %>
+    <p>
+      <%= link_to "Show this business partner", business_partner %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New business partner", new_business_partner_path %>

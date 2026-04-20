@@ -1,0 +1,11 @@
+<% content_for :title, "New warehouse" %>
+
+<h1>New warehouse</h1>
+
+<%= render "form", warehouse: @warehouse %>
+
+<br>
+
+<div>
+  <%= link_to "Back to warehouses", warehouses_path %>
+</div>

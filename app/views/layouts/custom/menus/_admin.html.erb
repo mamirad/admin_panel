@@ -54,46 +54,135 @@
           <a href="#" class="nav-link active">
             <i class="nav-icon  fas fa-mobile"></i>
             <p>
-              Customer(s)
+              Business Partner(s)
               <i class="right fas fa-angle-left"></i>
             </p>
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/customers/new" class="nav-link">
+              <a href="/business_partners/new" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
-                <p>New Customer</p>
+                <p>New Partner</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/customers" class="nav-link">
+              <a href="/business_partners" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
-                <p>My Customer(s)</p>
+                <p>My Partner(s)</p>
               </a>
             </li>
           </ul>
         </li>
 
-        <li class="nav-item has-treeview" id='products'>
+        <li class="nav-item has-treeview" id='items'>
           <a href="#" class="nav-link active">
             <i class="nav-icon  fas fa-mobile"></i>
             <p>
-              products(s)
+              Inventory
               <i class="right fas fa-angle-left"></i>
             </p>
           </a>
           <ul class="nav nav-treeview">
-            <li class="nav-item">
-              <a href="/products/new" class="nav-link">
-                <i class="far fas fa-mobile nav-icon"></i>
-                <p>New product</p>
+            <li class="nav-item has-treeview" id='items'>
+              <a href="#" class="nav-link active">
+                <i class="nav-icon  fas fa-mobile"></i>
+                <p>
+                  Items
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/items/new" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>New Item</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/items" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>List items(s)</p>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item has-treeview" id='items'>
+              <a href="#" class="nav-link active">
+                <i class="nav-icon  fas fa-mobile"></i>
+                <p>
+                  Warehouses
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/warehouses/new" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>New warehouse</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/warehouses" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>List warehouse(s)</p>
+                  </a>
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item has-treeview" id='items'>
+              <a href="#" class="nav-link active">
+                <i class="nav-icon  fas fa-mobile"></i>
+                <p>
+                  Stock Level
+                </p>
               </a>
             </li>
-            <li class="nav-item">
-              <a href="/products" class="nav-link">
-                <i class="far fas fa-mobile nav-icon"></i>
-                <p>My product(s)</p>
+            <li class="nav-item has-treeview" id='items'>
+              <a href="#" class="nav-link active">
+                <i class="nav-icon  fas fa-mobile"></i>
+                <p>
+                  Stock Movement
+                  <i class="right fas fa-angle-left"></i>
+                </p>
               </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/inventories/new?transaction_type=purchase" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Purchase</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/inventories/new" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Sale</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/inventories/new" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Transfer</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/inventories/new" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Adjustment</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/inventories/new" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Production</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/inventories" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>List Inventories(s)</p>
+                  </a>
+                </li>
+              </ul>
             </li>
           </ul>
         </li>

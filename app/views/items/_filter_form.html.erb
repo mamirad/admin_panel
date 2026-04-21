@@ -1,0 +1,48 @@
+<form action="/items">
+  <div class="form-group">
+    <label>Name</label>
+      <input type="text" name="name" placeholder="Name" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Kind</label>
+    <select name="product_kind" class="form-control">
+      <option value="">Kind</option>
+      <%Item.product_kinds.keys.each do |kind|%>
+        <option value="<%=kind%>"><%=kind%></option>
+      <%end%>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Unit</label>
+    <select name="unit_of_measure" class="form-control">
+      <option value="">Unit</option>
+      <%Item.unit_of_measures.keys.each do |unit|%>
+        <option value="<%=unit%>"><%=unit%></option>
+      <%end%>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Valuation</label>
+    <select name="valuation_method" class="form-control">
+      <option value="">Valuation</option>
+      <%Item.valuation_methods.keys.each do |method|%>
+        <option value="<%=method%>"><%=method%></option>
+      <%end%>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>sku</label>
+    <input type="text" name="sku" placeholder="sku" class="form-control">
+  </div>
+  <div class="form-group">
+    <label>Status</label>
+      <select name="status" class="form-control">
+        <option value="">Status</option>
+        <%Item.statuses.keys.each do |status|%>
+          <option value="<%=status%>"><%=status%></option>
+        <%end%>
+      </select>
+  </div>
+  <input type="submit" name="">
+
+</form>

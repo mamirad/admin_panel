@@ -17,6 +17,7 @@
         <%= yield :filter_form%>
       </div>
     </div>
+    <%= link_to "Reset", request.url.split('?')[0], class: 'nav-link'%>
     <div class="h4 m-1">
      <strong> <%= yield :yield_heading %></strong>
     </div>

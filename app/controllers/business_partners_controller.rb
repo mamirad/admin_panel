@@ -3,7 +3,8 @@ class BusinessPartnersController < ApplicationController
 
   # GET /business_partners or /business_partners.json
   def index
-    @business_partners = BusinessPartner.all
+    @business_partners = BusinessPartners::IndexService.new(params).call
+    # @business_partners = BusinessPartner.all
   end
 
   # GET /business_partners/1 or /business_partners/1.json

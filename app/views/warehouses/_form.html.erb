@@ -10,28 +10,39 @@
       </ul>
     </div>
   <% end %>
-
-  <div>
-    <%= form.label :name, style: "display: block" %>
-    <%= form.text_field :name %>
+  <div class="row">
+    <div class="col-md-6">
+      <div>
+        <%= form.label :name, style: "display: block" %>
+        <%= form.text_field :name, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div>
+        <%= form.label :code, style: "display: block" %>
+        <%= form.text_field :code, class: 'form-control' %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :code, style: "display: block" %>
-    <%= form.text_field :code %>
+  <div class="row">
+    <div class="col-md-6">
+      <div>
+        <%= form.label :warehouse_type, style: "display: block" %>
+        <%= form.select :warehouse_type, options_for_select(Warehouse.warehouse_types.keys), {}, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div>
+        <%= form.label :status, style: "display: block" %>
+        <%= form.select :status, options_for_select(Warehouse.statuses.keys), {}, class: 'form-control' %>
+      </div>
+    </div>
   </div>
-
-  <div>
-    <%= form.label :warehouse_type, style: "display: block" %>
-    <%= form.select :warehouse_type, options_for_select(Warehouse.warehouse_types.keys) %>
-  </div>
-
-  <div>
-    <%= form.label :status, style: "display: block" %>
-    <%= form.select :status, options_for_select(Warehouse.statuses.keys) %>
-  </div>
-
   <div>
     <%= form.submit %>
   </div>
 <% end %>
+<script>
+    $('#inventory').addClass('menu-open');
+</script>

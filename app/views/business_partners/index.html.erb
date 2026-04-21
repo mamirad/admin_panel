@@ -1,16 +1,33 @@
 <p style="color: green"><%= notice %></p>
 
-<% content_for :title, "Business partners" %>
+<% content_for :yield_heading, "Business partners" %>
+<%content_for :filter_form do %>
+  <%=render 'business_partners/filter_form' %>
+<%end%>
 
-<h1>Business partners</h1>
-
-<div id="business_partners">
-  <% @business_partners.each do |business_partner| %>
-    <%= render business_partner %>
-    <p>
-      <%= link_to "Show this business partner", business_partner %>
-    </p>
-  <% end %>
-</div>
+<table class="table table-bordered">
+  <thead class="bg-dark">
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Mobile</th>
+      <th>partner_type</th>
+    </tr>
+  </thead>
+  <tbody>
+    <%@business_partners.each do |partner|%>
+    <tr>
+      <td><%=partner.id%></td>
+      <td><%=partner.name%></td>
+      <td><%=partner.mobile%></td>
+      <td><%=partner.partner_type%></td>
+    </tr>
+    <%end%>
+  </tbody>
+</table>
+<%= render 'shared/will_paginate', scope: @business_partners %>
 
 <%= link_to "New business partner", new_business_partner_path %>
+<script>
+  $('#partners').addClass('menu-open');
+</script>

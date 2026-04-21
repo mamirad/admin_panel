@@ -1,16 +1,35 @@
 <p style="color: green"><%= notice %></p>
 
-<% content_for :title, "Warehouses" %>
+<% content_for :breadcrumb_heading, "Warehouses" %>
+<%content_for :filter_form do %>
+  <%=render 'warehouses/filter_form' %>
+<%end%>
 
-<h1>Warehouses</h1>
-
-<div id="warehouses">
-  <% @warehouses.each do |warehouse| %>
-    <%= render warehouse %>
-    <p>
-      <%= link_to "Show this warehouse", warehouse %>
-    </p>
-  <% end %>
-</div>
+<table class="table table-bordered">
+  <thead class="bg-dark">
+  <tr>
+    <th>ID</th>
+    <th>Type</th>
+    <th>Name</th>
+    <th>Code</th>
+    <th>Status</th>
+  </tr>
+  </thead>
+  <tbody>
+  <%@warehouses.each do |store|%>
+    <tr>
+      <td><%=store.id%></td>
+      <td><%=store.warehouse_type%></td>
+      <td><%=store.name%></td>
+      <td><%=store.code%></td>
+      <td><%=store.status%></td>
+    </tr>
+  <%end%>
+  </tbody>
+</table>
+<%= render 'shared/will_paginate', scope: @warehouses %>
 
 <%= link_to "New warehouse", new_warehouse_path %>
+<script>
+    $('#inventory').addClass('menu-open');
+</script>

@@ -1,7 +1,8 @@
-<%= form_with(model: business_partner, local: false) do |form| %>
+<%= form_with(model: business_partner, local: true) do |form| %>
   <% if business_partner.errors.any? %>
     <div style="color: red">
-      <h2><%= pluralize(business_partner.errors.count, "error") %> prohibited this business_partner from being saved:</h2>
+      <h2><%= pluralize(business_partner.errors.count, "error") %> prohibited this business_partner from being
+        saved:</h2>
 
       <ul>
         <% business_partner.errors.each do |error| %>
@@ -35,77 +36,106 @@
       </div>
     </div>
   </div>
-  <div>
-    <%= form.label :phone, style: "display: block" %>
-    <%= form.text_field :phone, class: 'form-control'  %>
-  </div>
-
-  <div>
-    <%= form.label :mobile, style: "display: block" %>
-    <%= form.text_field :mobile, class: 'form-control'  %>
-  </div>
-
-  <div>
-    <%= form.label :website, style: "display: block" %>
-    <%= form.text_field :website, class: 'form-control'  %>
+  <div class="row">
+    <div class="col-md-6">
+      <div>
+        <%= form.label :phone, style: "display: block" %>
+        <%= form.text_field :phone, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div>
+        <%= form.label :mobile, style: "display: block" %>
+        <%= form.text_field :mobile, class: 'form-control' %>
+      </div>
+    </div>
   </div>
 
   <div>
     <%= form.label :address_line_1, style: "display: block" %>
-    <%= form.text_field :address_line_1, class: 'form-control'  %>
+    <%= form.text_field :address_line_1, class: 'form-control' %>
   </div>
 
   <div>
     <%= form.label :address_line_2, style: "display: block" %>
-    <%= form.text_field :address_line_2 , class: 'form-control' %>
+    <%= form.text_field :address_line_2, class: 'form-control' %>
+  </div>
+  <div class="row">
+    <div class="col-md-3">
+      <div>
+        <%= form.label :city, style: "display: block" %>
+        <%= form.text_field :city, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div>
+        <%= form.label :state, style: "display: block" %>
+        <%= form.text_field :state, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div>
+        <%= form.label :postal_code, style: "display: block" %>
+        <%= form.text_field :postal_code, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div>
+        <%= form.label :country, style: "display: block" %>
+        <%= form.text_field :country, class: 'form-control' %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :city, style: "display: block" %>
-    <%= form.text_field :city, class: 'form-control'  %>
-  </div>
 
-  <div>
-    <%= form.label :state, style: "display: block" %>
-    <%= form.text_field :state, class: 'form-control'  %>
-  </div>
 
-  <div>
-    <%= form.label :postal_code, style: "display: block" %>
-    <%= form.text_field :postal_code, class: 'form-control'  %>
-  </div>
 
-  <div>
-    <%= form.label :country, style: "display: block" %>
-    <%= form.text_field :country , class: 'form-control' %>
-  </div>
 
-  <div>
-    <%= form.label :tax_number, style: "display: block" %>
-    <%= form.text_field :tax_number, class: 'form-control'  %>
-  </div>
 
-  <div>
-    <%= form.label :registration_number, style: "display: block" %>
-    <%= form.text_field :registration_number, class: 'form-control'  %>
+  <div class="row">
+    <div class="col-md-4">
+      <div>
+        <%= form.label :tax_number, style: "display: block" %>
+        <%= form.text_field :tax_number, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <%= form.label :registration_number, style: "display: block" %>
+        <%= form.text_field :registration_number, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div>
+        <%= form.label :website, style: "display: block" %>
+        <%= form.text_field :website, class: 'form-control' %>
+      </div>
+    </div>
   </div>
-
-  <div>
-    <%= form.label :payment_terms, style: "display: block" %>
-    <%= form.number_field :payment_terms %>
-  </div>
-
-  <div>
-    <%= form.label :credit_limit, style: "display: block" %>
-    <%= form.text_field :credit_limit, class: 'form-control'  %>
+  <div class="row">
+    <div class="col-md-6">
+      <div>
+        <%= form.label :payment_terms, style: "display: block" %>
+        <%= form.number_field :payment_terms, class: 'form-control' %>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div>
+        <%= form.label :credit_limit, style: "display: block" %>
+        <%= form.text_field :credit_limit, class: 'form-control' %>
+      </div>
+    </div>
   </div>
 
   <div>
     <%= form.label :notes, style: "display: block" %>
-    <%= form.textarea :notes, class: 'form-control'  %>
+    <%= form.textarea :notes, class: 'form-control' %>
   </div>
 
   <div>
     <%= form.submit %>
   </div>
 <% end %>
+<script>
+    $('#partners').addClass('menu-open');
+</script>

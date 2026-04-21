@@ -1,16 +1,38 @@
 <p style="color: green"><%= notice %></p>
 
-<% content_for :title, "Items" %>
-
-<h1>Items</h1>
-
-<div id="items">
-  <% @items.each do |item| %>
-    <%= render item %>
-    <p>
-      <%= link_to "Show this item", item %>
-    </p>
-  <% end %>
-</div>
+<% content_for :yield_heading, "Items" %>
+<%content_for :filter_form do %>
+  <%=render 'items/filter_form' %>
+<%end%>
+<table class="table table-bordered">
+  <thead class="bg-dark">
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Kind</th>
+    <th>Unit</th>
+    <th>SKU</th>
+    <th>Valuation</th>
+    <th>Status</th>
+  </tr>
+  </thead>
+  <tbody>
+  <%@items.each do |partner|%>
+    <tr>
+      <td><%=partner.id%></td>
+      <td><%=partner.name%></td>
+      <td><%=partner.product_kind%></td>
+      <td><%=partner.unit_of_measure%></td>
+      <td><%=partner.sku%></td>
+      <td><%=partner.valuation_method%></td>
+      <td><%=partner.status%></td>
+    </tr>
+  <%end%>
+  </tbody>
+</table>
+<%= render 'shared/will_paginate', scope: @items %>
 
 <%= link_to "New item", new_item_path %>
+<script>
+    $('#inventory').addClass('menu-open');
+</script>

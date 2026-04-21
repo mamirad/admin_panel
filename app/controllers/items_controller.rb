@@ -3,7 +3,7 @@ class ItemsController < ApplicationController
 
   # GET /items or /items.json
   def index
-    @items = Item.all
+    @items = Items::IndexService.new(params).call
   end
 
   # GET /items/1 or /items/1.json

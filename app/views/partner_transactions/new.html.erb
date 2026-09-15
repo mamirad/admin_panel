@@ -1,0 +1,12 @@
+<h1>Record payment for <%= @business_partner.name %></h1>
+<%= form_with model: [@business_partner, @transaction] do |form| %>
+  <%= form.label :amount %>
+  <%= form.number_field :amount, step: "0.01", min: 0.01, required: true %>
+  <%= form.label :transaction_date %>
+  <%= form.date_field :transaction_date, required: true %>
+  <%= form.label :account_id, "Cash or bank account" %>
+  <%= form.collection_select :account_id, Plutus::Account.where(type: "Plutus::Asset"), :id, :name, {}, required: true %>
+  <%= form.label :note %>
+  <%= form.text_area :note %>
+  <%= form.submit "Record payment" %>
+<% end %>

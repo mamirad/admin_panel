@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_06_053600) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_15_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,22 +63,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_06_053600) do
     t.string "tax_number"
     t.datetime "updated_at", null: false
     t.string "website"
-  end
-
-  create_table "customers", force: :cascade do |t|
-    t.text "address"
-    t.string "city"
-    t.string "company_name"
-    t.string "country"
-    t.datetime "created_at", null: false
-    t.integer "customer_type", default: 0
-    t.string "email"
-    t.string "name"
-    t.text "notes"
-    t.string "phone"
-    t.string "postal_code"
-    t.integer "status", default: 0
-    t.datetime "updated_at", null: false
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
@@ -135,6 +119,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_06_053600) do
     t.index ["sku"], name: "index_items_on_sku"
   end
 
+  create_table "partner_transactions", force: :cascade do |t|
+    t.bigint "account_id"
+    t.bigint "business_partner_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "credit", precision: 15, scale: 2, default: "0.0", null: false
+    t.decimal "debit", precision: 15, scale: 2, default: "0.0", null: false
+    t.text "note"
+    t.bigint "reference_id"
+    t.string "reference_type"
+    t.date "transaction_date", null: false
+    t.string "transaction_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_partner_transactions_on_account_id"
+    t.index ["business_partner_id", "transaction_date"], name: "idx_on_business_partner_id_transaction_date_00b506320f"
+    t.index ["business_partner_id"], name: "index_partner_transactions_on_business_partner_id"
+    t.index ["reference_type", "reference_id"], name: "index_partner_transactions_on_reference_type_and_reference_id"
+  end
+
   create_table "plutus_accounts", id: :serial, force: :cascade do |t|
     t.boolean "contra", default: false
     t.datetime "created_at", precision: nil
@@ -163,21 +165,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_06_053600) do
     t.datetime "updated_at", precision: nil
     t.index ["commercial_document_id", "commercial_document_type"], name: "index_entries_on_commercial_doc"
     t.index ["date"], name: "index_plutus_entries_on_date"
-  end
-
-  create_table "products", force: :cascade do |t|
-    t.integer "category", default: 0
-    t.float "cost_price"
-    t.datetime "created_at", null: false
-    t.text "detail"
-    t.string "name"
-    t.integer "qty_on_hand"
-    t.float "sale_price"
-    t.string "sku"
-    t.integer "status", default: 0
-    t.integer "tax_rate"
-    t.integer "unit_of_measure", default: 0
-    t.datetime "updated_at", null: false
   end
 
   create_table "tax_rates", force: :cascade do |t|
@@ -243,4 +230,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_06_053600) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "inventories", "items"
   add_foreign_key "inventories", "warehouses"
+  add_foreign_key "partner_transactions", "business_partners"
+  add_foreign_key "partner_transactions", "plutus_accounts", column: "account_id"
 end

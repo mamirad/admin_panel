@@ -2,6 +2,9 @@
 
 <%= render @business_partner %>
 
+<%= link_to "View ledger", business_partner_partner_transactions_path(@business_partner) %>
+<%= link_to "Record payment", new_business_partner_partner_transaction_path(@business_partner) %>
+
 <div>
   <%= link_to "Edit this business partner", edit_business_partner_path(@business_partner) %> |
   <%= link_to "Back to business partners", business_partners_path %>

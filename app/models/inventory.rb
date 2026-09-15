@@ -3,7 +3,6 @@ class Inventory < ApplicationRecord
   belongs_to :item
   belongs_to :warehouse
   belongs_to :business_partner, optional: true
-  # belongs_to :reference, polymorphic: true, optional: true
   enum :transaction_type, %i[
     purchase
     sale
@@ -13,22 +12,21 @@ class Inventory < ApplicationRecord
     transfer
   ]
 
-  after_create :touch_plutus
-
-  private
   attr_accessor :debit, :credit
 
-  def touch_plutus
-    total_amt = quantity * unit_purchase_cost
-    credit = Plutus::Account.find(credit)
-    debit = Plutus::Account.find(debit)
-    entry = Plutus::Entry.new(
-      description: notes,
-      commercial_document: self,
-      debits: [
-        { account: debit, amount: total_amt }],
-      credits: [
-        { account: credit, amount: total_amt }])
-    entry.save!
+  validates :quantity, :unit_purchase_cost, :transaction_date, :transaction_type, presence: true
+  validates :quantity, :unit_purchase_cost, numericality: { greater_than: 0 }
+
+  after_create :post_plutus_entry
+  after_create :post_partner_transaction
+
+  private
+
+  def post_plutus_entry
+    Inventory::PlutusPoster.new(self).call
+  end
+
+  def post_partner_transaction
+    Inventory::PartnerLedgerPoster.new(self).call
   end
 end

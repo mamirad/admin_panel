@@ -2,15 +2,15 @@
 class Inventory::PlutusPoster
   def initialize(txn)
     @txn = txn
-    @amount = txn.quantity.abs * txn.unit_cost
+    @amount = txn.quantity.abs * txn.unit_purchase_cost
   end
 
   def call
     case @txn.transaction_type
-    when "import_purchase", "local_purchase"
+    when "purchase"
       purchase_entry
 
-    when "export_sale", "local_sale"
+    when "sale"
       sale_cogs_entry
 
     when "manufacturing_issue"
@@ -22,8 +22,8 @@ class Inventory::PlutusPoster
     when "adjustment"
       adjustment_entry
 
-    when "opening_balance"
-      opening_balance_entry
+    when "transfer"
+      nil
     end
   end
 
@@ -64,13 +64,13 @@ class Inventory::PlutusPoster
   # 1️⃣ PURCHASE
   def purchase_entry
     Plutus::Entry.create!(
-      description: "Inventory Purchase",
-      reference: @txn,
+      description: @txn.note.presence || "Inventory Purchase",
+      commercial_document: @txn,
       debits: [
         { account: inventory_account, amount: @amount }
       ],
       credits: [
-        { account: ap_account, amount: @amount }
+        { account: credit_account, amount: @amount }
       ]
     )
   end
@@ -79,7 +79,7 @@ class Inventory::PlutusPoster
   def sale_cogs_entry
     Plutus::Entry.create!(
       description: "COGS for Sale",
-      reference: @txn,
+      commercial_document: @txn,
       debits: [
         { account: cogs_account, amount: @amount }
       ],
@@ -93,7 +93,7 @@ class Inventory::PlutusPoster
   def manufacturing_issue_entry
     Plutus::Entry.create!(
       description: "Raw Material Issued to Production",
-      reference: @txn,
+      commercial_document: @txn,
       debits: [
         { account: wip_account, amount: @amount }
       ],
@@ -107,7 +107,7 @@ class Inventory::PlutusPoster
   def manufacturing_receipt_entry
     Plutus::Entry.create!(
       description: "Finished Goods Produced",
-      reference: @txn,
+      commercial_document: @txn,
       debits: [
         { account: inventory_account, amount: @amount }
       ],
@@ -121,7 +121,7 @@ class Inventory::PlutusPoster
   def adjustment_entry
     Plutus::Entry.create!(
       description: "Inventory Adjustment",
-      reference: @txn,
+      commercial_document: @txn,
       debits: [
         { account: adjustment_account, amount: @amount }
       ],
@@ -132,16 +132,9 @@ class Inventory::PlutusPoster
   end
 
   # 6️⃣ OPENING BALANCE
-  def opening_balance_entry
-    Plutus::Entry.create!(
-      description: "Opening Inventory Balance",
-      reference: @txn,
-      debits: [
-        { account: inventory_account, amount: @amount }
-      ],
-      credits: [
-        { account: opening_equity_account, amount: @amount }
-      ]
-    )
+  def credit_account
+    return ap_account if @txn.credit.blank?
+
+    Plutus::Account.find(@txn.credit)
   end
 end

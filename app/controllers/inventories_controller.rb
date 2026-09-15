@@ -13,7 +13,8 @@ class InventoriesController < ApplicationController
   # GET /inventories/new
   def new
     @inventory = Inventory.new
-    @inventory.transaction_type = params[:transaction_type]
+    @inventory.transaction_type = params[:transaction_type].presence || :purchase
+    @inventory.transaction_date = Date.current
   end
 
   # GET /inventories/1/edit
@@ -66,6 +67,6 @@ class InventoriesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def inventory_params
-      params.expect(inventory: [ :item_id, :warehouse_id, :transaction_type, :quantity, :unit_purchase_cost, :unit_sale_cost, :transaction_date, :reference_type, :reference_id, :notes ])
+      params.expect(inventory: [ :item_id, :warehouse_id, :business_partner_id, :transaction_type, :quantity, :unit_purchase_cost, :unit_sale_cost, :transaction_date, :reference_type, :reference_id, :note, :credit ])
     end
 end

@@ -27,7 +27,8 @@
   </div>
 
   <div>
-    <%= form.hidden_field :transaction_type%>
+    <%= form.label :transaction_type, style: "display: block" %>
+    <%= form.select :transaction_type, Inventory.transaction_types.keys.map { |type| [type.humanize, type] } %>
   </div>
 
   <div>
@@ -51,14 +52,16 @@
   </div>
 
   <div>
-    <%= form.label :notes, style: "display: block" %>
-    <%= form.text_area :notes %>
+    <%= form.label :note, style: "display: block" %>
+    <%= form.text_area :note %>
   </div>
-  <%= form.label :debit, style: "display: block" %>
-  <%=accounts_list(form, 'debit' ) %>
 
-  <%= form.label :credit, style: "display: block" %>
-  <%=accounts_list(form, 'credit') %>
+  <p>Debit account: Inventory</p>
+
+  <div>
+    <%= form.label :credit, "Credit account", style: "display: block" %>
+    <%= accounts_list(form, 'credit') %>
+  </div>
 
   <div>
     <%= form.submit %>

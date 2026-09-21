@@ -1,0 +1,12 @@
+<% content_for :yield_heading, "Edit yield rule" %>
+
+<div class="container py-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <h1 class="h4 mb-0">Edit production yield rule</h1>
+    </div>
+    <div class="card-body">
+      <%= render "form", production_yield_rule: @production_yield_rule %>
+    </div>
+  </div>
+</div>

@@ -1,69 +1,128 @@
-<%= form_with(model: inventory) do |form| %>
+<%= form_with(model: inventory, local: true) do |form| %>
   <% if inventory.errors.any? %>
-    <div style="color: red">
-      <h2><%= pluralize(inventory.errors.count, "error") %> prohibited this inventory from being saved:</h2>
-
-      <ul>
-        <% inventory.errors.each do |error| %>
-          <li><%= error.full_message %></li>
+    <div class="alert alert-danger">
+      <strong><%= pluralize(inventory.errors.count, "error") %> prevented this movement from being saved:</strong>
+      <ul class="mb-0 mt-2">
+        <% inventory.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
         <% end %>
       </ul>
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :item_id, style: "display: block" %>
-    <%= form.select :item_id, options_for_select(Item.all.map{|item| [item.name, item.id]}) %>
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Movement details</h5>
+      <small class="text-muted">Choose what entered or left the warehouse.</small>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= form.label :transaction_type, "Movement type", class: "font-weight-bold" %>
+          <%= form.select :transaction_type, Inventory.transaction_types.keys.map { |type| [type.humanize, type] }, {}, class: "form-control select2" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :transaction_date, "Date", class: "font-weight-bold" %>
+          <%= form.date_field :transaction_date, class: "form-control" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :item_id, "Item", class: "font-weight-bold" %>
+          <%= form.collection_select :item_id, Item.order(:name), :id, :name, { include_blank: "Select an item" }, class: "form-control select2" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :warehouse_id, "Warehouse", class: "font-weight-bold" %>
+          <%= form.collection_select :warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: "Select a warehouse" }, class: "form-control select2" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :business_partner_id, "Business partner", class: "font-weight-bold" %>
+          <%= form.collection_select :business_partner_id, BusinessPartner.where(status: :active).order(:name), :id, :name, { include_blank: "No partner / internal movement" }, class: "form-control select2" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :quantity, "Quantity", class: "font-weight-bold" %>
+          <%= form.number_field :quantity, min: 0.01, step: "0.01", class: "form-control", placeholder: "0.00" %>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :warehouse_id, style: "display: block" %>
-    <%= form.select :warehouse_id, options_for_select(Warehouse.all.map{|wh| [wh.name, wh.id]}) %>
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Pricing and settlement</h5>
+      <small class="text-muted">Use the credit account for cash/bank payment, or Accounts Payable for credit purchases.</small>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <%= form.label :unit_purchase_cost, "Unit purchase cost (PKR)", class: "font-weight-bold" %>
+          <%= form.number_field :unit_purchase_cost, min: 0.01, step: "0.01", class: "form-control" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :unit_sale_cost, "Unit sale cost (PKR)", class: "font-weight-bold" %>
+          <%= form.number_field :unit_sale_cost, min: 0.00, step: "0.01", class: "form-control" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :credit, "Credit account", class: "font-weight-bold" %>
+          <%= accounts_list(form, "credit") %>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <%= form.label :unit_of_measure, "Unit of measure", class: "font-weight-bold" %>
+          <%= form.select :unit_of_measure, Inventory.unit_of_measures.keys.map { |value| [value.humanize, value] }, {}, class: "form-control" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :status, "Status", class: "font-weight-bold" %>
+          <%= form.select :status, Inventory.statuses.keys.map { |value| [value.to_s.humanize, value] }, {}, class: "form-control" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :barcode, "Barcode", class: "font-weight-bold" %>
+          <%= form.text_field :barcode, class: "form-control" %>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <%= form.label :batch_number, "Batch number", class: "font-weight-bold" %>
+          <%= form.text_field :batch_number, class: "form-control" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :expiry_date, "Expiry date", class: "font-weight-bold" %>
+          <%= form.date_field :expiry_date, class: "form-control" %>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :reorder_level, "Reorder level", class: "font-weight-bold" %>
+          <%= form.number_field :reorder_level, min: 0, step: "0.01", class: "form-control" %>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <%= form.label :reorder_quantity, "Reorder quantity", class: "font-weight-bold" %>
+          <%= form.number_field :reorder_quantity, min: 0, step: "0.01", class: "form-control" %>
+        </div>
+        <div class="col-md-6 mb-3">
+          <%= form.label :reserved_quantity, "Reserved quantity", class: "font-weight-bold" %>
+          <%= form.number_field :reserved_quantity, min: 0, step: "0.01", class: "form-control" %>
+        </div>
+      </div>
+      <div class="alert alert-light border mb-0">
+        <strong>Debit account:</strong> Inventory
+        <span class="text-muted ml-2">The system posts the matching debit and credit automatically.</span>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :business_partner_id, style: "display: block" %>
-    <%= form.select :business_partner_id, options_for_select(BusinessPartner.all.map{|partner| [partner.name, partner.id]}) %>
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body">
+      <%= form.label :description, "Description", class: "font-weight-bold" %>
+      <%= form.text_area :description, rows: 3, class: "form-control", placeholder: "Inventory description or notes" %>
+      <div class="mt-3">
+        <%= form.label :note, "Notes", class: "font-weight-bold" %>
+        <%= form.text_area :note, rows: 3, class: "form-control", placeholder: "Invoice number, supplier note, or other details" %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= form.label :transaction_type, style: "display: block" %>
-    <%= form.select :transaction_type, Inventory.transaction_types.keys.map { |type| [type.humanize, type] } %>
-  </div>
-
-  <div>
-    <%= form.label :quantity, style: "display: block" %>
-    <%= form.number_field :quantity %>
-  </div>
-
-  <div>
-    <%= form.label :unit_purchase_cost, style: "display: block" %>
-    <%= form.number_field :unit_purchase_cost %>
-  </div>
-
-  <div>
-    <%= form.label :unit_sale_cost, style: "display: block" %>
-    <%= form.number_field :unit_sale_cost %>
-  </div>
-
-  <div>
-    <%= form.label :transaction_date, style: "display: block" %>
-    <%= form.date_field :transaction_date %>
-  </div>
-
-  <div>
-    <%= form.label :note, style: "display: block" %>
-    <%= form.text_area :note %>
-  </div>
-
-  <p>Debit account: Inventory</p>
-
-  <div>
-    <%= form.label :credit, "Credit account", style: "display: block" %>
-    <%= accounts_list(form, 'credit') %>
-  </div>
-
-  <div>
-    <%= form.submit %>
+  <div class="d-flex justify-content-between align-items-center">
+    <%= link_to "Cancel", inventories_path, class: "btn btn-light border" %>
+    <%= form.submit inventory.persisted? ? "Update movement" : "Save movement", class: "btn btn-primary px-4" %>
   </div>
 <% end %>

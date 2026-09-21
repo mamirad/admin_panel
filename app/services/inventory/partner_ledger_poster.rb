@@ -9,27 +9,20 @@ class Inventory::PartnerLedgerPoster
     if @inventory.purchase?
       create_transaction(debit: 0, credit: total_amount, type: :purchase)
       create_payment_if_settled
-    elsif @inventory.sale?
-      create_transaction(debit: total_amount, credit: 0, type: :sale)
-      create_payment_if_settled
     end
   end
 
   private
 
   def total_amount
-    @inventory.quantity.to_d * (@inventory.sale? ? @inventory.unit_sale_cost.to_d : @inventory.unit_purchase_cost.to_d)
+    @inventory.quantity.to_d * @inventory.unit_purchase_cost.to_d
   end
 
   def create_payment_if_settled
     return if @inventory.credit.blank?
     return if Plutus::Account.find(@inventory.credit).name == "Accounts Payable"
 
-    if @inventory.purchase?
-      create_transaction(debit: total_amount, credit: 0, type: :payment)
-    else
-      create_transaction(debit: 0, credit: total_amount, type: :payment)
-    end
+    create_transaction(debit: total_amount, credit: 0, type: :payment)
   end
 
   def create_transaction(debit:, credit:, type:)

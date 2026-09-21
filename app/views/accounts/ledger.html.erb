@@ -1,0 +1,32 @@
+<% content_for :yield_heading, "Account Ledger" %>
+
+<h1><%= @account.name %></h1>
+<p>Type: <strong><%= friendly_account_name(@account.type) %></strong></p>
+<p>Balance: <strong><%= number_with_precision(@account.balance, precision: 2) %></strong></p>
+
+<table class="table table-bordered">
+  <thead class="bg-dark">
+    <tr>
+      <th>Date</th>
+      <th>Partner</th>
+      <th>Description</th>
+      <th>Debit</th>
+      <th>Credit</th>
+      <th>Balance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @ledger_rows.each do |row| %>
+      <tr>
+        <td><%= row[:date] %></td>
+        <td><%= link_to row[:business_partner]&.name, business_partner_path(row[:business_partner]) if row[:business_partner]%></td>
+        <td><%= row[:description] %></td>
+        <td><%= number_with_precision(row[:debit], precision: 2) %></td>
+        <td><%= number_with_precision(row[:credit], precision: 2) %></td>
+        <td><%= number_with_precision(row[:balance], precision: 2) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<%= link_to "Back to accounts", accounts_path %>

@@ -1,0 +1,36 @@
+<% content_for :yield_heading, "New production run" %>
+
+<div class="container py-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <h1 class="h4 mb-0">Create production run</h1>
+    </div>
+    <div class="card-body">
+      <%= form_with(model: @production_run, local: true) do |form| %>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= form.label :inventory_id, "Raw material inventory", class: "form-label" %>
+            <%= form.collection_select :inventory_id, Inventory.includes(:item).order("items.name ASC"), :id, ->(inventory) { "#{inventory.item.name} · #{inventory.warehouse.name} · #{inventory.batch_number.presence || 'No batch'}" }, { include_blank: true }, class: "form-select" %>
+          </div>
+          <div class="col-md-4">
+            <%= form.label :quantity_consumed, "Quantity consumed", class: "form-label" %>
+            <%= form.number_field :quantity_consumed, step: "0.01", class: "form-control" %>
+          </div>
+          <div class="col-md-4">
+            <%= form.label :production_date, "Production date", class: "form-label" %>
+            <%= form.date_field :production_date, class: "form-control" %>
+          </div>
+          <div class="col-md-12">
+            <%= form.label :reference_no, "Reference number", class: "form-label" %>
+            <%= form.text_field :reference_no, class: "form-control" %>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <%= form.submit "Create production run", class: "btn btn-primary" %>
+          <%= link_to "Cancel", production_runs_path, class: "btn btn-light border" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

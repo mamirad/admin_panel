@@ -1,0 +1,44 @@
+<% content_for :yield_heading, "Production runs" %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h3 mb-1">Production runs</h1>
+      <p class="text-muted mb-0">Track raw material consumption and output allocation.</p>
+    </div>
+    <%= link_to "New production run", new_production_run_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Date</th>
+            <th>Raw material</th>
+            <th>Consumed</th>
+            <th>Reference</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @production_runs.any? %>
+            <% @production_runs.each do |run| %>
+              <tr>
+                <td><%= run.production_date %></td>
+                <td><%= run.raw_material_item.name %></td>
+                <td><%= run.quantity_consumed %></td>
+                <td><%= run.reference_no.presence || "—" %></td>
+                <td><%= link_to "View", production_run_path(run), class: "btn btn-sm btn-outline-secondary" %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">No production runs recorded yet.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

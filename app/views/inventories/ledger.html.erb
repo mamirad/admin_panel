@@ -1,0 +1,48 @@
+<% content_for :yield_heading, "Inventory ledger" %>
+
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h3 mb-1">Ledger</h1>
+      <p class="text-muted mb-0">Item and warehouse-level stock movement history</p>
+    </div>
+    <%= link_to "Back to inventory", inventories_path, class: "btn btn-light border" %>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Date</th>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Qty</th>
+            <th>Batch</th>
+            <th>Ref</th>
+            <th>Running balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @ledger_rows.any? %>
+            <% @ledger_rows.each do |row| %>
+              <tr>
+                <td><%= row.transaction_date %></td>
+                <td><%= row.item.name %></td>
+                <td><span class="badge text-bg-light"><%= row.transaction_type.to_s.humanize %></span></td>
+                <td><%= row.quantity %></td>
+                <td><%= row.batch_number.presence || "—" %></td>
+                <td><%= [row.reference_type, row.reference_id].compact.join(" #") %></td>
+                <td><%= row.respond_to?(:running_balance) ? row.running_balance : "—" %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">No ledger rows found.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

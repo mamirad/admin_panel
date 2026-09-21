@@ -1,0 +1,42 @@
+<% content_for :yield_heading, "Production yield rules" %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Yield rules</h1>
+    <%= link_to "New yield rule", new_production_yield_rule_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <table class="table table-striped table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Input item</th>
+            <th>Output item</th>
+            <th>Ratio</th>
+            <th>Category</th>
+            <th>Sale price</th>
+            <th>Cost</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @production_yield_rules.each do |rule| %>
+            <tr>
+              <td><%= rule.input_item.name %></td>
+              <td><%= rule.output_item.name %></td>
+              <td><%= rule.expected_ratio %></td>
+              <td><%= rule.output_category %></td>
+              <td><%= number_to_currency(rule.sale_price.to_f, unit: "PKR ", precision: 0) if rule.sale_price.present? %></td>
+              <td><%= number_to_currency(rule.cost.to_f, unit: "PKR ", precision: 0) if rule.cost.present? %></td>
+              <td class="text-end">
+                <%= link_to "Edit", edit_production_yield_rule_path(rule), class: "btn btn-sm btn-outline-secondary" %>
+                <%= button_to "Delete", production_yield_rule_path(rule), method: :delete, form: { data: { turbo_confirm: "Are you sure?" } }, class: "btn btn-sm btn-outline-danger" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

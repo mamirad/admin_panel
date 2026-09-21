@@ -1,0 +1,48 @@
+<% content_for :yield_heading, "New inventory transfer" %>
+
+<div class="container py-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white">
+      <h1 class="h4 mb-0">Create transfer</h1>
+    </div>
+    <div class="card-body">
+      <%= form_with(model: @inventory_transfer, local: true) do |form| %>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <%= form.label :inventory_id, "Inventory batch / item", class: "form-label" %>
+            <%= form.collection_select :inventory_id, Inventory.includes(:item).order("items.name ASC"), :id, ->(inventory) { "#{inventory.item.name} · #{inventory.warehouse.name} · #{inventory.batch_number.presence || 'No batch'}" }, { include_blank: true }, class: "form-select" %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :reference_no, "Reference number", class: "form-label" %>
+            <%= form.text_field :reference_no, class: "form-control" %>
+          </div>
+          <div class="col-md-4">
+            <%= form.label :source_warehouse_id, "Source warehouse", class: "form-label" %>
+            <%= form.collection_select :source_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "form-select" %>
+          </div>
+          <div class="col-md-4">
+            <%= form.label :destination_warehouse_id, "Destination warehouse", class: "form-label" %>
+            <%= form.collection_select :destination_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "form-select" %>
+          </div>
+          <div class="col-md-4">
+            <%= form.label :quantity, "Quantity", class: "form-label" %>
+            <%= form.number_field :quantity, step: "0.01", class: "form-control" %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :status, "Status", class: "form-label" %>
+            <%= form.select :status, InventoryTransfer.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "form-select" %>
+          </div>
+          <div class="col-md-6">
+            <%= form.label :transfer_date, "Transfer date", class: "form-label" %>
+            <%= form.date_field :transfer_date, class: "form-control" %>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+          <%= form.submit "Create transfer", class: "btn btn-primary" %>
+          <%= link_to "Cancel", inventory_transfers_path, class: "btn btn-light border" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

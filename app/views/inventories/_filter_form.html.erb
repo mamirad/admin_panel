@@ -1,0 +1,31 @@
+<%= form_with url: inventories_path, method: :get, local: true, class: "row g-2 align-items-end" do |form| %>
+  <div class="col-lg-3 col-md-6">
+    <%= form.label :item, "Item", class: "form-label" %>
+    <%= form.collection_select :item, Item.order(:name), :id, :name, { include_blank: "All items", selected: params[:item] }, class: "form-control" %>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <%= form.label :warehouse, "Warehouse", class: "form-label" %>
+    <%= form.collection_select :warehouse, Warehouse.order(:name), :id, :name, { include_blank: "All warehouses", selected: params[:warehouse] }, class: "form-control" %>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <%= form.label :business_partner, "Partner", class: "form-label" %>
+    <%= form.collection_select :business_partner, BusinessPartner.order(:name), :id, :name, { include_blank: "All partners", selected: params[:business_partner] }, class: "form-control" %>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <%= form.label :transaction_type, "Transaction", class: "form-label" %>
+    <%= form.select :transaction_type, Inventory.transaction_types.keys.map { |type| [type.humanize, type] }, { include_blank: "All transactions", selected: params[:transaction_type] }, class: "form-control" %>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <%= form.label :transaction_date, "Date", class: "form-label" %>
+    <%= form.date_field :transaction_date, value: params[:transaction_date], class: "form-control" %>
+  </div>
+
+  <div class="col-lg-3 col-md-6 d-flex gap-2">
+    <%= form.submit "Search", class: "btn btn-primary" %>
+    <%= link_to "Clear", inventories_path, class: "btn btn-light border" %>
+  </div>
+<% end %>

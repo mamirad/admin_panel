@@ -1,0 +1,38 @@
+<% content_for :yield_heading, "Inventory balance" %>
+
+<div class="container py-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <h1 class="h3 mb-1">Current stock balance</h1>
+          <p class="text-muted mb-0">Available stock for the selected item and warehouse</p>
+        </div>
+        <%= link_to "Back to inventory", inventories_path, class: "btn btn-light border" %>
+      </div>
+
+      <div class="mt-4 row g-3">
+        <div class="col-md-6">
+          <div class="border rounded p-3 h-100">
+            <small class="text-muted d-block">Item</small>
+            <strong><%= params[:item_id].present? ? Item.find(params[:item_id]).name : "—" %></strong>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="border rounded p-3 h-100">
+            <small class="text-muted d-block">Warehouse</small>
+            <strong><%= params[:warehouse_id].present? ? Warehouse.find(params[:warehouse_id]).name : "—" %></strong>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="bg-primary-subtle border rounded p-4 text-center">
+            <div class="text-muted small">Current balance</div>
+            <div class="display-6 fw-bold"><%= @balance.to_f %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

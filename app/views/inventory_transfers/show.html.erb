@@ -1,0 +1,35 @@
+<% content_for :yield_heading, "Transfer details" %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Transfer details</h1>
+      <p class="text-muted mb-0">Reference: <%= @inventory_transfer.reference_no.presence || "—" %></p>
+    </div>
+    <%= link_to "Back to transfers", inventory_transfers_path, class: "btn btn-light border" %>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Item</dt>
+        <dd class="col-sm-8"><%= @inventory_transfer.item.name %></dd>
+
+        <dt class="col-sm-4">Source warehouse</dt>
+        <dd class="col-sm-8"><%= @inventory_transfer.source_warehouse.name %></dd>
+
+        <dt class="col-sm-4">Destination warehouse</dt>
+        <dd class="col-sm-8"><%= @inventory_transfer.destination_warehouse.name %></dd>
+
+        <dt class="col-sm-4">Quantity</dt>
+        <dd class="col-sm-8"><%= @inventory_transfer.quantity %></dd>
+
+        <dt class="col-sm-4">Status</dt>
+        <dd class="col-sm-8"><span class="badge text-bg-light text-capitalize"><%= @inventory_transfer.status %></span></dd>
+
+        <dt class="col-sm-4">Transfer date</dt>
+        <dd class="col-sm-8"><%= @inventory_transfer.transfer_date %></dd>
+      </dl>
+    </div>
+  </div>
+</div>

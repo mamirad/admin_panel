@@ -9,20 +9,17 @@ class Inventory::PlutusPoster
     case @txn.transaction_type
     when "purchase"
       purchase_entry
-
-    when "sale"
-      sale_cogs_entry
-
-    when "manufacturing_issue"
-      manufacturing_issue_entry
-
-    when "manufacturing_receipt"
-      manufacturing_receipt_entry
-
-    when "adjustment"
+    when "transfer_in"
+      transfer_in_entry
+    when "transfer_out"
+      transfer_out_entry
+    when "adjustment_increase", "adjustment_decrease", "write_off"
       adjustment_entry
-
-    when "transfer"
+    when "production_output"
+      manufacturing_receipt_entry
+    when "sale"
+      sale_entry
+    else
       nil
     end
   end
@@ -33,14 +30,6 @@ class Inventory::PlutusPoster
 
   def inventory_account
     Plutus::Account.find_by!(name: "Inventory")
-  end
-
-  def cogs_account
-    Plutus::Account.find_by!(name: "COGS")
-  end
-
-  def sales_account
-    Plutus::Account.find_by!(name: "Sales Revenue")
   end
 
   def ap_account
@@ -75,13 +64,13 @@ class Inventory::PlutusPoster
     )
   end
 
-  # 2️⃣ SALE (COGS ONLY – revenue handled elsewhere)
-  def sale_cogs_entry
+  # 2️⃣ RAW MATERIAL ISSUE
+  def manufacturing_issue_entry
     Plutus::Entry.create!(
-      description: "COGS for Sale",
+      description: "Raw Material Issued to Production",
       commercial_document: @txn,
       debits: [
-        { account: cogs_account, amount: @amount }
+        { account: wip_account, amount: @amount }
       ],
       credits: [
         { account: inventory_account, amount: @amount }
@@ -89,13 +78,26 @@ class Inventory::PlutusPoster
     )
   end
 
-  # 3️⃣ RAW MATERIAL ISSUE
-  def manufacturing_issue_entry
+  # 3️⃣ TRANSFER IN / OUT
+  def transfer_in_entry
     Plutus::Entry.create!(
-      description: "Raw Material Issued to Production",
+      description: "Inventory Transfer In",
       commercial_document: @txn,
       debits: [
-        { account: wip_account, amount: @amount }
+        { account: inventory_account, amount: @amount }
+      ],
+      credits: [
+        { account: inventory_account, amount: @amount }
+      ]
+    )
+  end
+
+  def transfer_out_entry
+    Plutus::Entry.create!(
+      description: "Inventory Transfer Out",
+      commercial_document: @txn,
+      debits: [
+        { account: inventory_account, amount: @amount }
       ],
       credits: [
         { account: inventory_account, amount: @amount }
@@ -124,6 +126,19 @@ class Inventory::PlutusPoster
       commercial_document: @txn,
       debits: [
         { account: adjustment_account, amount: @amount }
+      ],
+      credits: [
+        { account: inventory_account, amount: @amount }
+      ]
+    )
+  end
+
+  def sale_entry
+    Plutus::Entry.create!(
+      description: "Inventory Sale",
+      commercial_document: @txn,
+      debits: [
+        { account: inventory_account, amount: @amount }
       ],
       credits: [
         { account: inventory_account, amount: @amount }

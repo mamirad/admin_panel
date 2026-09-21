@@ -7,6 +7,7 @@ class CreateVouchers < ActiveRecord::Migration[8.1]
       t.text :detail
       t.float :amount
       t.integer :status
+      t.references :voucherable, polymorphic: true
 
       t.timestamps
     end

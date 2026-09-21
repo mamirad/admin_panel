@@ -1,0 +1,2 @@
+class ProductionRunOut < ProductionRunOutput
+end

@@ -3,7 +3,7 @@ class InventoriesController < ApplicationController
 
   # GET /inventories or /inventories.json
   def index
-    @inventories = Inventory.all
+    @inventories = Inventories::IndexService.new(params).call
   end
 
   # GET /inventories/1 or /inventories/1.json
@@ -59,6 +59,28 @@ class InventoriesController < ApplicationController
     end
   end
 
+  def ledger
+    @item_id = params[:item_id]
+    @warehouse_id = params[:warehouse_id]
+    @ledger_rows = Inventory::LedgerService.new(item_id: @item_id, warehouse_id: @warehouse_id).call
+
+    respond_to do |format|
+      format.json { render json: @ledger_rows }
+      format.html { render :ledger }
+    end
+  end
+
+  def balance
+    @item_id = params[:item_id]
+    @warehouse_id = params[:warehouse_id]
+    @balance = Inventory::BalanceService.new(item_id: @item_id, warehouse_id: @warehouse_id).call
+
+    respond_to do |format|
+      format.json { render json: { item_id: @item_id, warehouse_id: @warehouse_id, balance: @balance } }
+      format.html { render :balance }
+    end
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_inventory
@@ -67,6 +89,28 @@ class InventoriesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def inventory_params
-      params.expect(inventory: [ :item_id, :warehouse_id, :business_partner_id, :transaction_type, :quantity, :unit_purchase_cost, :unit_sale_cost, :transaction_date, :reference_type, :reference_id, :note, :credit ])
+      params.expect(inventory: [
+        :item_id,
+        :warehouse_id,
+        :business_partner_id,
+        :transaction_type,
+        :quantity,
+        :unit_purchase_cost,
+        :unit_sale_cost,
+        :unit_of_measure,
+        :status,
+        :description,
+        :barcode,
+        :batch_number,
+        :expiry_date,
+        :reorder_level,
+        :reorder_quantity,
+        :reserved_quantity,
+        :transaction_date,
+        :reference_type,
+        :reference_id,
+        :note,
+        :credit
+      ])
     end
 end

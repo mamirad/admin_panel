@@ -1,0 +1,48 @@
+<% content_for :yield_heading, "Inventory transfers" %>
+
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h3 mb-1">Transfers</h1>
+      <p class="text-muted mb-0">Inter-warehouse stock movements and transit tracking.</p>
+    </div>
+    <%= link_to "New transfer", new_inventory_transfer_path, class: "btn btn-primary" %>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Date</th>
+            <th>Item</th>
+            <th>From</th>
+            <th>To</th>
+            <th>Qty</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if @inventory_transfers.any? %>
+            <% @inventory_transfers.each do |transfer| %>
+              <tr>
+                <td><%= transfer.transfer_date %></td>
+                <td><%= transfer.item.name %></td>
+                <td><%= transfer.source_warehouse.name %></td>
+                <td><%= transfer.destination_warehouse.name %></td>
+                <td><%= transfer.quantity %></td>
+                <td><span class="badge text-bg-light text-capitalize"><%= transfer.status %></span></td>
+                <td><%= link_to "View", inventory_transfer_path(transfer), class: "btn btn-sm btn-outline-secondary" %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="7" class="text-center text-muted py-5">No transfers registered.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,16 +1,61 @@
-<p style="color: green"><%= notice %></p>
+<% content_for :yield_heading, "Inventory movements" %>
+<% content_for :filter_form do %>
+  <%= render "inventories/filter_form" %>
+<% end %>
 
-<% content_for :title, "Inventories" %>
-
-<h1>Inventories</h1>
-
-<div id="inventories">
-  <% @inventories.each do |inventory| %>
-    <%= render inventory %>
-    <p>
-      <%= link_to "Show this inventory", inventory %>
-    </p>
-  <% end %>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <p class="text-muted mb-0">Track stock entering, leaving, and moving through the mill.</p>
+  <%= link_to "New inventory movement", new_inventory_path, class: "btn btn-primary" %>
 </div>
 
-<%= link_to "New inventory", new_inventory_path %>
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Item</th>
+          <th>Warehouse</th>
+          <th>Available</th>
+          <th>Last movement</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @inventories.any? %>
+          <% Inventories::IndexService.new(params).grouped_by_item.each do |group| %>
+            <% item = group[:item] %>
+            <% group[:warehouses].each_with_index do |warehouse_group, index| %>
+              <% warehouse = warehouse_group[:warehouse] %>
+              <% available_quantity = warehouse_group[:available_quantity] %>
+              <% last_row = warehouse_group[:rows].last %>
+              <tr class="<%= index.zero? ? "table-light" : "" %>">
+                <% if index.zero? %>
+                  <td rowspan="<%= group[:warehouses].size %>">
+                    <strong><%= item.name %></strong>
+                    <div class="small text-muted"><%= item.sku %></div>
+                  </td>
+                <% end %>
+                <td><%= warehouse.name %></td>
+                <td><strong><%= number_with_delimiter(available_quantity.to_f) %></strong> <span class="text-muted"><%= item.unit_of_measure.to_s %></span></td>
+                <td><%= last_row&.transaction_date&.strftime("%d %b %Y") %></td>
+                <td>
+                  <%= link_to "View ledger", ledger_inventories_path(item_id: item.id, warehouse_id: warehouse.id), class: "btn btn-sm btn-outline-primary" %>
+                </td>
+              </tr>
+            <% end %>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="5" class="text-center py-5 text-muted">No inventory movements match your search.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%= render "shared/will_paginate", scope: @inventories %>
+
+<script>
+  $('#inventory').addClass('menu-open');
+</script>

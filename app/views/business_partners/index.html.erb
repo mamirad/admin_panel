@@ -12,6 +12,8 @@
       <th>Name</th>
       <th>Mobile</th>
       <th>partner_type</th>
+      <th>Balance</th>
+      <th>Actions</th>
     </tr>
   </thead>
   <tbody>
@@ -21,6 +23,14 @@
       <td><%=partner.name%></td>
       <td><%=partner.mobile%></td>
       <td><%=partner.partner_type%></td>
+      <td><%= number_to_currency(partner.balance, unit: "PKR ") %></td>
+      <td>
+        <%= link_to "View ledger", business_partner_partner_transactions_path(partner) %> |
+        <%= link_to "Record payment", new_business_partner_partner_transaction_path(partner) %> | 
+        <%= link_to 'Show', business_partner_path(partner) %> |
+        <%= link_to 'Edit', edit_business_partner_path(partner) %> |
+        <%= link_to 'Destroy', business_partner_path(partner), method: :delete, data: { confirm: 'Are you sure?' } %>
+      </td>
     </tr>
     <%end%>
   </tbody>

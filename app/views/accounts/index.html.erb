@@ -17,7 +17,7 @@
       <td><%=account.id%></td>
       <td><%=friendly_account_name(account.type)%></td>
       <td><%=account.name%></td>
-      <td><%=account.balance%></td>
+      <td><%=link_to account.balance, ledger_account_path(account)%></td>
     </tr>
     <%end%>
   </tbody>

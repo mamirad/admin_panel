@@ -1,0 +1,44 @@
+class Accounts::LedgerService
+  def initialize(account)
+    @account = account
+  end
+
+  def call
+    running_balance = BigDecimal("0")
+
+    entries.map do |entry|
+      debit = amount_for(entry.debit_amounts)
+      credit = amount_for(entry.credit_amounts)
+      running_balance += normal_credit_balance? ? credit - debit : debit - credit
+
+      {
+        date: entry.date,
+        business_partner: entry.commercial_document.business_partner,
+        description: entry.description,
+        debit: debit,
+        credit: credit,
+        balance: running_balance
+      }
+    end
+  end
+
+  private
+
+  attr_reader :account
+
+  def entries
+    @entries ||= account.entries
+                        .distinct
+                        .includes(:debit_amounts, :credit_amounts)
+                        .order(:date, :id)
+  end
+
+  def amount_for(amounts)
+    amounts.select { |amount| amount.account_id == account.id }
+           .sum { |amount| amount.amount.to_d }
+  end
+
+  def normal_credit_balance?
+    account.class.normal_credit_balance ^ account.contra
+  end
+end

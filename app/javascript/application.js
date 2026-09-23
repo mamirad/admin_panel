@@ -1,0 +1,25 @@
+import { Turbo } from "@hotwired/turbo-rails"
+//  1. Load jQuery FIRST and expose it globally —
+//    everything below depends on window.$ existing
+import "jquery.min"
+
+// Just in case noConflict or something stripped it, be explicit:
+window.$ = window.jQuery
+
+// 2. Now load plugins that expect window.$ to already exist
+import "bootstrap.bundle.min"
+import "jquery.overlayScrollbars.min"
+import "jquery.mousewheel"
+import "raphael.min"
+import "jquery.mapael.min"
+import "usa_states.min"
+import "Chart.min"
+import "toastr"
+import "select2"
+import "adminlte"
+import "dashboard2"
+import "demo"
+import "select2_toastr_init"
+import "controllers"
+
+Turbo.session.drive = false

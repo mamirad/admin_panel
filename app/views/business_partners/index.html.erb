@@ -29,7 +29,7 @@
         <%= link_to "Record payment", new_business_partner_partner_transaction_path(partner) %> | 
         <%= link_to 'Show', business_partner_path(partner) %> |
         <%= link_to 'Edit', edit_business_partner_path(partner) %> |
-        <%= link_to 'Destroy', business_partner_path(partner), method: :delete, data: { confirm: 'Are you sure?' } %>
+        <%= button_to 'Destroy', business_partner_path(partner), method: :delete, form: { data: { turbo_confirm: 'Are you sure?' } }, class: 'btn btn-link p-0 align-baseline' %>
       </td>
     </tr>
     <%end%>

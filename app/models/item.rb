@@ -7,4 +7,8 @@ class Item < ApplicationRecord
   enum :unit_of_measure, %i[piece kg liter meter box]
   enum :product_kind, %i[raw_material finished_good trading_good]
   enum :status, %i[active inactive]
+
+  def fifo_inventory
+    inventories.order(:transaction_date, :id).first
+  end
 end

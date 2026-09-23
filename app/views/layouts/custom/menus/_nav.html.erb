@@ -38,7 +38,8 @@
   </ul>
 </nav>
 <script>
-  $(document).ready(function () {
+  document.addEventListener("turbo:load", function() {
+    console.log("Working in noConflict mode!");
     $('#toggleSearch').on('click', function (e) {
       e.stopPropagation();
       $('#searchForm').stop(true, true).slideToggle(300);
@@ -54,3 +55,5 @@
     });
   });
 </script>
+
+

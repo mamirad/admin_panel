@@ -1,0 +1,209 @@
+class PosController < ApplicationController
+  before_action :set_pos_device, only: [:bootstrap, :ping, :session, :sync]
+  before_action :set_cart
+
+  def index
+    @page_title = "POS"
+    @customers = BusinessPartner.where(partner_type: :customer).order(:name)
+    @products = Item.where(status: :active).order(:name).limit(12)
+  end
+
+  def add_item
+    item_id = params[:item_id].presence || params[:product_id].presence
+    qty = params[:quantity].presence || 1
+    item = Item.find_by(id: item_id) || Item.find_by(sku: params[:code].to_s) || Item.find_by("LOWER(sku) = ?", params[:code].to_s.downcase)
+    inventory = item&.fifo_inventory
+    if inventory.blank?
+      flash.now[:alert] = "#{item.name} not found or insufficient stock"
+      render_pos_update()
+      return
+    end
+
+    @cart.add_item(item.id, qty)
+    flash.now[:notice] = "Added #{item.name}"
+    render_pos_update
+  end
+
+  def increment
+    @cart.increment(params[:item_id])
+    render_pos_update
+  end
+
+  def decrement
+    @cart.decrement(params[:item_id])
+    render_pos_update
+  end
+
+  def set_qty
+    @cart.set_qty(params[:item_id], params[:quantity])
+    render_pos_update
+  end
+
+  def remove_item
+    @cart.remove_item(params[:item_id])
+    render_pos_update
+  end
+
+  def undo_remove
+    @cart.undo_remove
+    render_pos_update
+  end
+
+  def set_line_discount
+    @cart.set_line_discount(params[:item_id], params[:type], params[:value])
+    render_pos_update
+  end
+
+  def set_order_discount
+    @cart.set_order_discount(params[:type], params[:value])
+    render_pos_update
+  end
+
+  def apply_coupon
+    @cart.apply_coupon(params[:code])
+    render_pos_update
+  end
+
+  def remove_coupon
+    @cart.remove_coupon
+    render_pos_update
+  end
+
+  def set_customer
+    customer_id = params[:customer_id].presence
+    if customer_id.present?
+      @cart.set_customer(customer_id)
+    else
+      @cart.clear_customer
+    end
+    render_pos_update
+  end
+
+  def clear
+    @cart.clear
+    render_pos_update
+  end
+
+  def bootstrap
+    since = params[:since].present? ? parse_time(params[:since]) : nil
+    products = load_products(since)
+    customers = load_customers(since)
+    settings = PosSetting.order(:key).pluck(:key, :value).to_h
+
+    render json: {
+      server_time: Time.current.iso8601,
+      device: {
+        code: @pos_device.code,
+        last_invoice_seq: @pos_device.last_invoice_seq
+      },
+      settings: settings,
+      user: {
+        id: current_user.id,
+        name: current_user.email.split('@').first,
+        can_override_discount: true
+      },
+      products: products,
+      deleted_product_ids: [],
+      customers: customers,
+      promotions: [],
+      coupons: [],
+      next_page: nil
+    }
+  end
+
+  def ping
+    @pos_device.update!(last_seen_at: Time.current)
+    render json: {
+      server_time: Time.current.iso8601,
+      online: true,
+      pending_count: @pos_device.pending_count
+    }
+  end
+
+  def cart_session
+    render json: {
+      csrf_token: form_authenticity_token,
+      user: {
+        id: current_user.id,
+        name: current_user.email.split('@').first
+      }
+    }
+  end
+
+  def sync
+    render json: {
+      server_time: Time.current.iso8601,
+      customers: [],
+      results: []
+    }
+  end
+
+  private
+
+  def set_cart
+    @cart = PosCart.new(session)
+  end
+
+  def render_pos_update(status: :ok)
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: [
+          turbo_stream.replace("pos_cart", partial: "pos/cart", locals: { cart: @cart }),
+          turbo_stream.replace("pos_customer_selector", partial: "pos/customer_selector", locals: { customers: @customers||[], cart: @cart }),
+          turbo_stream.replace("flash_messages", partial: "shared/flash")
+        ], status: status
+      end
+      format.html { render :index, status: status }
+    end
+  end
+
+  def set_pos_device
+    @pos_device = PosDevice.find_or_initialize_by(code: session[:pos_device_code])
+    if @pos_device.new_record?
+      @pos_device.code = PosDevice.next_code
+      @pos_device.name = "Browser Device"
+      @pos_device.save!
+      session[:pos_device_code] = @pos_device.code
+    end
+  end
+
+  def parse_time(value)
+    Time.iso8601(value)
+  rescue ArgumentError
+    nil
+  end
+
+  def load_products(since)
+    scope = Item.includes(:inventories).where(status: :active)
+    scope = scope.where('items.updated_at > ?', since) if since
+    scope.order(:id).map do |item|
+      inventory = item.inventories.order(:transaction_date, :id).last
+      {
+        id: item.id,
+        name: item.name,
+        sku: item.sku,
+        barcode: item.sku.to_s,
+        price: inventory&.unit_sale_cost.to_f || 0.0,
+        tax_rate: PosSetting.value_for('default_tax_rate', 0).to_f,
+        remaining_quantity: inventory&.remaining_quantity.to_f || 0.0,
+        category_id: nil,
+        active: item.status == 'active',
+        updated_at: item.updated_at.iso8601
+      }
+    end
+  end
+
+  def load_customers(since)
+    scope = BusinessPartner.where(partner_type: :customer)
+    scope = scope.where('business_partners.updated_at > ?', since) if since
+    scope.order(:id).map do |partner|
+      {
+        id: partner.id,
+        name: partner.name,
+        phone: partner.phone,
+        email: partner.email,
+        updated_at: partner.updated_at.iso8601
+      }
+    end
+  end
+end

@@ -42,6 +42,8 @@ class Inventory < ApplicationRecord
   after_create :post_partner_transaction
   before_create :set_remaining_quantity
 
+  scope :fifo, ->(item_id) { where(item_id: item_id, remaining_quantity: { gt: 0 }).order(transaction_date: :asc).first }
+
   def set_remaining_quantity
     self.remaining_quantity = quantity
   end

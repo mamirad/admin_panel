@@ -8,6 +8,26 @@ Rails.application.routes.draw do
       get :balance
     end
   end
+  scope :pos, controller: :pos do
+    get '', action: :index, as: :pos
+    post :add_item
+    post :increment
+    post :decrement
+    post :set_qty
+    post :remove_item
+    post :undo_remove
+    post :set_line_discount
+    post :set_order_discount
+    post :apply_coupon
+    delete :remove_coupon
+    post :set_customer
+    delete :clear
+    get :bootstrap
+    get :ping
+    get :cart_session
+    post :sync
+  end
+  resources :business_partners, only: [:create]
   resources :production_runs
   resources :production_yield_rules
   resources :inventory_transfers

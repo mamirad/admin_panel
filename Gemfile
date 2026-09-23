@@ -23,9 +23,9 @@ gem 'sass-rails'
 gem 'uglifier'
 
 gem 'coffee-rails'
-gem 'turbolinks'
 gem 'jbuilder'
 gem 'bootsnap', require: false
+gem 'importmap-rails'
 
 group :development, :test do
   gem 'byebug'
@@ -40,3 +40,6 @@ end
 
 group :test do
 end
+
+gem "turbo-rails", "~> 2.0"
+gem "stimulus-rails", "~> 1.3"

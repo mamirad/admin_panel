@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_21_000010) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
     t.string "tax_number"
     t.datetime "updated_at", null: false
     t.string "website"
+  end
+
+  create_table "coupon_redemptions", force: :cascade do |t|
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.bigint "business_partner_id"
+    t.bigint "coupon_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "sale_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_partner_id"], name: "index_coupon_redemptions_on_business_partner_id"
+    t.index ["coupon_id"], name: "index_coupon_redemptions_on_coupon_id"
+    t.index ["sale_id"], name: "index_coupon_redemptions_on_sale_id"
+  end
+
+  create_table "coupons", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.bigint "business_partner_id"
+    t.string "code", null: false
+    t.datetime "created_at", null: false
+    t.string "discount_type", null: false
+    t.datetime "expires_at"
+    t.decimal "max_discount_amount", precision: 12, scale: 2
+    t.decimal "min_order_amount", precision: 12, scale: 2
+    t.integer "per_customer_limit"
+    t.datetime "starts_at"
+    t.datetime "updated_at", null: false
+    t.integer "usage_limit"
+    t.integer "used_count", default: 0, null: false
+    t.decimal "value", precision: 12, scale: 2, null: false
+    t.index ["business_partner_id"], name: "index_coupons_on_business_partner_id"
+    t.index ["code"], name: "index_coupons_on_code", unique: true
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
@@ -166,6 +197,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
     t.index ["reference_type", "reference_id"], name: "index_partner_transactions_on_reference_type_and_reference_id"
   end
 
+  create_table "payments", force: :cascade do |t|
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.string "payment_method", null: false
+    t.string "reference"
+    t.bigint "sale_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["sale_id"], name: "index_payments_on_sale_id"
+    t.index ["user_id"], name: "index_payments_on_user_id"
+  end
+
   create_table "plutus_accounts", id: :serial, force: :cascade do |t|
     t.boolean "contra", default: false
     t.datetime "created_at", precision: nil
@@ -194,6 +237,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
     t.datetime "updated_at", precision: nil
     t.index ["commercial_document_id", "commercial_document_type"], name: "index_entries_on_commercial_doc"
     t.index ["date"], name: "index_plutus_entries_on_date"
+  end
+
+  create_table "pos_devices", force: :cascade do |t|
+    t.string "code", null: false
+    t.datetime "created_at", null: false
+    t.integer "last_invoice_seq", default: 0, null: false
+    t.datetime "last_seen_at"
+    t.datetime "last_sync_at"
+    t.string "name"
+    t.integer "pending_count", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_pos_devices_on_code", unique: true
+  end
+
+  create_table "pos_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.text "value"
+    t.index ["key"], name: "index_pos_settings_on_key", unique: true
   end
 
   create_table "production_run_outputs", force: :cascade do |t|
@@ -232,6 +295,100 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
     t.index ["input_item_id", "output_item_id"], name: "index_production_yield_rules_on_input_and_output", unique: true
     t.index ["input_item_id"], name: "index_production_yield_rules_on_input_item_id"
     t.index ["output_item_id"], name: "index_production_yield_rules_on_output_item_id"
+  end
+
+  create_table "promotions", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.integer "buy_qty"
+    t.bigint "category_id"
+    t.datetime "created_at", null: false
+    t.datetime "ends_at"
+    t.integer "get_qty"
+    t.decimal "min_order_amount", precision: 12, scale: 2
+    t.string "name", null: false
+    t.integer "priority", default: 0, null: false
+    t.bigint "product_id"
+    t.string "promo_type", null: false
+    t.string "scope", null: false
+    t.boolean "stackable", default: false, null: false
+    t.datetime "starts_at"
+    t.datetime "updated_at", null: false
+    t.decimal "value", precision: 12, scale: 2
+    t.index ["product_id"], name: "index_promotions_on_product_id"
+  end
+
+  create_table "sale_discounts", force: :cascade do |t|
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.string "kind", null: false
+    t.string "label"
+    t.bigint "sale_id", null: false
+    t.bigint "sale_item_id"
+    t.bigint "source_id"
+    t.string "source_type"
+    t.datetime "updated_at", null: false
+    t.decimal "value", precision: 12, scale: 2
+    t.string "value_type"
+    t.index ["sale_id"], name: "index_sale_discounts_on_sale_id"
+    t.index ["sale_item_id"], name: "index_sale_discounts_on_sale_item_id"
+  end
+
+  create_table "sale_items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.decimal "discount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "gross_total", precision: 12, scale: 2, null: false
+    t.decimal "line_total", precision: 12, scale: 2, null: false
+    t.bigint "product_id", null: false
+    t.integer "quantity", null: false
+    t.bigint "sale_id", null: false
+    t.decimal "tax_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "tax_rate", precision: 5, scale: 2, default: "0.0", null: false
+    t.decimal "unit_cost", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "unit_price", precision: 12, scale: 2, null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_sale_items_on_product_id"
+    t.index ["sale_id"], name: "index_sale_items_on_sale_id"
+  end
+
+  create_table "sales", force: :cascade do |t|
+    t.integer "business_partner_id"
+    t.text "cancel_reason"
+    t.datetime "cancelled_at"
+    t.bigint "cancelled_by_id"
+    t.decimal "change_given", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "client_uuid", null: false
+    t.string "coupon_code"
+    t.datetime "created_at", null: false
+    t.boolean "created_offline", default: false, null: false
+    t.decimal "discount", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "invoice_no", null: false
+    t.boolean "needs_review", default: false, null: false
+    t.text "note"
+    t.decimal "paid_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.bigint "pos_device_id"
+    t.boolean "prices_include_tax", default: false, null: false
+    t.text "review_notes"
+    t.datetime "reviewed_at"
+    t.bigint "reviewed_by_id"
+    t.datetime "sold_at", null: false
+    t.integer "status", default: 0, null: false
+    t.decimal "subtotal", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "synced_at"
+    t.bigint "synced_by_id"
+    t.decimal "tax", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["cancelled_by_id"], name: "index_sales_on_cancelled_by_id"
+    t.index ["client_uuid"], name: "index_sales_on_client_uuid", unique: true
+    t.index ["invoice_no"], name: "index_sales_on_invoice_no", unique: true
+    t.index ["needs_review"], name: "index_sales_on_needs_review"
+    t.index ["pos_device_id"], name: "index_sales_on_pos_device_id"
+    t.index ["reviewed_by_id"], name: "index_sales_on_reviewed_by_id"
+    t.index ["sold_at"], name: "index_sales_on_sold_at"
+    t.index ["status"], name: "index_sales_on_status"
+    t.index ["synced_by_id"], name: "index_sales_on_synced_by_id"
+    t.index ["user_id"], name: "index_sales_on_user_id"
   end
 
   create_table "tax_rates", force: :cascade do |t|
@@ -298,6 +455,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "coupon_redemptions", "business_partners"
+  add_foreign_key "coupon_redemptions", "coupons"
+  add_foreign_key "coupon_redemptions", "sales"
+  add_foreign_key "coupons", "business_partners"
   add_foreign_key "inventories", "items"
   add_foreign_key "inventories", "warehouses"
   add_foreign_key "inventory_transfers", "inventories"
@@ -305,9 +466,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_000000) do
   add_foreign_key "inventory_transfers", "warehouses", column: "source_warehouse_id"
   add_foreign_key "partner_transactions", "business_partners"
   add_foreign_key "partner_transactions", "plutus_accounts", column: "account_id"
+  add_foreign_key "payments", "sales"
+  add_foreign_key "payments", "users"
   add_foreign_key "production_run_outputs", "items"
   add_foreign_key "production_run_outputs", "production_runs"
   add_foreign_key "production_runs", "inventories"
   add_foreign_key "production_yield_rules", "items", column: "input_item_id"
   add_foreign_key "production_yield_rules", "items", column: "output_item_id"
+  add_foreign_key "promotions", "items", column: "product_id"
+  add_foreign_key "sale_discounts", "sale_items"
+  add_foreign_key "sale_discounts", "sales"
+  add_foreign_key "sale_items", "items", column: "product_id"
+  add_foreign_key "sale_items", "sales"
+  add_foreign_key "sales", "pos_devices"
+  add_foreign_key "sales", "users"
+  add_foreign_key "sales", "users", column: "cancelled_by_id"
+  add_foreign_key "sales", "users", column: "reviewed_by_id"
+  add_foreign_key "sales", "users", column: "synced_by_id"
 end

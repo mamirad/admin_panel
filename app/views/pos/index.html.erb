@@ -1,0 +1,80 @@
+<% content_for :title, "POS" %>
+<meta name="turbo-cache-control" content="no-cache">
+
+<div id="flash_messages" class="container-fluid pt-2">
+  <%= render "shared/flash" %>
+</div>
+
+<div data-controller="pos" class="container-fluid py-3">
+  <div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3 class="mb-0">POS</h3>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-dark" data-pos-target="statusBadge">online</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="mb-3">
+            <label class="form-label">Barcode / Product search</label>
+            <div class="input-group">
+              <input type="text" class="form-control" data-pos-target="searchInput" placeholder="Scan or search by name/SKU" autocomplete="off" data-action="keydown.enter->pos#scanOrSearch keyup->pos#search">
+            </div>
+            <div class="small text-muted mt-1">Type <strong>5*</strong> before the code to add 5 units</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Quick add</label>
+            <div class="d-flex flex-wrap gap-2">
+              <% @products.each do |product| %>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-turbo="true" data-action="click->pos#addQuickProduct" data-item-id="<%= product.id %>">
+                  <%= product.name %>
+                </button>
+              <% end %>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <%= turbo_frame_tag "pos_cart" do %>
+              <%= render "pos/cart", cart: @cart %>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card bg-light h-100">
+            <div class="card-body">
+              <div class="mb-3">
+                <%= turbo_frame_tag "pos_customer_selector" do %>
+                  <%= render "pos/customer_selector", customers: @customers, cart: @cart %>
+                <% end %>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Coupon</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" data-pos-target="couponInput" placeholder="Code">
+                  <button class="btn btn-outline-secondary" type="button" data-action="click->pos#applyCoupon">Apply</button>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between"><span>Subtotal</span><strong><%= number_to_currency(@cart.subtotal, unit: "₨") %></strong></div>
+                <div class="d-flex justify-content-between"><span>Discount</span><strong><%= number_to_currency(@cart.discount, unit: "₨") %></strong></div>
+                <div class="d-flex justify-content-between"><span>Tax</span><strong><%= number_to_currency(@cart.tax, unit: "₨") %></strong></div>
+                <div class="d-flex justify-content-between fs-5"><span>Total</span><strong><%= number_to_currency(@cart.total, unit: "₨") %></strong></div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <button class="btn btn-success" type="button" data-action="click->pos#pay">Pay</button>
+                <button class="btn btn-outline-warning" type="button" data-action="click->pos#undoLastRemove">Undo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

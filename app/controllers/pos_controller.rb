@@ -8,6 +8,31 @@ class PosController < ApplicationController
     @products = Item.where(status: :active).order(:name).limit(12)
   end
 
+  def search
+    query = params[:query].to_s.strip
+    quantity = params[:quantity].to_i
+    items = []
+
+    if query.length >= 3
+      search_sql = "LOWER(name) LIKE :term OR LOWER(sku) LIKE :term OR sku LIKE :term"
+      items = Item.where(status: :active)
+                  .where(search_sql, term: "%#{query.downcase}%")
+                  .order(:name)
+                  .limit(8)
+                  .map do |item|
+                    {
+                      id: item.id,
+                      name: item.name,
+                      sku: item.sku,
+                      price: item.fifo_inventory&.unit_sale_cost || 0,
+                      quantity: quantity
+                    }
+                  end
+    end
+
+    render json: { items: items }
+  end
+
   def add_item
     item_id = params[:item_id].presence || params[:product_id].presence
     qty = params[:quantity].presence || 1
@@ -145,6 +170,7 @@ class PosController < ApplicationController
   end
 
   def render_pos_update(status: :ok)
+    @customers ||= BusinessPartner.where(partner_type: :customer).order(:name)
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: [

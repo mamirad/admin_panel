@@ -10,10 +10,12 @@ Rails.application.routes.draw do
   end
   scope :pos, controller: :pos do
     get '', action: :index, as: :pos
+    get :search
     post :add_item
     post :increment
     post :decrement
     post :set_qty
+    post :set_line_price
     post :remove_item
     post :undo_remove
     post :set_line_discount
@@ -21,11 +23,25 @@ Rails.application.routes.draw do
     post :apply_coupon
     delete :remove_coupon
     post :set_customer
+    post :checkout
     delete :clear
     get :bootstrap
     get :ping
     get :cart_session
     post :sync
+  end
+  namespace :admin do
+    resources :coupons do
+      get :generate_code, on: :collection
+    end
+    resources :promotions
+  end
+  resources :sales, only: [:index, :show] do
+    member do
+      get :receipt
+      post :add_payment
+      post :cancel
+    end
   end
   resources :business_partners, only: [:create]
   resources :production_runs

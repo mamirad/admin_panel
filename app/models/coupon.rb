@@ -8,6 +8,14 @@ class Coupon < ApplicationRecord
   validates :discount_type, inclusion: { in: %w[percent amount] }
   validates :value, numericality: { greater_than: 0 }
 
+  def self.generate_code
+    alphabet = ("A".."Z").to_a + ("2".."9").to_a - %w[I O]
+    loop do
+      code = Array.new(8) { alphabet.sample }.join
+      return code unless exists?(code: code)
+    end
+  end
+
   def check(order_amount:, customer: nil, business_partner: nil, at: Time.current)
     partner = business_partner || customer
 

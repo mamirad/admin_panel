@@ -18,6 +18,7 @@
             <th>Item</th>
             <th>Type</th>
             <th>Qty</th>
+            <th>Remaining</th>
             <th>Batch</th>
             <th>Ref</th>
             <th>Running balance</th>
@@ -31,6 +32,7 @@
                 <td><%= row.item.name %></td>
                 <td><span class="badge text-bg-light"><%= row.transaction_type.to_s.humanize %></span></td>
                 <td><%= row.quantity %></td>
+                <td><%= row.remaining_quantity %></td>
                 <td><%= row.batch_number.presence || "—" %></td>
                 <td><%= [row.reference_type, row.reference_id].compact.join(" #") %></td>
                 <td><%= row.respond_to?(:running_balance) ? row.running_balance : "—" %></td>

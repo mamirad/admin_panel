@@ -1,0 +1,6 @@
+<%= turbo_frame_tag "pos_actions" do %>
+  <div class="d-grid gap-2">
+    <button class="btn btn-success" type="button" data-action="click->pos#pay" <%= "disabled" if cart.empty? %>>Pay</button>
+    <button class="btn btn-outline-warning" type="button" data-action="click->pos#undoLastRemove">Undo</button>
+  </div>
+<% end %>

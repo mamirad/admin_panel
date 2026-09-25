@@ -27,7 +27,8 @@ class Inventories::IndexService
         {
           warehouse: warehouse,
           rows: warehouse_rows.sort_by { |row| [row.transaction_date, row.id] },
-          available_quantity: warehouse_rows.sum { |row| row.signed_quantity.to_d }
+          available_quantity: warehouse_rows.sum { |row| row.signed_quantity.to_d },
+          remaining_quantity: warehouse_rows.sum { |row| row.remaining_quantity.to_d }
         }
       end
 

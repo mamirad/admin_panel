@@ -34,6 +34,8 @@ class PartnerTransaction < ApplicationRecord
   end
 
   def post_plutus_entry
+    return if payment? && account.blank?
+
     PartnerTransaction::PlutusPoster.new(self).call
   end
 end

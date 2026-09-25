@@ -64,6 +64,15 @@ class PosController < ApplicationController
     render_pos_update
   end
 
+  def set_line_price
+    if @cart.set_line_price(params[:item_id], params[:price])
+      render_pos_update
+    else
+      flash.now[:alert] = "Enter a valid non-negative price."
+      render_pos_update(status: :unprocessable_entity)
+    end
+  end
+
   def remove_item
     @cart.remove_item(params[:item_id])
     render_pos_update
@@ -102,6 +111,27 @@ class PosController < ApplicationController
       @cart.clear_customer
     end
     render_pos_update
+  end
+
+  def checkout
+    sale, change = Sales::Complete.new(cart: @cart, user: current_user, payments: checkout_payments).call
+
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("pos-screen", partial: "pos/receipt", locals: { sale: sale, change: change })
+      end
+      format.html { redirect_to pos_path, notice: "Sale #{sale.invoice_no} completed." }
+    end
+  rescue Sales::Complete::Error, ActiveRecord::RecordInvalid => error
+    @checkout_error = error.message
+    @total = @cart.pricing.total
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("pos_checkout", partial: "pos/pay_modal", locals: { total: @total, error: @checkout_error }),
+               status: :unprocessable_entity
+      end
+      format.html { redirect_to pos_path, alert: @checkout_error, status: :unprocessable_entity }
+    end
   end
 
   def clear
@@ -169,12 +199,21 @@ class PosController < ApplicationController
     @cart = PosCart.new(session)
   end
 
+  def checkout_payments
+    Array(params[:payments]).filter_map do |payment|
+      next unless payment.respond_to?(:permit)
+
+      payment.permit(:payment_method, :amount, :reference).to_h.symbolize_keys
+    end
+  end
+
   def render_pos_update(status: :ok)
     @customers ||= BusinessPartner.where(partner_type: :customer).order(:name)
     respond_to do |format|
       format.turbo_stream do
         render turbo_stream: [
           turbo_stream.replace("pos_cart", partial: "pos/cart", locals: { cart: @cart }),
+          turbo_stream.replace("pos_actions", partial: "pos/actions", locals: { cart: @cart }),
           turbo_stream.replace("pos_customer_selector", partial: "pos/customer_selector", locals: { customers: @customers||[], cart: @cart }),
           turbo_stream.replace("flash_messages", partial: "shared/flash")
         ], status: status

@@ -114,6 +114,18 @@ class PosCart
     true
   end
 
+  def set_line_price(item_id, value)
+    line = find_line(item_id)
+    return false if line.nil?
+
+    price = value.to_d
+    return false if price.negative?
+
+    line[:unit_price] = price
+    persist!
+    true
+  end
+
   def set_order_discount(type, value)
     val = value.to_d
     @order_discount = { type: type.to_s, value: val }
@@ -142,24 +154,28 @@ class PosCart
     persist!
   end
 
+  def pricing
+    @pricing ||= Pricing::Calculate.new(self, PosSettings.all).call
+  end
+
   def subtotal
-    @lines.sum { |line| gross_for_line(line) }
+    pricing.subtotal
   end
 
   def line_discount_total
-    @lines.sum { |line| line_discount_for(line) }
+    pricing.discount
   end
 
   def discount
-    line_discount_total + order_discount_total
+    pricing.discount
   end
 
   def tax
-    @lines.sum { |line| tax_for_line(line) }
+    pricing.tax
   end
 
   def total
-    [subtotal - discount + tax, 0].max.to_d
+    pricing.total
   end
 
   def empty?
@@ -197,6 +213,7 @@ class PosCart
     return if @session.nil?
 
     @session[SESSION_KEY] = to_h
+    @pricing = nil
   end
 
   def normalize_line(line)
@@ -217,7 +234,7 @@ class PosCart
   end
 
   def build_line(item, quantity)
-    inventory = Inventory.fifo(item.id)# item.inventories.order(:transaction_date, :id).last
+    inventory = item.fifo_inventory # item.inventories.order(:transaction_date, :id).last
     {
       item_id: item.id,
       name: item.name,

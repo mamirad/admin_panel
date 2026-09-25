@@ -1,0 +1,31 @@
+<div id="pos_checkout" class="pos-pay-modal" data-pos-target="payModal" hidden>
+  <div class="pos-pay-dialog" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 id="pay-title" class="h4 mb-0">Complete payment</h2>
+      <button type="button" class="btn-close" aria-label="Close" data-action="click->pos#closePay"></button>
+    </div>
+    <% if error.present? %><div class="alert alert-danger" data-pos-target="checkoutError"><%= error %></div><% end %>
+    <div class="text-center border rounded bg-light p-3 mb-3">
+      <div class="small text-muted">Total</div>
+      <div class="display-6 fw-bold">₨ <span data-pos-target="payTotal"><%= number_with_precision(total, precision: 2) %></span></div>
+    </div>
+    <% Payment::METHODS.each do |method, label| %>
+      <div class="row g-2 align-items-center mb-2">
+        <div class="col-4"><label class="form-label mb-0" for="payment_<%= method %>"><%= label %></label></div>
+        <div class="col-8"><input id="payment_<%= method %>" class="form-control" type="number" min="0" step="0.01" value="0" data-pos-payment-method="<%= method %>" data-pos-target="paymentAmount" data-action="input->pos#updatePaymentSummary"></div>
+      </div>
+    <% end %>
+    <div class="d-flex gap-2 mb-3">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="click->pos#exactPayment">Exact</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="click->pos#setQuickCash" data-amount="500">500</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="click->pos#setQuickCash" data-amount="1000">1,000</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="click->pos#setQuickCash" data-amount="5000">5,000</button>
+    </div>
+    <div class="border-top pt-3">
+      <div class="d-flex justify-content-between"><span>Received</span><strong>₨ <span data-pos-target="receivedAmount">0.00</span></strong></div>
+      <div class="d-flex justify-content-between text-success fs-5"><span>Change</span><strong>₨ <span data-pos-target="changeAmount">0.00</span></strong></div>
+      <div class="d-flex justify-content-between text-warning"><span>Balance due</span><strong>₨ <span data-pos-target="balanceAmount">0.00</span></strong></div>
+    </div>
+    <button type="button" class="btn btn-success btn-lg w-100 mt-3" data-action="click->pos#submitCheckout">Confirm payment</button>
+  </div>
+</div>

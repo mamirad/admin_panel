@@ -1,0 +1,6 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Promotions</h1><p class="text-muted mb-0">Automatic discounts applied by the POS.</p></div><%= link_to "New promotion", new_admin_promotion_path, class: "btn btn-primary" %></div>
+  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle"><thead><tr><th>Name</th><th>Rule</th><th>Target</th><th>Dates</th><th>Priority</th><th></th></tr></thead><tbody>
+    <% @promotions.each do |promotion| %><tr><td class="fw-semibold"><%= promotion.name %></td><td><%= promotion.promo_type.humanize %></td><td><%= promotion.scope == "product" ? promotion.product&.name : promotion.scope.humanize %></td><td><%= promotion.starts_at ? l(promotion.starts_at, format: :short) : "Now" %> - <%= promotion.ends_at ? l(promotion.ends_at, format: :short) : "Open" %></td><td><%= promotion.priority %><%= " · stackable" if promotion.stackable? %></td><td><%= link_to "Edit", edit_admin_promotion_path(promotion), class: "btn btn-sm btn-outline-secondary" %></td></tr><% end %>
+  </tbody></table></div></div>
+</div>

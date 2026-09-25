@@ -5,13 +5,18 @@ end
 [
 	["Inventory", "Plutus::Asset"],
 	["Cash", "Plutus::Asset"],
+  ["JazzCash", "Plutus::Asset"],
+  ["Easypaisa", "Plutus::Asset"],
+  ["Card", "Plutus::Asset"],
 	["Bank Account 1", "Plutus::Asset"],
 	["Bank Account 2", "Plutus::Asset"],
 	["Mobile Wallet", "Plutus::Asset"],
 	["Accounts Payable", "Plutus::Liability"],
 	["Accounts Receivable", "Plutus::Asset"],
-	["COGS", "Plutus::Expense"],
 	["Sales Revenue", "Plutus::Revenue"],
+  ["Sales Discounts", "Plutus::Revenue"],
+  ["Sales Tax Payable", "Plutus::Liability"],
+  ["Cost of Goods Sold", "Plutus::Expense"],
 	["Work In Progress", "Plutus::Asset"],
 	["Inventory Adjustment", "Plutus::Expense"],
 	["Opening Balance Equity", "Plutus::Equity"]
@@ -193,3 +198,73 @@ end
 # end
 
 puts "Seeded inventory, production, and transfer records successfully."
+
+mustard_oil = Item.find_by!(sku: "OIL-MUSTARD")
+city_customer = BusinessPartner.find_by!(name: "City Wholesale Customer")
+
+[
+  {
+    code: "WELCOME10",
+    discount_type: "percent",
+    value: 10,
+    min_order_amount: 1_000,
+    max_discount_amount: 500,
+    usage_limit: 100,
+    active: true
+  },
+  {
+    code: "CITY500",
+    discount_type: "amount",
+    value: 500,
+    min_order_amount: 5_000,
+    per_customer_limit: 1,
+    business_partner: city_customer,
+    active: true
+  }
+].each do |attrs|
+  code = attrs.delete(:code)
+  coupon = Coupon.find_or_initialize_by(code: code)
+  coupon.assign_attributes(attrs)
+  coupon.save!
+  puts "Upserted coupon: #{coupon.code}"
+end
+
+[
+  {
+    name: "Mustard Oil 10% Off",
+    promo_type: "percent_off",
+    scope: "product",
+    product: mustard_oil,
+    value: 10,
+    priority: 10,
+    stackable: false,
+    active: true
+  },
+  {
+    name: "Mustard Oil Buy 2 Get 1",
+    promo_type: "buy_x_get_y",
+    scope: "product",
+    product: mustard_oil,
+    buy_qty: 2,
+    get_qty: 1,
+    priority: 20,
+    stackable: false,
+    active: true
+  },
+  {
+    name: "Orders Above 10000 Get 500 Off",
+    promo_type: "amount_off",
+    scope: "order",
+    value: 500,
+    min_order_amount: 10_000,
+    priority: 5,
+    stackable: false,
+    active: true
+  }
+].each do |attrs|
+  name = attrs[:name]
+  promotion = Promotion.find_or_initialize_by(name: name)
+  promotion.assign_attributes(attrs)
+  promotion.save!
+  puts "Upserted promotion: #{promotion.name}"
+end

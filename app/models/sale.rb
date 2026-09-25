@@ -1,4 +1,6 @@
 class Sale < ApplicationRecord
+  include HasPlutusEntry
+
   belongs_to :business_partner, optional: true
   belongs_to :user
   belongs_to :pos_device, optional: true

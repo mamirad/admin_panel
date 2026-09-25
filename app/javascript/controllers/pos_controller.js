@@ -1,11 +1,59 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['searchInput', 'couponInput', 'searchResults']
+  static targets = ['searchInput', 'couponInput', 'searchResults', 'payModal', 'payTotal', 'paymentAmount', 'receivedAmount', 'changeAmount', 'balanceAmount']
 
   connect() {
+    this.selectedLineIndex = -1
+    this.handleKeyboard = this.handleKeyboard.bind(this)
+    document.addEventListener('keydown', this.handleKeyboard)
     this.focusSearchInput()
     this.hideResults()
+  }
+
+  disconnect() {
+    document.removeEventListener('keydown', this.handleKeyboard)
+  }
+
+  handleKeyboard(event) {
+    if (event.key === 'F2') {
+      event.preventDefault()
+      this.focusSearchInput()
+    } else if (event.key === 'F4') {
+      event.preventDefault()
+      this.element.querySelector('[data-pos-customer]')?.focus()
+    } else if (event.key === 'F8') {
+      event.preventDefault()
+      this.couponInputTarget?.focus()
+    } else if (event.key === 'F12') {
+      event.preventDefault()
+      this.pay()
+    } else if (event.key === 'Escape' && this.hasPayModalTarget && !this.payModalTarget.hidden) {
+      event.preventDefault()
+      this.closePay()
+    } else if (['ArrowUp', 'ArrowDown', '+', '-', 'Delete'].includes(event.key) && this.isTypingField(event.target) === false) {
+      event.preventDefault()
+      this.handleLineShortcut(event.key)
+    }
+  }
+
+  isTypingField(target) {
+    return ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+  }
+
+  handleLineShortcut(key) {
+    const lines = [...this.element.querySelectorAll('[data-pos-line]')]
+    if (!lines.length) return
+    if (key === 'ArrowUp') this.selectedLineIndex = Math.max(0, this.selectedLineIndex - 1)
+    if (key === 'ArrowDown') this.selectedLineIndex = Math.min(lines.length - 1, this.selectedLineIndex + 1)
+    const line = lines[this.selectedLineIndex < 0 ? 0 : this.selectedLineIndex]
+    if (!line) return
+    lines.forEach((node) => node.classList.remove('border-primary'))
+    line.classList.add('border-primary')
+    const itemId = line.dataset.itemId
+    if (key === '+') this.incrementLine({ currentTarget: { dataset: { itemId } } })
+    if (key === '-') this.decrementLine({ currentTarget: { dataset: { itemId } } })
+    if (key === 'Delete') this.removeFromCart({ currentTarget: { dataset: { itemId } } })
   }
 
   focusSearchInput() {
@@ -151,6 +199,14 @@ export default class extends Controller {
     this.focusSearchInput()
   }
 
+  setLinePrice(event) {
+    this.submitAction('/pos/set_line_price', {
+      item_id: event.currentTarget.dataset.itemId,
+      price: event.currentTarget.value
+    })
+    this.focusSearchInput()
+  }
+
   removeFromCart(event) {
     this.submitAction('/pos/remove_item', { item_id: event.currentTarget.dataset.itemId })
     this.focusSearchInput()
@@ -179,7 +235,67 @@ export default class extends Controller {
   }
 
   pay() {
-    this.element.querySelector('button[type="button"]').click()
+    if (!this.hasPayModalTarget) return
+    this.payModalTarget.hidden = false
+    this.updatePaymentSummary()
+    const cash = this.paymentAmountTargets.find((input) => input.dataset.paymentMethod === 'cash')
+    cash?.focus()
+    cash?.select()
+  }
+
+  closePay() {
+    if (this.hasPayModalTarget) this.payModalTarget.hidden = true
+    this.focusSearchInput()
+  }
+
+  updatePaymentSummary() {
+    const total = Number(this.payTotalTarget?.textContent || 0)
+    const received = this.paymentAmountTargets.reduce((sum, input) => sum + Math.max(Number(input.value) || 0, 0), 0)
+    const change = Math.max(received - total, 0)
+    const balance = Math.max(total - received, 0)
+    this.receivedAmountTarget.textContent = received.toFixed(2)
+    this.changeAmountTarget.textContent = change.toFixed(2)
+    this.balanceAmountTarget.textContent = balance.toFixed(2)
+  }
+
+  exactPayment() {
+    this.paymentAmountTargets.forEach((input) => { input.value = input.dataset.paymentMethod === 'cash' ? this.payTotalTarget.textContent : '0' })
+    this.updatePaymentSummary()
+  }
+
+  setQuickCash(event) {
+    this.paymentAmountTargets.forEach((input) => { input.value = input.dataset.paymentMethod === 'cash' ? event.currentTarget.dataset.amount : '0' })
+    this.updatePaymentSummary()
+  }
+
+  async submitCheckout() {
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    const params = new URLSearchParams()
+    this.paymentAmountTargets.forEach((input) => {
+      const amount = Number(input.value) || 0
+      if (amount <= 0) return
+      const method = input.dataset.posPaymentMethod
+      params.append('payments[][payment_method]', method)
+      params.append('payments[][amount]', amount)
+    })
+    if (token) params.append('authenticity_token', token)
+
+    const button = this.element.querySelector('[data-action="click->pos#submitCheckout"]')
+    if (button) button.disabled = true
+    try {
+      const response = await fetch('/pos/checkout', {
+        method: 'POST',
+        headers: { Accept: 'text/vnd.turbo-stream.html', 'X-CSRF-Token': token || '' },
+        body: params,
+        credentials: 'same-origin'
+      })
+      const stream = await response.text()
+      if (stream && window.Turbo) window.Turbo.renderStreamMessage(stream)
+      if (!response.ok && button) button.disabled = false
+    } catch (error) {
+      console.error('Checkout failed', error)
+      if (button) button.disabled = false
+    }
   }
 
   async submitAction(url, payload = {}, method = 'post') {

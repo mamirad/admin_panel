@@ -1,0 +1,25 @@
+<%= form_with model: [:admin, coupon] do |form| %>
+  <% if coupon.errors.any? %><div class="alert alert-danger"><%= coupon.errors.full_messages.to_sentence %></div><% end %>
+  <div class="row g-3">
+    <div class="col-md-8"><%= form.label :code, class: "form-label" %><div class="input-group"><%= form.text_field :code, class: "form-control", required: true %><button type="button" class="btn btn-outline-secondary" data-generate-code>Generate code</button></div></div>
+    <div class="col-md-4"><%= form.label :discount_type, class: "form-label" %><%= form.select :discount_type, [["Percent", "percent"], ["Amount", "amount"]], {}, class: "form-select" %></div>
+    <div class="col-md-4"><%= form.label :value, class: "form-label" %><%= form.number_field :value, step: "0.01", min: "0.01", class: "form-control", required: true %></div>
+    <div class="col-md-4"><%= form.label :min_order_amount, class: "form-label" %><%= form.number_field :min_order_amount, step: "0.01", min: 0, class: "form-control" %></div>
+    <div class="col-md-4"><%= form.label :max_discount_amount, class: "form-label" %><%= form.number_field :max_discount_amount, step: "0.01", min: 0, class: "form-control" %></div>
+    <div class="col-md-4"><%= form.label :usage_limit, class: "form-label" %><%= form.number_field :usage_limit, min: 1, class: "form-control" %></div>
+    <div class="col-md-4"><%= form.label :per_customer_limit, class: "form-label" %><%= form.number_field :per_customer_limit, min: 1, class: "form-control" %></div>
+    <div class="col-md-4"><%= form.label :business_partner_id, "Customer restriction", class: "form-label" %><%= form.collection_select :business_partner_id, BusinessPartner.where(partner_type: :customer).order(:name), :id, :name, { include_blank: "Any customer" }, class: "form-select" %></div>
+    <div class="col-md-6"><%= form.label :starts_at, class: "form-label" %><%= form.datetime_local_field :starts_at, class: "form-control" %></div>
+    <div class="col-md-6"><%= form.label :expires_at, class: "form-label" %><%= form.datetime_local_field :expires_at, class: "form-control" %></div>
+    <div class="col-12"><div class="form-check"><%= form.check_box :active, class: "form-check-input" %><%= form.label :active, "Coupon is active", class: "form-check-label" %></div></div>
+  </div>
+  <%= form.submit class: "btn btn-primary mt-4" %>
+<% end %>
+<script>
+  document.addEventListener('click', (event) => {
+    if (!event.target.matches('[data-generate-code]')) return;
+    fetch('<%= generate_code_admin_coupons_path %>', { headers: { Accept: 'application/json' } })
+      .then((response) => response.json())
+      .then((data) => { document.querySelector('#coupon_code').value = data.code })
+  })
+</script>

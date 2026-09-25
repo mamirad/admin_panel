@@ -1,0 +1,51 @@
+class SalesController < ApplicationController
+  before_action :set_sale, only: %i[show receipt add_payment cancel]
+
+  def index
+    @sales = Sale.includes(:business_partner).order(sold_at: :desc)
+    @sales = @sales.where("sold_at >= ?", Date.current.beginning_of_day) if params[:date].blank?
+    @sales = @sales.where(sold_at: Date.parse(params[:date]).all_day) if params[:date].present?
+    @sales = @sales.where(status: params[:status]) if params[:status].present?
+    @sales = @sales.where(business_partner_id: params[:business_partner_id]) if params[:business_partner_id].present?
+    @sales = @sales.where("invoice_no ILIKE ?", "%#{params[:invoice].to_s.strip}%") if params[:invoice].present?
+    @sales = @sales.paginate(page: params[:page], per_page: 25)
+    @customers = BusinessPartner.where(partner_type: :customer).order(:name)
+  rescue ArgumentError
+    redirect_to sales_path, alert: "Invalid date filter."
+  end
+
+  def show
+  end
+
+  def receipt
+    render :receipt
+  end
+
+  def add_payment
+    sale, change = Sales::AddPayment.new(sale: @sale, user: current_user, payment: payment_params).call
+    respond_to do |format|
+      format.html { redirect_to sale_path(sale), notice: "Payment recorded. Change: #{change}" }
+      format.turbo_stream { redirect_to sale_path(sale), status: :see_other }
+    end
+  rescue Sales::AddPayment::Error, ActiveRecord::RecordInvalid => error
+    @payment_error = error.message
+    render :show, status: :unprocessable_entity
+  end
+
+  def cancel
+    Sales::Cancel.new(sale: @sale, user: current_user, reason: params[:reason]).call
+    redirect_to sale_path(@sale), notice: "Sale cancelled and reversed.", status: :see_other
+  rescue Sales::Cancel::Error, ActiveRecord::RecordInvalid => error
+    redirect_to sale_path(@sale), alert: error.message, status: :unprocessable_entity
+  end
+
+  private
+
+  def set_sale
+    @sale = Sale.find(params[:id])
+  end
+
+  def payment_params
+    params.expect(payment: [:payment_method, :amount, :reference]).to_h.symbolize_keys
+  end
+end

@@ -6,6 +6,7 @@
 //= link controllers/hello_controller.js
 //= link controllers/index.js
 //= link controllers/pos_controller.js
+//= link pos.css
 //= link application.js
 //= link jquery.min.js
 //= link bootstrap.bundle.min.js

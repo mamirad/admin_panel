@@ -1,7 +1,7 @@
 <%= turbo_frame_tag "pos_customer_selector" do %>
   <div class="d-flex align-items-center gap-2">
     <label class="form-label mb-0 me-2">Customer</label>
-    <select class="form-select form-select-sm" data-action="change->pos#selectCustomer">
+    <select class="form-select form-select-sm" data-pos-customer data-action="change->pos#selectCustomer">
       <option value="">Walk-in</option>
       <% @customers&.each do |customer| %>
         <% if customer.nil? %>

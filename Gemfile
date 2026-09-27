@@ -18,6 +18,7 @@ gem "select2-rails"
 gem 'will_paginate'
 
 gem 'pg'
+gem 'sqlite3'
 gem 'puma'
 gem 'sass-rails'
 gem 'uglifier'

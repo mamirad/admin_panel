@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.3.8'
+ruby '3.3.12'
 gem 'plutus'
 gem 'paranoia'
 
@@ -19,6 +19,7 @@ gem 'will_paginate'
 
 gem 'pg'
 gem 'sqlite3'
+gem 'tzinfo-data', platforms: :windows
 gem 'puma'
 gem 'sass-rails'
 gem 'uglifier'

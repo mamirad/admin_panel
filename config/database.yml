@@ -28,3 +28,9 @@ production:
   password: <%= Rails.application.credentials['database']['password'] %>
   host: <%= Rails.application.credentials['database']['host'] %>
   port: <%= Rails.application.credentials['database']['port'] %>
+
+desktop:
+  adapter: sqlite3
+  database: <%= ENV.fetch("ACCOUNTS_DESKTOP_DATABASE", Rails.root.join("storage/desktop.sqlite3").to_s).to_json %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000

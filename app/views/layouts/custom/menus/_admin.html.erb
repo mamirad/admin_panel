@@ -1,7 +1,7 @@
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <!-- Brand Logo -->
-  <a href="index3.html" class="brand-link">
+  <a href="<%= pos_path %>" class="brand-link">
     <!--
     <img src="dist/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
     -->
@@ -18,7 +18,7 @@
         -->
       </div>
       <div class="info">
-        <a href="#" class="d-block"><%= current_user&.email %></a>
+        <a href="<%= edit_user_registration_path %>" class="d-block"><%= current_user&.email %></a>
       </div>
     </div>
 
@@ -27,6 +27,19 @@
       <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
         <!-- Add icons to the links using the .nav-icon class
              with font-awesome or any other icon font library -->
+        <li class="nav-header">OPERATIONS</li>
+        <li class="nav-item">
+          <a href="<%= pos_path %>" class="nav-link">
+            <i class="nav-icon fas fa-cash-register"></i>
+            <p>Point of Sale</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="<%= sales_path %>" class="nav-link">
+            <i class="nav-icon fas fa-receipt"></i>
+            <p>Sales</p>
+          </a>
+        </li>
         <li class="nav-item has-treeview" id='accounts'>
           <a href="#" class="nav-link active">
             <i class="nav-icon  fas fa-mobile"></i>
@@ -37,13 +50,13 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/accounts/new" class="nav-link">
+              <a href="<%= new_account_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>New Account</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/accounts" class="nav-link">
+              <a href="<%= accounts_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>My Account(s)</p>
               </a>
@@ -60,15 +73,35 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/business_partners/new" class="nav-link">
+              <a href="<%= new_business_partner_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>New Partner</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/business_partners" class="nav-link">
+              <a href="<%= business_partners_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>My Partner(s)</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li class="nav-item has-treeview" id="promotions">
+          <a href="#" class="nav-link">
+            <i class="nav-icon fas fa-tags"></i>
+            <p>Promotions<i class="right fas fa-angle-left"></i></p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="<%= admin_coupons_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Coupons</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="<%= admin_promotions_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Promotions</p>
               </a>
             </li>
           </ul>
@@ -93,13 +126,13 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-                  <a href="/items/new" class="nav-link">
+                  <a href="<%= new_item_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>New Item</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/items" class="nav-link">
+                  <a href="<%= items_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>List items(s)</p>
                   </a>
@@ -116,13 +149,13 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-                  <a href="/warehouses/new" class="nav-link">
+                  <a href="<%= new_warehouse_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>New warehouse</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/warehouses" class="nav-link">
+                  <a href="<%= warehouses_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>List warehouse(s)</p>
                   </a>
@@ -130,11 +163,17 @@
               </ul>
             </li>
             <li class="nav-item has-treeview" id='items'>
-              <a href="#" class="nav-link active">
+              <a href="<%= balance_inventories_path %>" class="nav-link">
                 <i class="nav-icon  fas fa-mobile"></i>
                 <p>
                   Stock Level
                 </p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="<%= ledger_inventories_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Stock Ledger</p>
               </a>
             </li>
             <li class="nav-item has-treeview" id='items'>
@@ -147,37 +186,61 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-                  <a href="/inventories/new?transaction_type=purchase" class="nav-link">
+                  <a href="<%= new_inventory_path(transaction_type: :purchase) %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>Purchase</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/inventories/new" class="nav-link">
+                  <a href="<%= pos_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>Sale</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/inventories/new" class="nav-link">
+                  <a href="<%= new_inventory_transfer_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>Transfer</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/inventories/new" class="nav-link">
+                  <a href="<%= inventory_transfers_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
-                    <p>Adjustment</p>
+                    <p>Transfer History</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/inventories/new" class="nav-link">
+                  <a href="<%= new_inventory_path(transaction_type: :adjustment_increase) %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
-                    <p>Production</p>
+                    <p>Adjustment Increase</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/inventories" class="nav-link">
+                  <a href="<%= new_inventory_path(transaction_type: :adjustment_decrease) %>" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Adjustment Decrease</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="<%= new_production_run_path %>" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>New Production Run</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="<%= production_runs_path %>" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Production History</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="<%= production_yield_rules_path %>" class="nav-link">
+                    <i class="far fas fa-mobile nav-icon"></i>
+                    <p>Production Yield Rules</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="<%= inventories_path %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>List Inventories(s)</p>
                   </a>
@@ -196,13 +259,13 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/tax_rates/new" class="nav-link">
+              <a href="<%= new_tax_rate_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>New tax rate</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/tax_rates" class="nav-link">
+              <a href="<%= tax_rates_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>My tax rate(s)</p>
               </a>
@@ -219,13 +282,13 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/expenses/new" class="nav-link">
+              <a href="<%= new_expense_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>New Expense</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/expenses" class="nav-link">
+              <a href="<%= expenses_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>My Expense(s)</p>
               </a>
@@ -242,31 +305,54 @@
           </a>
           <ul class="nav nav-treeview">
             <li class="nav-item">
-              <a href="/vouchers/new" class="nav-link">
+              <a href="<%= new_voucher_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>New Voucher</p>
               </a>
             </li>
             <li class="nav-item">
-              <a href="/vouchers" class="nav-link">
+              <a href="<%= vouchers_path %>" class="nav-link">
                 <i class="far fas fa-mobile nav-icon"></i>
                 <p>My Voucher(s)</p>
               </a>
             </li>
           </ul>
         </li>
-        <li class="nav-item">
-          <a href="<%#=new_wa_message_path%>" class="nav-link">
-            <i class="nav-icon fas fa-th"></i>
-            <p>
-              Single SMS
-              <span class="right badge badge-danger">New</span>
-            </p>
+        <li class="nav-item has-treeview" id="accounting">
+          <a href="#" class="nav-link">
+            <i class="nav-icon fas fa-book"></i>
+            <p>Accounting<i class="right fas fa-angle-left"></i></p>
           </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="<%= plutus.reports_balance_sheet_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Balance Sheet</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="<%= plutus.reports_income_statement_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Income Statement</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="<%= plutus.entries_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Journal Entries</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="<%= plutus.accounts_path %>" class="nav-link">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Accounts</p>
+              </a>
+            </li>
+          </ul>
         </li>
         <li class="nav-header">DOCUMENTATION</li>
         <li class="nav-item">
-          <a href="/home/doc" class="nav-link">
+          <a href="<%= home_doc_path %>" class="nav-link">
             <i class="nav-icon fas fa-calendar-alt"></i>
             <p>
               Read

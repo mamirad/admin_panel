@@ -1,8 +1,62 @@
 {
   "name": "adminlte",
+  "version": "1.0.0",
+  "description": "Offline desktop client for Accounts System",
+  "main": "electron/main.cjs",
   "private": true,
+  "scripts": {
+    "desktop": "electron .",
+    "desktop:assets": "node electron/prepare.cjs",
+    "dist:win": "electron-builder --win nsis"
+  },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.23"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.accountssystem.desktop",
+    "productName": "Accounts System",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".",
+        "to": "rails-app",
+        "filter": [
+          "Gemfile",
+          "Gemfile.lock",
+          "Rakefile",
+          "config.ru",
+          "app/**",
+          "bin/**",
+          "config/**",
+          "db/**",
+          "lib/**",
+          "public/**",
+          "vendor/**",
+          "!config/master.key",
+          "!log/**",
+          "!storage/**",
+          "!tmp/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": ["nsis"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }

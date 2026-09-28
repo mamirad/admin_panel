@@ -1,4 +1,5 @@
-<% content_for :title, "POS" %>
+<% content_for :yield_heading, "Point of sale" %>
+
 <meta name="turbo-cache-control" content="no-cache">
 
 <div id="flash_messages" class="container-fluid pt-2">
@@ -6,81 +7,88 @@
 </div>
 
 <div id="pos-screen" data-controller="pos" class="container-fluid py-3">
-  <div class="card shadow-sm">
-    <div class="card-header d-flex justify-content-between align-items-center">
-      <h3 class="mb-0">POS</h3>
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-light text-dark" data-pos-target="statusBadge">online</span>
-      </div>
+  <!--
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h3 mb-1">Point of sale</h1>
+      <div class="text-muted small">Register checkout</div>
     </div>
+    <div class="d-flex align-items-center">
+      <span class="badge badge-success px-3 py-2" data-pos-target="statusBadge">Online</span>
+    </div>
+  </div>
+   -->
 
-    <div class="card-body">
-      <div class="row g-3">
-        <div class="col-lg-7">
-          <div class="mb-3">
-            <label class="form-label">Barcode / Product search</label>
+  <div class="row">
+    <section class="col-xl-8 col-lg-7 mb-3" aria-label="Product search and cart">
+      <div class="card card-primary card-outline h-100">
+        <div class="card-body">
+          <div class="form-group mb-3">
+            <label for="pos-product-search" class="font-weight-bold">Scan or find a product</label>
             <div class="position-relative">
-              <div class="input-group">
-                <input type="text" class="form-control" data-pos-target="searchInput" placeholder="Scan or search by name/SKU" autocomplete="off" data-action="keydown.enter->pos#scanOrSearch keyup->pos#search">
+              <div class="input-group input-group-lg">
+                <div class="input-group-prepend"><span class="input-group-text">Search</span></div>
+                <input id="pos-product-search" type="text" class="form-control" data-pos-target="searchInput" placeholder="Barcode, product name, or SKU" autocomplete="off" data-action="keydown.enter->pos#scanOrSearch keyup->pos#search">
               </div>
-              <div class="list-group position-absolute start-0 end-0 shadow-sm border rounded overflow-hidden mt-1 d-none"
+              <div class="list-group position-absolute w-100 shadow border rounded mt-1 d-none"
                    data-pos-target="searchResults"
                    style="z-index: 1030; max-height: 280px; overflow-y: auto; background: white;">
               </div>
             </div>
-            <div class="small text-muted mt-1">Type at least 3 characters to see product matches. Use <strong>5*</strong> before the code to add 5 units.</div>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label">Quick add</label>
-            <div class="d-flex flex-wrap gap-2">
-              <% @products.each do |product| %>
-                <button type="button" class="btn btn-outline-primary btn-sm" data-turbo="true" data-action="click->pos#addQuickProduct" data-item-id="<%= product.id %>">
-                  <%= product.name %>
-                </button>
-              <% end %>
-            </div>
-          </div>
-
-          <div class="table-responsive">
-            <%= turbo_frame_tag "pos_cart" do %>
-              <%= render "pos/cart", cart: @cart %>
-            <% end %>
-          </div>
-        </div>
-
-        <div class="col-lg-5">
-          <div class="card bg-light h-100">
-            <div class="card-body">
-              <div class="mb-3">
-                <%= turbo_frame_tag "pos_customer_selector" do %>
-                  <%= render "pos/customer_selector", customers: @customers, cart: @cart %>
+          <% if @products.any? %>
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 text-uppercase text-muted mb-0">Quick add</h2>
+                <span class="small text-muted">Popular products</span>
+              </div>
+              <div class="d-flex flex-wrap">
+                <% @products.each do |product| %>
+                  <button type="button" class="btn btn-outline-secondary btn-sm mr-2 mb-2" data-turbo="true" data-action="click->pos#addQuickProduct" data-item-id="<%= product.id %>">
+                    <%= product.name %>
+                  </button>
                 <% end %>
               </div>
-
-              <div class="mb-3">
-                <label class="form-label">Coupon</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" data-pos-target="couponInput" value="<%= @cart.coupon_code %>" placeholder="Code" data-action="keydown.enter->pos#applyCoupon">
-                  <button class="btn btn-outline-secondary" type="button" data-action="click->pos#applyCoupon">Apply</button>
-                </div>
-                <% if @cart.pricing.coupon.present? && @cart.pricing.coupon_error.blank? %><div class="small text-success mt-1 d-flex justify-content-between align-items-center"><span>Applied: <%= @cart.pricing.coupon.code %></span><button type="button" class="btn btn-link btn-sm text-danger p-0" data-action="click->pos#removeCoupon">Remove</button></div><% end %>
-                <% if @cart.pricing.coupon_error %><div class="small text-danger mt-1"><%= @cart.pricing.coupon_error %></div><% end %>
-              </div>
-
-              <!-- <div class="mb-3">
-                <div class="d-flex justify-content-between"><span>Subtotal</span><strong><%#= number_to_currency(@cart.subtotal, unit: "₨") %></strong></div>
-                <div class="d-flex justify-content-between"><span>Discount</span><strong><%#= number_to_currency(@cart.discount, unit: "₨") %></strong></div>
-                <div class="d-flex justify-content-between"><span>Tax</span><strong><%#= number_to_currency(@cart.tax, unit: "₨") %></strong></div>
-                <div class="d-flex justify-content-between fs-5"><span>Total</span><strong><%#= number_to_currency(@cart.total, unit: "₨") %></strong></div>
-              </div> -->
-
-              <%= render "pos/actions", cart: @cart %>
             </div>
-          </div>
+          <% end %>
+
+          <%= render "pos/cart", cart: @cart %>
         </div>
       </div>
-    </div>
+    </section>
+
+    <aside class="col-xl-4 col-lg-5 mb-3" aria-label="Checkout">
+      <div class="card h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">Checkout</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group mb-4">
+            <%= render "pos/customer_selector", customers: @customers, cart: @cart %>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="pos-coupon" class="font-weight-bold">Coupon</label>
+            <div class="input-group">
+              <input id="pos-coupon" type="text" class="form-control" data-pos-target="couponInput" value="<%= @cart.coupon_code %>" placeholder="Enter coupon code" data-action="keydown.enter->pos#applyCoupon">
+              <div class="input-group-append">
+                <button class="btn btn-outline-secondary" type="button" data-action="click->pos#applyCoupon">Apply</button>
+              </div>
+            </div>
+            <% if @cart.pricing.coupon.present? && @cart.pricing.coupon_error.blank? %>
+              <div class="small text-success mt-2 d-flex justify-content-between align-items-center">
+                <span>Applied: <%= @cart.pricing.coupon.code %></span>
+                <button type="button" class="btn btn-link btn-sm text-danger p-0" data-action="click->pos#removeCoupon">Remove</button>
+              </div>
+            <% end %>
+            <% if @cart.pricing.coupon_error %><div class="small text-danger mt-2"><%= @cart.pricing.coupon_error %></div><% end %>
+          </div>
+
+          <%= render "pos/actions", cart: @cart %>
+        </div>
+      </div>
+    </aside>
   </div>
   <%= render "pos/pay_modal", total: @cart.pricing.total, error: nil %>
 </div>

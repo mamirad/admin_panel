@@ -238,7 +238,7 @@ export default class extends Controller {
     if (!this.hasPayModalTarget) return
     this.payModalTarget.hidden = false
     this.updatePaymentSummary()
-    const cash = this.paymentAmountTargets.find((input) => input.dataset.paymentMethod === 'cash')
+    const cash = this.paymentAmountTargets.find((input) => input.dataset.posPaymentMethod === 'cash')
     cash?.focus()
     cash?.select()
   }

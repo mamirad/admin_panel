@@ -22,4 +22,14 @@ import "demo"
 import "select2_toastr_init"
 import "controllers"
 
+Turbo.StreamActions.toast = function () {
+	const message = this.getAttribute("message")
+	const type = this.getAttribute("type") || "success"
+	const toastrType = { notice: "info", alert: "error", danger: "error" }[type] || type
+
+	if (message && window.toastr && typeof window.toastr[toastrType] === "function") {
+		window.toastr[toastrType](message)
+	}
+}
+
 Turbo.session.drive = false

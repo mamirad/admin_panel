@@ -215,7 +215,8 @@ class PosController < ApplicationController
           turbo_stream.replace("pos_cart", partial: "pos/cart", locals: { cart: @cart }),
           turbo_stream.replace("pos_actions", partial: "pos/actions", locals: { cart: @cart }),
           turbo_stream.replace("pos_customer_selector", partial: "pos/customer_selector", locals: { customers: @customers||[], cart: @cart }),
-          turbo_stream.replace("flash_messages", partial: "shared/flash")
+          helpers.turbo_stream_toast
+          # turbo_stream.replace("flash_messages", partial: "shared/flash")
         ], status: status
       end
       format.html { render :index, status: status }

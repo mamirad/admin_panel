@@ -16,19 +16,23 @@ export default class extends Controller {
   }
 
   handleKeyboard(event) {
-    if (event.key === 'F2') {
+    if (event.key === 'F1') {
       event.preventDefault()
       this.focusSearchInput()
-    } else if (event.key === 'F4') {
+    } else if (event.key === 'F2') {
       event.preventDefault()
       this.element.querySelector('[data-pos-customer]')?.focus()
-    } else if (event.key === 'F8') {
+    } else if (event.key === 'F3') {
       event.preventDefault()
       this.couponInputTarget?.focus()
-    } else if (event.key === 'F12') {
+    } else if (event.key === 'F11') {
       event.preventDefault()
       this.pay()
-    } else if (event.key === 'Escape' && this.hasPayModalTarget && !this.payModalTarget.hidden) {
+    } else if (event.key === 'F12') {
+      event.preventDefault()
+      this.submitCheckout()
+    }
+     else if (event.key === 'Escape' && this.hasPayModalTarget && !this.payModalTarget.hidden) {
       event.preventDefault()
       this.closePay()
     } else if (['ArrowUp', 'ArrowDown', '+', '-', 'Delete'].includes(event.key) && this.isTypingField(event.target) === false) {
@@ -291,7 +295,10 @@ export default class extends Controller {
       })
       const stream = await response.text()
       if (stream && window.Turbo) window.Turbo.renderStreamMessage(stream)
-      if (!response.ok && button) button.disabled = false
+      if (!response.ok && button) {
+        button.disabled = false
+        this.pay()
+      }
     } catch (error) {
       console.error('Checkout failed', error)
       if (button) button.disabled = false

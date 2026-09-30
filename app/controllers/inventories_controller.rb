@@ -4,10 +4,24 @@ class InventoriesController < ApplicationController
   # GET /inventories or /inventories.json
   def index
     @inventories = Inventories::IndexService.new(params).call
+    respond_to do |format|
+      format.html
+      format.json { render json: @inventories }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("main-content", partial: "inventories/list", locals: { inventories: @inventories })
+      end
+    end
   end
 
   # GET /inventories/1 or /inventories/1.json
   def show
+    respond_to do |format|
+      format.html
+      format.json { render json: @inventory }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("main-content", partial: "inventories/show", locals: { inventory: @inventory })
+      end
+    end
   end
 
   # GET /inventories/new
@@ -15,6 +29,12 @@ class InventoriesController < ApplicationController
     @inventory = Inventory.new
     @inventory.transaction_type = params[:transaction_type].presence || :purchase
     @inventory.transaction_date = Date.current
+    respond_to do |format|
+      format.html
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("main-content", partial: "inventories/form", locals: { inventory: @inventory })
+      end
+    end
   end
 
   # GET /inventories/1/edit
@@ -29,9 +49,23 @@ class InventoriesController < ApplicationController
       if @inventory.save
         format.html { redirect_to @inventory, notice: "Inventory was successfully created." }
         format.json { render :show, status: :created, location: @inventory }
+        format.turbo_stream do
+          flash.now[:notice] = "Inventory was successfully created."
+          render turbo_stream: [
+          turbo_stream.replace("main-content", template: "inventories/show",  locals: { inventory: @inventory }),
+          helpers.turbo_stream_toast
+          ], status: status
+        end
       else
+        flash.now[:alert] = @inventory.errors.full_messages.join(", ")
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @inventory.errors, status: :unprocessable_entity }
+        format.turbo_stream do
+          render turbo_stream: [
+          turbo_stream.replace("main-content", partial: "inventories/form",  locals: { inventory: @inventory }),
+          helpers.turbo_stream_toast
+          ], status: status
+        end
       end
     end
   end
@@ -39,7 +73,7 @@ class InventoriesController < ApplicationController
   # PATCH/PUT /inventories/1 or /inventories/1.json
   def update
     respond_to do |format|
-      if @inventory.update(inventory_params)
+      if false #@inventory.update(inventory_params)
         format.html { redirect_to @inventory, notice: "Inventory was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @inventory }
       else

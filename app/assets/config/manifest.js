@@ -1,11 +1,15 @@
 //= link_tree ../images
 //= link_directory ../javascripts .js
 //= link_directory ../stylesheets .css
-//= link plutus/application.css
-//= link controllers/application.js
-//= link controllers/hello_controller.js
+
+//= link controllers/browser_url_controller.js
 //= link controllers/index.js
 //= link controllers/pos_controller.js
+//= link controllers/inventories_controller.js
+
+
+//= link plutus/application.css
+//= link controllers/application.js
 //= link pos.css
 //= link application.js
 //= link jquery.min.js

@@ -29,7 +29,7 @@
              with font-awesome or any other icon font library -->
         <li class="nav-header">OPERATIONS</li>
         <li class="nav-item">
-          <a href="<%= pos_path %>" class="nav-link">
+          <a href="<%= pos_path %>" class="nav-link" accesskey="s">
             <i class="nav-icon fas fa-cash-register"></i>
             <p>Point of Sale</p>
           </a>
@@ -186,10 +186,7 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-                  <a href="<%= new_inventory_path(transaction_type: :purchase) %>" class="nav-link">
-                    <i class="far fas fa-mobile nav-icon"></i>
-                    <p>Purchase</p>
-                  </a>
+                  <%= link_to "Purchase", new_inventory_path(transaction_type: :purchase), class: 'nav-link', data: { turbo: true, turbo_stream: true, controller: "browser-url", action: "click->browser-url#push" } %>
                 </li>
                 <li class="nav-item">
                   <a href="<%= pos_path %>" class="nav-link">
@@ -216,6 +213,7 @@
                   </a>
                 </li>
                 <li class="nav-item">
+                  <%= link_to "Refresh list", inventories_path, data: { turbo: true, turbo_stream: true, controller: "browser-url", action: "click->browser-url#push" } %>
                   <a href="<%= new_inventory_path(transaction_type: :adjustment_decrease) %>" class="nav-link">
                     <i class="far fas fa-mobile nav-icon"></i>
                     <p>Adjustment Decrease</p>

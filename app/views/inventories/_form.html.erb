@@ -1,4 +1,4 @@
-<%= form_with(model: inventory, local: true) do |form| %>
+<%= form_with(model: inventory, local: true, data: { turbo: true, controller: 'browser_url', action: "click->browser-url#push" }) do |form| %>
   <% if inventory.errors.any? %>
     <div class="alert alert-danger">
       <strong><%= pluralize(inventory.errors.count, "error") %> prevented this movement from being saved:</strong>

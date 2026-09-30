@@ -4,5 +4,9 @@
 
 import { application } from "./application"
 import PosController from "./pos_controller"
+import InventoriesController from "./inventories_controller"
+import BrowserUrlController from "./browser_url_controller"
 
 application.register("pos", PosController)
+application.register("inventories", InventoriesController)
+application.register("browser-url", BrowserUrlController)

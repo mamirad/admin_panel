@@ -80,57 +80,103 @@ module Sales
 
     def create_sale_items!(sale, pricing)
       pricing.lines.map do |line|
-        unit_cost = deduct_stock!(line)
-        SaleItem.create!(
-          sale: sale,
-          product: line.item,
-          quantity: line.quantity,
-          unit_price: line.unit_price,
-          unit_cost: unit_cost,
-          gross_total: line.gross_total,
-          discount: line.discount,
-          tax_rate: line.tax_rate,
-          tax_amount: line.tax_amount,
-          line_total: line.line_total
-        )
+        allocations = deduct_stock!(line)
+        gross_parts = split_amount(line.gross_total, allocations, line.quantity)
+        discount_parts = split_amount(line.discount, allocations, line.quantity)
+        tax_parts = split_amount(line.tax_amount, allocations, line.quantity)
+        total_parts = split_amount(line.line_total, allocations, line.quantity)
+
+        allocations.each_with_index.map do |allocation, index|
+          inventory = allocation[:inventory]
+          SaleItem.create!(
+            sale: sale,
+            product: inventory,
+            quantity: allocation[:quantity],
+            unit_price: line.unit_price,
+            unit_cost: inventory.unit_purchase_cost,
+            unit_purchase_cost: inventory.unit_purchase_cost,
+            unit_sale_cost: line.item.effective_sale_cost(inventory),
+            gross_total: gross_parts[index],
+            discount: discount_parts[index],
+            tax_rate: line.tax_rate,
+            tax_amount: tax_parts[index],
+            line_total: total_parts[index]
+          )
+        end
       end
     end
 
     def deduct_stock!(line)
       remaining = line.quantity.to_d
-      cost_total = 0.to_d
-      # rows = Inventory.where(item_id: line.item.id).where("remaining_quantity > 0").order(:transaction_date, :id).lock.to_a
-      inventory = line.item.fifo_inventory.lock!
+      allocations = []
+      inventories = Inventory.where(item_id: line.item.id)
+                             .where("remaining_quantity > 0")
+                             .order(:transaction_date, :id)
+                             .lock
+                             .to_a
 
-      # rows.each do |inventory|
-        # break if remaining <= 0
+      inventories.each do |inventory|
+        break unless remaining.positive?
 
         deducted = [inventory.remaining_quantity.to_d, remaining].min
         inventory.update!(remaining_quantity: inventory.remaining_quantity.to_d - deducted)
-        cost_total += deducted * inventory.unit_purchase_cost.to_d
+        allocations << { inventory: inventory, quantity: deducted }
         remaining -= deducted
-      # end
-      if remaining.positive? && !PosSettings.fetch("allow_negative_stock", false)
-        available = line.item.inventories.sum(:remaining_quantity).to_d
-        raise Error, "Insufficient stock for #{line.item.name}. Remaining: #{available.to_s('F')}"
       end
 
-      return 0.to_d if line.quantity.zero?
+      if remaining.positive?
+        available = allocations.sum { |allocation| allocation[:quantity] }
+        unless PosSettings.fetch("allow_negative_stock", false)
+          raise Error, "Insufficient stock for #{line.item.name}. Remaining: #{available.to_s('F')}"
+        end
 
-      (cost_total / [line.quantity - remaining, 1.to_d].max).round(2)
+        inventory = allocations.last&.fetch(:inventory) || line.item.fifo_inventory(with_positive_qty: false)
+        raise Error, "No inventory batch found for #{line.item.name}" unless inventory
+
+        unless allocations.last&.fetch(:inventory) == inventory
+          allocations << { inventory: inventory, quantity: 0.to_d }
+        end
+        inventory.update!(remaining_quantity: inventory.remaining_quantity.to_d - remaining)
+        allocations.last[:quantity] += remaining
+      end
+
+      allocations
+    end
+
+    def split_amount(amount, allocations, quantity)
+      amount = amount.to_d
+      allocated = 0.to_d
+      allocations.each_with_index.map do |allocation, index|
+        part = if index == allocations.length - 1
+                 amount - allocated
+               else
+                 (amount * allocation[:quantity].to_d / quantity.to_d).round(2)
+               end
+        allocated += part
+        part
+      end
+    end
+
+    def split_line_amount(amount, sale_items)
+      allocations = sale_items.map { |sale_item| { quantity: sale_item.quantity } }
+      split_amount(amount, allocations, sale_items.sum(&:quantity))
     end
 
     def create_discount_rows!(sale, sale_items, pricing)
       pricing.lines.each_with_index do |line, index|
-        if line.promotion_discount.positive?
-          SaleDiscount.create!(sale: sale, sale_item: sale_items[index], kind: "promotion",
+        split_line_amount(line.promotion_discount, sale_items[index]).each_with_index do |amount, item_index|
+          next unless amount.positive?
+
+          SaleDiscount.create!(sale: sale, sale_item: sale_items[index][item_index], kind: "promotion",
                                source_type: "Promotion", source_id: line.promotion&.id,
-                               label: line.promotion&.name, amount: line.promotion_discount)
+                               label: line.promotion&.name, amount: amount)
         end
-        if line.manual_discount.positive?
-          SaleDiscount.create!(sale: sale, sale_item: sale_items[index], kind: "line_manual",
+        split_line_amount(line.manual_discount, sale_items[index]).each_with_index do |amount, item_index|
+          next unless amount.positive?
+
+          SaleDiscount.create!(sale: sale, sale_item: sale_items[index][item_index], kind: "line_manual",
                                label: "Manual line discount", value_type: line.manual_type,
-                               value: line.manual_value, amount: line.manual_discount)
+                               value: line.manual_value, amount: amount)
         end
       end
 

@@ -42,6 +42,24 @@
   </div>
 
   <div>
+    <%= form.label :category_id, "Category", style: "display: block" %>
+    <%= form.collection_select :category_id, @categories || Category.order(:name), :id, :name, { include_blank: "Uncategorized" } %>
+  </div>
+
+  <div>
+    <%= form.label :unit_sale_cost, "Unit sale cost", style: "display: block" %>
+    <%= form.number_field :unit_sale_cost, min: 0, step: "0.01" %>
+  </div>
+
+  <div>
+    <%= form.label :image, style: "display: block" %>
+    <%= form.file_field :image, accept: "image/*" %>
+    <% if item.image.attached? %>
+      <div class="mt-2"><%= image_tag item.image.variant(resize_to_limit: [240, 240]), alt: item.name, class: "img-thumbnail" %></div>
+    <% end %>
+  </div>
+
+  <div>
     <%= form.submit %>
   </div>
 <% end %>

@@ -1,0 +1,19 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Categories</h1>
+    <%= link_to "New category", new_category_path, class: "btn btn-primary", data: { turbo_frame: "category_form" } %>
+  </div>
+
+  <%= turbo_frame_tag "category_form" do %>
+    <p class="text-muted">Select New category or Edit to manage a category.</p>
+  <% end %>
+
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+      <tbody id="categories_list">
+        <%= render @categories %>
+      </tbody>
+    </table>
+  </div>
+</div>

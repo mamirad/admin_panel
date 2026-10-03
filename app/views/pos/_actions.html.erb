@@ -1,21 +1,41 @@
 <%= turbo_frame_tag "pos_actions" do %>
   <% pricing = cart.pricing %>
   <div class="border-top pt-3">
-    <h3 class="h6 text-uppercase text-muted mb-3">Order summary</h3>
-    <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><strong><%= number_to_currency(pricing.subtotal, unit: "₨") %></strong></div>
-    <div class="d-flex justify-content-between mb-2"><span>Discount</span><strong><%= number_to_currency(pricing.discount, unit: "₨") %></strong></div>
-    <% pricing.order_discounts.each do |discount_row| %>
-      <div class="d-flex justify-content-between small text-muted mb-2"><span><%= discount_row[:label] %></span><span>-<%= number_to_currency(discount_row[:amount], unit: "₨") %></span></div>
-    <% end %>
-    <div class="d-flex justify-content-between mb-3"><span>Tax</span><strong><%= number_to_currency(pricing.tax, unit: "₨") %></strong></div>
-    <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
-      <span class="h5 mb-0">Total due</span>
-      <strong class="h4 text-primary mb-0"><%= number_to_currency(pricing.total, unit: "₨") %></strong>
+    <div class='row'>
+      <div class='col-md-6 card'>
+        <div class="d-flex justify-content-between mb-1"><span>Total QTY</span><strong><%= pluralize(@cart.lines.size, "item") %></strong></div>
+        <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><strong><%= number_to_currency(pricing.subtotal, unit: "₨") %></strong></div>
+        <div class="d-flex justify-content-between mb-1"><span>Discount</span><strong><%= number_to_currency(pricing.discount, unit: "₨") %></strong></div>
+        <% pricing.order_discounts.each do |discount_row| %>
+          <div class="d-flex justify-content-between small text-muted mb-2"><span><%= discount_row[:label] %></span><span>-<%= number_to_currency(discount_row[:amount], unit: "₨") %></span></div>
+        <% end %>
+        <div class="d-flex justify-content-between mb-3"><span>Tax</span><strong><%= number_to_currency(pricing.tax, unit: "₨") %></strong></div>
+      </div>
+      <div class='col-md-6 card text-center'>
+        <strong class="h1 text-primary mt-3 font-weight-bold"><%= number_to_currency(pricing.total, unit: "₨: ") %></strong>
+      </div>
     </div>
   </div>
 
+
+  <div class="form-group mb-4">
+    <!--<label for="pos-coupon" class="font-weight-bold">Coupon</label>-->
+    <div class="input-group">
+      <input id="pos-coupon" type="text" class="form-control" data-pos-target="couponInput" value="<%= @cart.coupon_code %>" placeholder="Enter coupon code" data-action="keydown.enter->pos#applyCoupon">
+      <div class="input-group-append">
+        <button class="btn btn-outline-secondary" type="button" data-action="click->pos#applyCoupon">Apply</button>
+      </div>
+    </div>
+    <% if @cart.pricing.coupon.present? && @cart.pricing.coupon_error.blank? %>
+      <div class="small text-success mt-2 d-flex justify-content-between align-items-center">
+        <span>Applied: <%= @cart.pricing.coupon.code %></span>
+        <button type="button" class="btn btn-link btn-sm text-danger p-0" data-action="click->pos#removeCoupon">Remove</button>
+      </div>
+    <% end %>
+    <% if @cart.pricing.coupon_error %><div class="small text-danger mt-2"><%= @cart.pricing.coupon_error %></div><% end %>
+  </div>
   <div class="d-flex">
     <button class="btn btn-success btn-lg flex-grow-1 mr-2" type="button" data-action="click->pos#pay" <%= "disabled" if cart.empty? %>>Take payment</button>
-    <button class="btn btn-outline-secondary" type="button" aria-label="Undo last removal" title="Undo last removal" data-action="click->pos#undoLastRemove">Undo</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" data-turbo="false" data-action="click->pos#clearCart" <%= "disabled" if @cart.empty? %>>Clear Cart</button>
   </div>
 <% end %>

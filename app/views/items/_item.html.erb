@@ -1,5 +1,14 @@
 <div id="<%= dom_id item %>">
   <div>
+    <strong>Image:</strong>
+    <% if item.image.attached? %>
+      <%= image_tag item.image.variant(resize_to_limit: [320, 320]), alt: item.name, class: "img-thumbnail" %>
+    <% else %>
+      <span class="text-muted">No image</span>
+    <% end %>
+  </div>
+
+  <div>
     <strong>Name:</strong>
     <%= item.name %>
   </div>

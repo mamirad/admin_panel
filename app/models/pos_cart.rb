@@ -240,7 +240,7 @@ class PosCart
       name: item.name,
       sku: item.sku,
       quantity: quantity,
-      unit_price: (inventory&.unit_sale_cost || 0).to_d,
+      unit_price: (item.effective_sale_cost(inventory) || 0).to_d,
       line_discount: { type: "percent", value: 0 }
     }
   end

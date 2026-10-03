@@ -8,6 +8,7 @@
   <thead class="bg-dark">
   <tr>
     <th>ID</th>
+    <th>Image</th>
     <th>Name</th>
     <th>Kind</th>
     <th>Unit</th>
@@ -20,6 +21,13 @@
   <%@items.each do |partner|%>
     <tr>
       <td><%=partner.id%></td>
+      <td>
+        <% if partner.image.attached? %>
+          <%= image_tag partner.image.variant(resize_to_limit: [64, 64]), alt: partner.name, width: 48, height: 48, class: "img-thumbnail" %>
+        <% else %>
+          <span class="text-muted">No image</span>
+        <% end %>
+      </td>
       <td><%=partner.name%></td>
       <td><%=partner.product_kind%></td>
       <td><%=partner.unit_of_measure%></td>

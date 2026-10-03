@@ -107,8 +107,8 @@
           </ul>
         </li>
 
-        <li class="nav-item has-treeview" id='inventory'>
-          <a href="#" class="nav-link active">
+        <li class="nav-item has-treeview <%= 'menu-open' if %w[items categories inventories].include?(controller_name) %>" id='inventory'>
+          <a href="#" class="nav-link <%= 'active' if %w[items categories inventories].include?(controller_name) %>">
             <i class="nav-icon  fas fa-mobile"></i>
             <p>
               Inventory
@@ -138,6 +138,12 @@
                   </a>
                 </li>
               </ul>
+            </li>
+            <li class="nav-item">
+              <a href="<%= categories_path %>" class="nav-link <%= 'active' if controller_name == 'categories' %>">
+                <i class="far fas fa-mobile nav-icon"></i>
+                <p>Categories</p>
+              </a>
             </li>
             <li class="nav-item has-treeview" id='warehouses'>
               <a href="#" class="nav-link active">

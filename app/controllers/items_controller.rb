@@ -1,5 +1,6 @@
 class ItemsController < ApplicationController
   before_action :set_item, only: %i[ show edit update destroy ]
+  before_action :set_categories, only: %i[ new edit create update ]
 
   # GET /items or /items.json
   def index
@@ -63,8 +64,12 @@ class ItemsController < ApplicationController
       @item = Item.find(params.expect(:id))
     end
 
+    def set_categories
+      @categories = Category.order(:name)
+    end
+
     # Only allow a list of trusted parameters through.
     def item_params
-      params.expect(item: [ :name, :sku, :unit_of_measure, :valuation_method, :product_kind, :status ])
+      params.expect(item: [ :name, :sku, :unit_of_measure, :valuation_method, :product_kind, :status, :category_id, :unit_sale_cost, :image ])
     end
 end

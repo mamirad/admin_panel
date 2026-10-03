@@ -57,7 +57,7 @@ module Pricing
         next unless item
 
         quantity = (raw[:quantity] || raw["quantity"]).to_d
-        price = (raw[:unit_price] || raw["unit_price"] || item.fifo_inventory&.unit_sale_cost || 0).to_d
+        price = (raw[:unit_price] || raw["unit_price"] || item.effective_sale_cost(item.fifo_inventory) || 0).to_d
         gross = (quantity * price).round(2)
         promotion, promotion_discount = best_promotion(item, quantity, gross)
         manual = raw[:line_discount] || raw["line_discount"] || {}
@@ -75,7 +75,7 @@ module Pricing
 
     def best_promotion(item, quantity, gross)
       promos = Promotion.running.where(scope: %w[product category]).select do |promo|
-        (promo.scope == "product" && promo.product_id == item.id) || (promo.scope == "category" && promo.category_id.nil?)
+        (promo.scope == "product" && promo.product_id == item.id) || (promo.scope == "category" && promo.category_id == item.category_id)
       end
       applicable = promos.map { |promo| [promo, promotion_amount(promo, quantity, gross)] }.select { |_, amount| amount.positive? }
       chosen = applicable.reject { |promo, _| promo.stackable }.max_by { |promo, amount| [amount, promo.priority] }
@@ -89,7 +89,7 @@ module Pricing
       case promo.promo_type
       when "percent_off" then gross * promo.value.to_d / 100
       when "amount_off" then promo.value.to_d * quantity
-      when "buy_x_get_y" then (quantity.to_i / (promo.buy_qty + promo.get_qty)) * promo.get_qty * promo.product.fifo_inventory.unit_sale_cost.to_d
+      when "buy_x_get_y" then (quantity.to_i / (promo.buy_qty + promo.get_qty)) * promo.get_qty * promo.product.effective_sale_cost(promo.product.fifo_inventory).to_d
       else 0.to_d
       end.clamp(0.to_d, gross).round(2)
     end

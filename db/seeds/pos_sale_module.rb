@@ -18,6 +18,7 @@ end
 Plutus::Asset.find_or_create_by!(name: 'Accounts Receivable')
 Plutus::Asset.find_or_create_by!(name: 'Inventory')
 Plutus::Revenue.find_or_create_by!(name: 'Sales Revenue')
+Plutus::Revenue.find_or_create_by!(name: 'Profit on Sales')
 Plutus::Revenue.find_or_create_by!(name: 'Sales Discounts', contra: true)
 Plutus::Liability.find_or_create_by!(name: 'Sales Tax Payable')
 Plutus::Expense.find_or_create_by!(name: 'Cost of Goods Sold')

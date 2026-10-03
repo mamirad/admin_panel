@@ -30,6 +30,8 @@ Rails.application.routes.draw do
     get :cart_session
     post :sync
   end
+  get "pos/current_sale", to: "pos#current_sale", as: :current_sale_pos
+  get "pos/categories/:id/items", to: "pos#category_items", as: :pos_category_items
   namespace :admin do
     resources :coupons do
       get :generate_code, on: :collection
@@ -49,6 +51,7 @@ Rails.application.routes.draw do
   resources :inventory_transfers
   resources :warehouses
   resources :items
+  resources :categories
   mount Plutus::Engine => "/plutus", :as => "plutus"
   resources :vouchers
   resources :expenses

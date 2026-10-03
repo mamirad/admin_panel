@@ -1,0 +1,6 @@
+<div class="container-fluid py-4">
+  <h1 class="h3"><%= @category.name %></h1>
+  <p><%= simple_format(@category.description) %></p>
+  <%= link_to "Edit", edit_category_path(@category), class: "btn btn-outline-secondary" %>
+  <%= link_to "Back to categories", categories_path, class: "btn btn-link" %>
+</div>

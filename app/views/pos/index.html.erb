@@ -7,37 +7,29 @@
 </div>
 
 <div id="pos-screen" data-controller="pos" class="container-fluid py-3">
-  <!--
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-      <h1 class="h3 mb-1">Point of sale</h1>
-      <div class="text-muted small">Register checkout</div>
-    </div>
-    <div class="d-flex align-items-center">
-      <span class="badge badge-success px-3 py-2" data-pos-target="statusBadge">Online</span>
-    </div>
-  </div>
-   -->
-
   <div class="row">
-    <section class="col-xl-8 col-lg-7 mb-3" aria-label="Product search and cart">
+    <section class="col-xl-7 col-lg-7 mb-3" aria-label="Product search and cart">
       <div class="card card-primary card-outline h-100">
         <div class="card-body">
           <div class="form-group mb-3">
-            <label for="pos-product-search" class="font-weight-bold">Scan or find a product</label>
-            <div class="position-relative">
-              <div class="input-group input-group-lg">
-                <div class="input-group-prepend"><span class="input-group-text">Search</span></div>
-                <input id="pos-product-search" type="text" class="form-control" data-pos-target="searchInput" placeholder="Barcode, product name, or SKU" autocomplete="off" data-action="keydown.enter->pos#scanOrSearch keyup->pos#search">
+            <div class='row'>
+              <div class='col-md-6'>
+                <label for="pos-product-search" class="font-weight-bold">Scan or find a product</label>
+                <div class="position-relative">
+                  <input id="pos-product-search" type="text" class="form-control" data-pos-target="searchInput" placeholder="Barcode, product name, or SKU" autocomplete="off" data-action="keydown.enter->pos#scanOrSearch keyup->pos#search">
+                  <div class="list-group position-absolute w-100 shadow border rounded mt-1 d-none"
+                      data-pos-target="searchResults"
+                      style="z-index: 1030; max-height: 280px; overflow-y: auto; background: white;">
+                  </div>
+                </div>
               </div>
-              <div class="list-group position-absolute w-100 shadow border rounded mt-1 d-none"
-                   data-pos-target="searchResults"
-                   style="z-index: 1030; max-height: 280px; overflow-y: auto; background: white;">
+              <div class='col-md-6'>
+                <%= render "pos/customer_selector", customers: @customers, cart: @cart %>
               </div>
             </div>
           </div>
 
-          <% if @products.any? %>
+          <% if @products.any?&&false %>
             <div class="mb-4">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <h2 class="h6 text-uppercase text-muted mb-0">Quick add</h2>
@@ -53,38 +45,36 @@
             </div>
           <% end %>
 
-          <%= render "pos/cart", cart: @cart %>
+          <nav class="mb-3" aria-label="Browse item categories">
+            <h2 class="h6 text-uppercase text-muted mb-2">Categories</h2>
+            <div class="d-flex flex-wrap">
+              <% @categories.each do |category| %>
+                <%= link_to category.name, pos_category_items_path(category), class: "btn btn-outline-secondary btn-sm mr-2 mb-2", data: { action: "click->pos#browseCategory" } %>
+              <% end %>
+              <% if @show_uncategorized %>
+                <%= link_to "Uncategorized", pos_category_items_path("uncategorized"), class: "btn btn-outline-secondary btn-sm mr-2 mb-2", data: { action: "click->pos#browseCategory" } %>
+              <% end %>
+            </div>
+          </nav>
+
+          <% if defined?(@category_items) && @category_items %>
+            <%= render "pos/category_items", locals: { category: @category, category_items: @category_items, default_inventories: @default_inventories, available_quantities: @available_quantities } %>
+          <% else %>
+            <%= turbo_frame_tag "pos-category-items" do %>
+              <p class="text-muted">Choose a category to browse its items.</p>
+            <% end %>
+          <% end %>
+
+          <%#= render "pos/cart", cart: @cart %>
         </div>
       </div>
     </section>
-
-    <aside class="col-xl-4 col-lg-5 mb-3" aria-label="Checkout">
+    <aside class="col-xl-5 col-lg-5 mb-3" aria-label="Checkout">
       <div class="card h-100">
-        <div class="card-header bg-white">
-          <h2 class="h5 mb-0">Checkout</h2>
-        </div>
         <div class="card-body">
           <div class="form-group mb-4">
-            <%= render "pos/customer_selector", customers: @customers, cart: @cart %>
+            <%= render "pos/cart", cart: @cart %>
           </div>
-
-          <div class="form-group mb-4">
-            <label for="pos-coupon" class="font-weight-bold">Coupon</label>
-            <div class="input-group">
-              <input id="pos-coupon" type="text" class="form-control" data-pos-target="couponInput" value="<%= @cart.coupon_code %>" placeholder="Enter coupon code" data-action="keydown.enter->pos#applyCoupon">
-              <div class="input-group-append">
-                <button class="btn btn-outline-secondary" type="button" data-action="click->pos#applyCoupon">Apply</button>
-              </div>
-            </div>
-            <% if @cart.pricing.coupon.present? && @cart.pricing.coupon_error.blank? %>
-              <div class="small text-success mt-2 d-flex justify-content-between align-items-center">
-                <span>Applied: <%= @cart.pricing.coupon.code %></span>
-                <button type="button" class="btn btn-link btn-sm text-danger p-0" data-action="click->pos#removeCoupon">Remove</button>
-              </div>
-            <% end %>
-            <% if @cart.pricing.coupon_error %><div class="small text-danger mt-2"><%= @cart.pricing.coupon_error %></div><% end %>
-          </div>
-
           <%= render "pos/actions", cart: @cart %>
         </div>
       </div>

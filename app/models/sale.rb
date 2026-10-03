@@ -23,4 +23,8 @@ class Sale < ApplicationRecord
   def balance_due
     total - paid_amount
   end
+
+  def total_profit
+    sale_items.sum { |sale_item| sale_item.profit.to_d }.round(2)
+  end
 end

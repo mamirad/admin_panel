@@ -7,6 +7,8 @@ gem 'paranoia'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
 gem 'rails'
+gem 'image_processing', '~> 1.2'
+gem 'ruby-vips', require: false
 gem 'devise'
 gem "pundit"
 gem 'toastr-rails'

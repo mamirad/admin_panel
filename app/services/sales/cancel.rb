@@ -12,7 +12,7 @@ module Sales
       raise Error, "Cancellation reason is required" if @reason.blank?
 
       ActiveRecord::Base.transaction do
-        sale = Sale.lock.includes(:sale_items, :coupon_redemption).find(@sale.id)
+        sale = Sale.lock.includes(:sale_items, :coupon_redemption, sale_items: :product).find(@sale.id)
         raise Error, "Sale is already cancelled" if sale.cancelled?
 
         restock!(sale)
@@ -29,10 +29,12 @@ module Sales
 
     def restock!(sale)
       sale.sale_items.each do |sale_item|
-        inventory = sale_item.product.fifo_inventory # Inventory.where(item_id: sale_item.product_id).order(:transaction_date, :id).lock.first
-        raise Error, "No inventory batch found for #{sale_item.product.name}" unless inventory
+        inventory = sale_item.product
+        raise Error, "No inventory batch found for #{inventory.item.name}" unless inventory
 
-        inventory.update!(remaining_quantity: inventory.remaining_quantity.to_d + sale_item.quantity.to_d)
+        inventory.with_lock do
+          inventory.update!(remaining_quantity: inventory.remaining_quantity.to_d + sale_item.quantity.to_d)
+        end
       end
     end
 

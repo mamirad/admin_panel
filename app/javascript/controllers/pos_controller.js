@@ -173,6 +173,37 @@ export default class extends Controller {
     this.searchResultsTarget.classList.add('d-none')
   }
 
+  async browseCategory(event) {
+    event.preventDefault()
+
+    const frame = this.element.querySelector('#pos-category-items')
+    if (!frame) return
+
+    frame.setAttribute('aria-busy', 'true')
+    try {
+      const response = await fetch(event.currentTarget.href, {
+        headers: {
+          Accept: 'text/html',
+          'Turbo-Frame': 'pos-category-items',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+      })
+      if (!response.ok) throw new Error(`Category request failed (${response.status})`)
+
+      const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html')
+      const responseFrame = responseDocument.querySelector('turbo-frame#pos-category-items')
+      if (!responseFrame) throw new Error('Category response did not contain the POS category frame')
+
+      frame.innerHTML = responseFrame.innerHTML
+    } catch (error) {
+      console.error('POS category browse failed', error)
+      frame.innerHTML = '<div class="alert alert-danger mb-0">Could not load items for this category.</div>'
+    } finally {
+      frame.removeAttribute('aria-busy')
+    }
+  }
+
   selectSearchedItem(event) {
     const itemId = event.currentTarget.dataset.itemId
     const quantity = event.currentTarget.dataset.itemQuantity || 1
@@ -186,6 +217,15 @@ export default class extends Controller {
     const itemId = event.currentTarget.dataset.itemId
     this.submitAction('/pos/add_item', { item_id: itemId, quantity: 1 })
     this.focusSearchInput()
+  }
+
+  addCategoryItem(event) {
+    const { itemId, categoryId } = event.currentTarget.dataset
+    this.submitAction('/pos/add_item', {
+      item_id: itemId,
+      quantity: 1,
+      category_id: categoryId
+    })
   }
 
   incrementLine(event) {

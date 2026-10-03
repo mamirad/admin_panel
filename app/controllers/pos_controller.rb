@@ -3,9 +3,34 @@ class PosController < ApplicationController
   before_action :set_cart
 
   def index
-    @page_title = "POS"
-    @customers = BusinessPartner.where(partner_type: :customer).order(:name)
-    @products = Item.where(status: :active).order(:name).limit(12)
+    prepare_index
+  end
+
+  def category_items
+    load_category_items
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("pos-category-items", partial: "pos/category_items", locals: category_item_locals)
+      end
+      format.html do
+        if turbo_frame_request?
+          render partial: "pos/category_items", locals: category_item_locals
+          return
+        end
+
+        prepare_index
+        render :index
+      end
+    end
+  end
+
+  def current_sale
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("pos_cart", partial: "pos/cart", locals: { cart: @cart })
+      end
+      format.html { redirect_to pos_path }
+    end
   end
 
   def search
@@ -24,7 +49,7 @@ class PosController < ApplicationController
                       id: item.id,
                       name: item.name,
                       sku: item.sku,
-                      price: item.fifo_inventory&.unit_sale_cost || 0,
+                      price: item.effective_sale_cost(item.fifo_inventory) || 0,
                       quantity: quantity
                     }
                   end
@@ -38,15 +63,15 @@ class PosController < ApplicationController
     qty = params[:quantity].presence || 1
     item = Item.find_by(id: item_id) || Item.find_by(sku: params[:code].to_s) || Item.find_by("LOWER(sku) = ?", params[:code].to_s.downcase)
     inventory = item&.fifo_inventory
-    if inventory.blank?
-      flash.now[:alert] = "#{item.name} not found or insufficient stock"
-      render_pos_update()
+    if item.blank? || inventory.blank? || Inventory.available_quantity(item_id: item.id).to_d <= 0
+      flash.now[:alert] = "#{item&.name || 'Item'} not found or insufficient stock"
+      render_pos_update(category_id: params[:category_id])
       return
     end
 
     @cart.add_item(item.id, qty)
     flash.now[:notice] = "Added #{item.name}"
-    render_pos_update
+    render_pos_update(category_id: params[:category_id])
   end
 
   def increment
@@ -195,6 +220,14 @@ class PosController < ApplicationController
 
   private
 
+  def prepare_index
+    @page_title = "POS"
+    @customers = BusinessPartner.where(partner_type: :customer).order(:name)
+    @products = Item.where(status: :active).order(:name).limit(12)
+    @categories = Category.order(:name)
+    @show_uncategorized = Item.where(status: :active, category_id: nil).exists?
+  end
+
   def set_cart
     @cart = PosCart.new(session)
   end
@@ -207,21 +240,48 @@ class PosController < ApplicationController
     end
   end
 
-  def render_pos_update(status: :ok)
+  def render_pos_update(status: :ok, category_id: nil)
     @customers ||= BusinessPartner.where(partner_type: :customer).order(:name)
+    load_category_items(category_id) if category_id.present?
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: [
+        streams = [
           turbo_stream.replace("pos_cart", partial: "pos/cart", locals: { cart: @cart }),
           turbo_stream.replace("pos_actions", partial: "pos/actions", locals: { cart: @cart }),
           turbo_stream.replace("pos_customer_selector", partial: "pos/customer_selector", locals: { customers: @customers||[], cart: @cart }),
           turbo_stream.replace("pos_checkout", partial: "pos/pay_modal", locals: { total: @cart.pricing.total, error: nil }),
           helpers.turbo_stream_toast
-          # turbo_stream.replace("flash_messages", partial: "shared/flash")
-        ], status: status
+        ]
+        streams << turbo_stream.replace("pos-category-items", partial: "pos/category_items", locals: category_item_locals) if category_id.present?
+        render turbo_stream: streams, status: status
       end
-      format.html { render :index, status: status }
+      format.html do
+        prepare_index
+        render :index, status: status
+      end
     end
+  end
+
+  def load_category_items(category_id = params[:id])
+    @category = category_id.to_s == "uncategorized" ? nil : Category.find(category_id)
+    scope = Item.where(status: :active)
+    scope = @category ? scope.where(category: @category) : scope.where(category_id: nil)
+    @category_items = scope.with_attached_image.order(:name).to_a
+    inventories = Inventory.where(item_id: @category_items.map(&:id)).to_a
+    @default_inventories = inventories.select { |inventory| inventory.remaining_quantity.to_d.positive? }
+                                   .group_by(&:item_id)
+                                   .transform_values { |rows| rows.min_by { |inventory| [inventory.transaction_date, inventory.id] } }
+    @available_quantities = inventories.group_by(&:item_id)
+                                       .transform_values { |rows| rows.sum(&:signed_remaining_quantity) }
+  end
+
+  def category_item_locals
+    {
+      category: @category,
+      category_items: @category_items,
+      default_inventories: @default_inventories,
+      available_quantities: @available_quantities
+    }
   end
 
   def set_pos_device
@@ -244,16 +304,16 @@ class PosController < ApplicationController
     scope = Item.includes(:inventories).where(status: :active)
     scope = scope.where('items.updated_at > ?', since) if since
     scope.order(:id).map do |item|
-      inventory = item.inventories.order(:transaction_date, :id).last
+      inventory = item.fifo_inventory
       {
         id: item.id,
         name: item.name,
         sku: item.sku,
         barcode: item.sku.to_s,
-        price: inventory&.unit_sale_cost.to_f || 0.0,
+        price: item.effective_sale_cost(inventory).to_f,
         tax_rate: PosSetting.value_for('default_tax_rate', 0).to_f,
         remaining_quantity: inventory&.remaining_quantity.to_f || 0.0,
-        category_id: nil,
+        category_id: item.category_id,
         active: item.status == 'active',
         updated_at: item.updated_at.iso8601
       }

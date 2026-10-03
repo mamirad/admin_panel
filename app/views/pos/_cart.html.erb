@@ -1,13 +1,5 @@
 <%= turbo_frame_tag "pos_cart" do %>
   <div id="pos-cart-shell">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div>
-        <h2 class="h5 mb-1">Current sale</h2>
-        <span class="small text-muted"><%= pluralize(@cart.lines.size, "item") %></span>
-      </div>
-      <button type="button" class="btn btn-outline-secondary btn-sm" data-turbo="false" data-action="click->pos#clearCart" <%= "disabled" if @cart.empty? %>>Clear sale</button>
-    </div>
-
     <% pricing = @cart.pricing %>
     <% if @cart.empty? %>
       <div class="alert alert-light border text-center py-5 mb-0">
@@ -20,10 +12,10 @@
           <thead class="thead-light">
             <tr>
               <th scope="col">Product</th>
-              <th scope="col" class="text-center">Quantity</th>
-              <th scope="col" class="text-right">Unit price</th>
-              <th scope="col" class="text-right">Line total</th>
-              <th scope="col"><span class="sr-only">Remove</span></th>
+              <th scope="col" class="text-center">Qty</th>
+              <th scope="col" class="text-right">Price</th>
+              <th scope="col" class="text-right">Total</th>
+              <th scope="col">x</th>
             </tr>
           </thead>
           <tbody>
@@ -35,8 +27,8 @@
           <% total = priced_line ? priced_line.line_total : (price * quantity).to_d %>
           <tr data-pos-line data-item-id="<%= item_id %>">
             <td>
-              <div class="font-weight-bold"><%= line["name"] || line[:name] %></div>
-              <div class="small text-muted"><%= line["sku"] || line[:sku] %></div>
+              <div class=""><%= line["name"] || line[:name] %></div>
+              <!--<div class="small text-muted"><%#= line["sku"] || line[:sku] %></div>-->
               <% discount = line["line_discount"] || line[:line_discount] || { "type" => "percent", "value" => 0 } %>
               <% if discount.dig("value").to_d.positive? || discount[:value].to_d.positive? %>
                 <span class="badge badge-info mt-1">Discount: <%= discount.dig("value") || discount[:value] %><%= (discount.dig("type") || discount[:type]) == "percent" ? "%" : "" %></span>
@@ -44,18 +36,32 @@
               <% if priced_line&.promotion %><span class="badge badge-info mt-1">Promo: <%= priced_line.promotion.name %></span><% end %>
               <% if priced_line&.stock_warning %><span class="badge badge-warning mt-1">Low stock</span><% end %>
             </td>
-            <td class="text-center">
+            <td class="text-center" nowrap>
               <div class="input-group input-group-sm justify-content-center">
-                <div class="input-group-prepend"><button type="button" class="btn btn-outline-secondary" aria-label="Decrease quantity" data-turbo="true" data-action="click->pos#decrementLine" data-item-id="<%= item_id %>">-</button></div>
-                <input type="number" min="1" class="form-control text-center" value="<%= quantity %>" data-turbo="true" data-action="change->pos#changeQty" data-item-id="<%= item_id %>" style="max-width: 4.5rem;">
-                <div class="input-group-append"><button type="button" class="btn btn-outline-secondary" aria-label="Increase quantity" data-turbo="true" data-action="click->pos#incrementLine" data-item-id="<%= item_id %>">+</button></div>
+                <div class="input-group-prepend">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-patch-minus" viewBox="0 0 16 16" data-turbo="true" data-action="click->pos#decrementLine" data-item-id="<%= item_id %>">
+                    <path fill-rule="evenodd" d="M5.5 8a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1H6a.5.5 0 0 1-.5-.5"/>
+                    <path d="m10.273 2.513-.921-.944.715-.698.622.637.89-.011a2.89 2.89 0 0 1 2.924 2.924l-.01.89.636.622a2.89 2.89 0 0 1 0 4.134l-.637.622.011.89a2.89 2.89 0 0 1-2.924 2.924l-.89-.01-.622.636a2.89 2.89 0 0 1-4.134 0l-.622-.637-.89.011a2.89 2.89 0 0 1-2.924-2.924l.01-.89-.636-.622a2.89 2.89 0 0 1 0-4.134l.637-.622-.011-.89a2.89 2.89 0 0 1 2.924-2.924l.89.01.622-.636a2.89 2.89 0 0 1 4.134 0l-.715.698a1.89 1.89 0 0 0-2.704 0l-.92.944-1.32-.016a1.89 1.89 0 0 0-1.911 1.912l.016 1.318-.944.921a1.89 1.89 0 0 0 0 2.704l.944.92-.016 1.32a1.89 1.89 0 0 0 1.912 1.911l1.318-.016.921.944a1.89 1.89 0 0 0 2.704 0l.92-.944 1.32.016a1.89 1.89 0 0 0 1.911-1.912l-.016-1.318.944-.921a1.89 1.89 0 0 0 0-2.704l-.944-.92.016-1.32a1.89 1.89 0 0 0-1.912-1.911z"/>
+                  </svg>
+                </div>
+                <input type="number" min="1" class="cart_input_qty text-center" value="<%= quantity %>" data-turbo="true" data-action="change->pos#changeQty" data-item-id="<%= item_id %>" style="max-width: 4.5rem;">
+                <div class="input-group-append">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-patch-plus" viewBox="0 0 16 16" data-turbo="true" data-action="click->pos#incrementLine" data-item-id="<%= item_id %>">
+                      <path fill-rule="evenodd" d="M8 5.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V10a.5.5 0 0 1-1 0V8.5H6a.5.5 0 0 1 0-1h1.5V6a.5.5 0 0 1 .5-.5"/>
+                      <path d="m10.273 2.513-.921-.944.715-.698.622.637.89-.011a2.89 2.89 0 0 1 2.924 2.924l-.01.89.636.622a2.89 2.89 0 0 1 0 4.134l-.637.622.011.89a2.89 2.89 0 0 1-2.924 2.924l-.89-.01-.622.636a2.89 2.89 0 0 1-4.134 0l-.622-.637-.89.011a2.89 2.89 0 0 1-2.924-2.924l.01-.89-.636-.622a2.89 2.89 0 0 1 0-4.134l.637-.622-.011-.89a2.89 2.89 0 0 1 2.924-2.924l.89.01.622-.636a2.89 2.89 0 0 1 4.134 0l-.715.698a1.89 1.89 0 0 0-2.704 0l-.92.944-1.32-.016a1.89 1.89 0 0 0-1.911 1.912l.016 1.318-.944.921a1.89 1.89 0 0 0 0 2.704l.944.92-.016 1.32a1.89 1.89 0 0 0 1.912 1.911l1.318-.016.921.944a1.89 1.89 0 0 0 2.704 0l.92-.944 1.32.016a1.89 1.89 0 0 0 1.911-1.912l-.016-1.318.944-.921a1.89 1.89 0 0 0 0-2.704l-.944-.92.016-1.32a1.89 1.89 0 0 0-1.912-1.911z"/>
+                    </svg>
+                </div>
               </div>
             </td>
             <td class="text-right">
-              <input id="price_<%= item_id %>" type="number" min="0" step="0.01" class="form-control form-control-sm text-right ml-auto" value="<%= price %>" data-turbo="true" data-action="change->pos#setLinePrice" data-item-id="<%= item_id %>" style="max-width: 8rem;" aria-label="Unit price for <%= line["name"] || line[:name] %>">
+              <input id="price_<%= item_id %>" type="number" min="0" step="0.01" class="cart_input_price form-control form-control-sm text-right ml-auto" value="<%= price %>" data-turbo="true" data-action="change->pos#setLinePrice" data-item-id="<%= item_id %>" style="max-width: 8rem;" aria-label="Unit price for <%= line["name"] || line[:name] %>">
             </td>
-            <td class="text-right font-weight-bold text-nowrap"><%= number_to_currency(total, unit: "₨") %></td>
-            <td class="text-right"><button type="button" class="btn btn-link btn-sm text-danger p-0" aria-label="Remove <%= line["name"] || line[:name] %>" data-turbo="true" data-action="click->pos#removeFromCart" data-item-id="<%= item_id %>">Remove</button></td>
+            <td class="text-right font-weight-bold text-nowrap"><%= number_to_currency(total, unit: "") %></td>
+            <td class="text-right">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="red" class="bi bi-dash-circle-fill" viewBox="0 0 16 16" data-turbo="true" data-action="click->pos#removeFromCart" data-item-id="<%= item_id %>">
+                <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"/>
+              </svg>
+            </td>
           </tr>
         <% end %>
           </tbody>
@@ -64,3 +70,23 @@
     <% end %>
   </div>
 <% end %>
+<style>
+  .cart_input_qty{
+    font-size: 15px;
+    font-weight: bold;
+    height: 18px;
+    min-width: 55px !important;
+    border: none;
+  }
+  .cart_input_price{
+    font-size: 15px;
+    font-weight: bold;
+    height: 18px;
+    max-width: 5rem !important;
+    border: none;
+  }
+  .cart_input:focus, .cart_input_price:focus{
+    outline: none;
+    box-shadow: none;
+  }
+</style>

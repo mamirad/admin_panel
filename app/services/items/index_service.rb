@@ -19,7 +19,7 @@ class Items::IndexService
 
 
   def all_items
-   @items = Item.all
+  @items = Item.with_attached_image
                 .then { |scope| filter_by_name(scope) }
                 .then { |scope| filter_by_product_kind(scope) }
                 .then { |scope| filter_by_unit_of_measure(scope) }

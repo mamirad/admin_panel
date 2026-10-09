@@ -22,3 +22,496 @@
   .select2-container .select2-selection--single {
     height: 35px !important; /* Set the desired height */
 }
+    body:not(.sidebar-mini-md) .content-wrapper, body:not(.sidebar-mini-md) .main-footer, body:not(.sidebar-mini-md) .main-header{
+      margin-left: 0 !important;
+    }
+
+.main-header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  display: block;
+  padding: 0;
+  color: #263238;
+  background: #fff;
+  border-bottom: 1px solid #d9e0e5;
+  box-shadow: 0 2px 8px rgba(31, 45, 53, 0.06);
+}
+
+.app-header__toolbar,
+.app-header__identity,
+.app-header__tools,
+.app-header__account-tools {
+  display: flex;
+  align-items: center;
+}
+
+.app-header__toolbar {
+  min-height: 58px;
+  gap: 1rem;
+  padding: 0 1.25rem;
+}
+
+.app-header__identity {
+  flex: 0 0 auto;
+  gap: 0.75rem;
+}
+
+.app-header__menu-toggle,
+.app-header__brand,
+.app-header__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: #46545c;
+  text-decoration: none;
+}
+
+.app-header__menu-toggle,
+.app-header__tool {
+  min-height: 38px;
+  padding: 0 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.app-header__menu-toggle:hover,
+.app-header__tool:hover {
+  color: #126e66;
+  background: #eef6f4;
+  text-decoration: none;
+}
+
+.app-header__menu-toggle svg,
+.app-header__brand svg,
+.app-header__tool svg,
+.app-header__link svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-header__brand {
+  gap: 0.55rem;
+  color: #263238;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-header__brand svg {
+  width: 22px;
+  height: 22px;
+  color: #147d72;
+}
+
+.app-header__brand:hover {
+  color: #126e66;
+  text-decoration: none;
+}
+
+.app-header__tools {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.app-header__search-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.app-header__search-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 1050;
+  display: none;
+  width: min(32rem, calc(100vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d9e0e5;
+  border-radius: 5px;
+  box-shadow: 0 8px 24px rgba(31, 45, 53, 0.16);
+}
+
+.app-header__page-title {
+  overflow: hidden;
+  margin-left: 0.5rem;
+  color: #64727a;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.app-header__account-tools {
+  flex: 0 0 auto;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.app-header__account-tools .nav-link {
+  color: #46545c;
+}
+
+.app-header__navrail {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  border-top: 1px solid #edf0f2;
+}
+
+.app-header__dropdown {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  /* padding-left: 0.75rem; */
+  border-right: 1px solid #edf0f2;
+  background: #fff;
+}
+
+.app-header__dropdown-toggle {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.app-header__dropdown-toggle:hover,
+.app-header__dropdown.show .app-header__dropdown-toggle {
+  color: #126e66;
+  background: #f2f7f6;
+}
+
+.app-header__dropdown-toggle:focus-visible,
+.app-header__dropdown-item:focus-visible {
+  outline: 2px solid #147d72;
+  outline-offset: -2px;
+}
+
+.app-header__dropdown-toggle::after {
+  display: none;
+}
+
+.app-header__link .app-header__chevron {
+  width: 13px;
+  height: 13px;
+  margin-left: 0.1rem;
+  color: #75848b;
+}
+
+.app-header__dropdown-menu {
+  /* width: 16rem; */
+  min-width: 0;
+  max-width: calc(100vw - 1rem);
+  margin: 0.25rem 0 0;
+  padding: 0.4rem;
+  border: 1px solid #d9e0e5;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(31, 45, 53, 0.18), 0 2px 5px rgba(31, 45, 53, 0.08);
+}
+
+.app-header__dropdown-heading {
+  display: flex;
+  min-height: 1.7rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.5rem 0.3rem;
+  color: #697980;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.app-header__dropdown-heading span:last-child {
+  color: #89969b;
+  font-size: 0.68rem;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.app-header__dropdown-item {
+  display: flex;
+  /* min-height: 52px; */
+  align-items: center;
+  gap: 0.55rem;
+  padding-left: 4px;
+  border-radius: 4px;
+  color: #46545c;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.app-header__dropdown-item + .app-header__dropdown-item {
+  margin-top: 0.2rem;
+}
+
+.app-header__dropdown-icon {
+  display: flex;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dcebe7;
+  border-radius: 5px;
+  background: #f0f7f5;
+  color: #147d72;
+}
+
+.app-header__dropdown-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-header__dropdown-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.app-header__dropdown-label {
+  color: #2d3c43;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.app-header__dropdown-copy small {
+  color: #748188;
+  font-size: 0.7rem;
+}
+
+.app-header__dropdown-arrow {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: #8b999e;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 120ms ease, stroke 120ms ease;
+}
+
+.app-header__dropdown-item:hover .app-header__dropdown-arrow,
+.app-header__dropdown-item.is-active .app-header__dropdown-arrow {
+  transform: translateX(2px);
+  stroke: #126e66;
+}
+
+.app-header__dropdown-item:hover,
+.app-header__dropdown-item.is-active {
+  color: #126e66;
+  background: #eef6f4;
+}
+
+.app-header__dropdown-item.is-active {
+  box-shadow: inset 3px 0 #147d72;
+}
+
+.app-header__submenu-container {
+  position: relative;
+}
+
+.app-header__submenu-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.app-header__submenu-toggle:focus-visible {
+  outline: 2px solid #147d72;
+  outline-offset: -2px;
+}
+
+.app-header__submenu {
+  position: absolute;
+  top: -0.4rem;
+  left: calc(100% + 0.4rem);
+  z-index: 1051;
+  display: none;
+  /* width: 16rem; */
+  max-width: calc(100vw - 1rem);
+  padding: 2px;
+  border: 1px solid #d9e0e5;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(31, 45, 53, 0.18), 0 2px 5px rgba(31, 45, 53, 0.08);
+}
+
+
+.app-header__submenu-container.is-open > .app-header__submenu,
+.app-header__submenu-container:focus-within > .app-header__submenu {
+  display: block;
+}
+
+.app-header__submenu-item {
+  text-decoration: none;
+}
+
+.app-header__submenu-item:hover {
+  text-decoration: none;
+}
+
+.app-header__navigation {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #b9c6c9 #f4f6f7;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.app-header__navigation::-webkit-scrollbar {
+  height: 5px;
+}
+
+.app-header__navigation::-webkit-scrollbar-thumb {
+  background: #b9c6c9;
+  border-radius: 5px;
+}
+
+.app-header__links {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  align-items: stretch;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0 1rem;
+  list-style: none;
+}
+
+.app-header__links li {
+  flex: 0 0 auto;
+}
+
+.app-header__link {
+  position: relative;
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  /* gap: 0.45rem; */
+  padding: 0 0.8rem;
+  color: #536169;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.app-header__link:hover {
+  color: #126e66;
+  background: #f5f8f8;
+  text-decoration: none;
+}
+
+.app-header__link.is-active {
+  color: #126e66;
+  font-weight: 600;
+  box-shadow: inset 0 -2px #147d72;
+  border: 2px solid;
+  border-radius: 6px;
+  background-color: lightyellow;
+}
+
+.app-header__link svg {
+  width: 16px;
+  height: 16px;
+  color: #75848b;
+}
+
+.app-header__link.is-active svg {
+  color: #147d72;
+}
+
+@media (max-width: 767.98px) {
+  .app-header__toolbar {
+    min-height: 52px;
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+  }
+
+  .app-header__identity {
+    gap: 0.2rem;
+  }
+
+  .app-header__brand {
+    font-size: 0.95rem;
+  }
+
+  .app-header__menu-toggle,
+  .app-header__tool {
+    min-height: 36px;
+    padding: 0 0.45rem;
+  }
+
+  .app-header__tools {
+    flex: 0 1 auto;
+    gap: 0;
+  }
+
+  .app-header__tool span,
+  .app-header__page-title {
+    display: none;
+  }
+
+  .app-header__account-tools {
+    gap: 0;
+  }
+
+  .app-header__links {
+    gap: 0;
+    padding: 0 0.25rem;
+  }
+
+  .app-header__dropdown {
+    padding-left: 0.25rem;
+  }
+
+  .app-header__submenu {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: calc(100% - 0.5rem);
+    max-width: none;
+    margin: 0 0 0.2rem 0.5rem;
+    border-color: #e2e9e8;
+    border-left: 2px solid #147d72;
+    border-radius: 0 5px 5px 0;
+    box-shadow: none;
+  }
+
+  .app-header__link {
+    min-height: 43px;
+    gap: 0.35rem;
+    padding: 0 0.7rem;
+    font-size: 0.82rem;
+  }
+
+}

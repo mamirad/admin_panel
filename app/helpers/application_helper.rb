@@ -18,4 +18,15 @@ module ApplicationHelper
 			end)
 		end
 	end
+
+	def nav_link_to(path, label, icon, active: false, **options)
+		content_tag :li do
+			link_to path, class: "app-header__link#{' is-active' if active}", aria: (active ? { current: "page" } : {}), **options do
+				content_tag(:svg, viewBox: "0 0 24 24", aria: { hidden: true }) do
+					content_tag(:path, nil, d: icon)
+				end +
+				content_tag(:span, label)
+			end
+		end
+	end
 end

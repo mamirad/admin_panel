@@ -12,18 +12,19 @@
     <%= stylesheet_link_tag 'application', media: 'all' %>
     <link rel="stylesheet" href="/assets/font-awesome/css/all.css">
   </head>
+<!--  <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed sidebar-collapse"> -->
+  <body>
 
-  <body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed sidebar-collapse">
     <div class="wrapper">
       <div id="popup"></div>
       <%= render 'layouts/custom/menus/nav'%>
-      <%= render 'layouts/custom/menus/admin'%>
+      <%#= render 'layouts/custom/menus/admin'%>
 
       <!-- Content Wrapper. Contains page content -->
       <div class="content-wrapper">
         <%= render "layouts/custom/mylayouts/toast_notifications"%>
-        <!-- Content Header (Page header) 
-        <div class="content-header">
+        <!-- Content Header (Page header) -->
+        <!--<div class="content-header">
           <div class="container-fluid">
             <div class="row mb-2">
               <div class="col-sm-6">
@@ -36,8 +37,8 @@
              </div>
            </div>
          </div>
-       </div>
-       /.content-header -->
+       </div> -->
+       <!--/.content-header -->
 
        <!-- Main content -->
        <section class="content">

@@ -1,48 +1,366 @@
-<nav class="main-header navbar navbar-expand navbar-white navbar-light">
-  <!-- Left navbar links -->
-  <ul class="navbar-nav">
-    <li class="nav-item">
-      <a class="nav-link" data-widget="pushmenu" data-enable-remember="true" href="#" role="button"><i class="fas fa-bars"></i></a>
-    </li>
+<% navigation_links = [
+  ["Home", root_path, "home", ["home"]],
+  ["Point of Sale", pos_path, "register", ["pos"]],
+  ["Sales", sales_path, "receipt", ["sales"]],
+  ["Partners", business_partners_path, "people", ["business_partners", "partner_transactions"]],
+  ["Categories", categories_path, "tag", ["categories"]],
+  ["Stock Balance", balance_inventories_path, "chart", ["inventories"], ["balance"]],
+  ["Stock Ledger", ledger_inventories_path, "ledger", ["inventories"], ["ledger"]],
+  ["Warehouses", warehouses_path, "warehouse", ["warehouses"]],
+  ["Transfers", inventory_transfers_path, "transfer", ["inventory_transfers"]],
+  ["Production", production_runs_path, "production", ["production_runs"]],
+  ["Expenses", expenses_path, "receipt", ["expenses"]],
+  ["Tax Rates", tax_rates_path, "percent", ["tax_rates"]],
+] %>
 
-    <div class="position-relative d-inline-block">
-      <button id="toggleSearch" class="btn btn-default btn-xs m-2">
-        Search
+<% icon_paths = {
+  "home" => "M3 10 12 3l9 7M5 9v11h14V9M9 20v-6h6v6",
+  "register" => "M4 5h16v15H4zM8 9h8M8 13h3M8 17h8",
+  "receipt" => "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3",
+  "people" => "M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 4a4 4 0 0 1 0 8M16 14h1a4 4 0 0 1 4 4v2",
+  "box" => "m12 3 9 5-9 5-9-5zM3 8v9l9 5 9-5V8M12 13v9",
+  "tag" => "m3 12 9-9h8v8l-9 9zM16 8h.01",
+  "chart" => "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  "ledger" => "M5 3h14v18H5zM8 7h8M8 11h8M8 15h5",
+  "warehouse" => "m3 10 9-7 9 7v10H3zM7 20v-6h4v6M15 13h3M15 17h3",
+  "transfer" => "M4 7h15l-3-3M20 17H5l3 3M19 7l-3 3M5 17l3-3",
+  "production" => "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8",
+  "rules" => "M4 5h16M4 12h16M4 19h16M8 3v4M15 10v4M11 17v4",
+  "percent" => "M19 5 5 19M7 7h.01M17 17h.01M8 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0M18 17a1 1 0 1 1-2 0 1 1 0 0 1 2 0"
+} %>
+
+<nav class="main-header app-header" aria-label="Main navigation">
+  <div class="app-header__navigation_" aria-label="Application pages">
+  <div class="app-header__navrail">
+    <%=nav_link_to(root_path, "Home", "M3 10 12 3l9 7M5 9v11h14V9M9 20v-6h6v6")%>
+    <%=nav_link_to(pos_path, 'POS', "M4 5h16v15H4zM8 9h8M8 13h3M8 17h8")%>
+    <div class="app-header__dropdown dropdown">
+      <% inventory_menu_active = %w[items inventories inventory_transfers production_runs production_yield_rules].include?(controller_name) %>
+      <% inventory_page_active = controller_name == "inventories" && !%w[balance ledger].include?(action_name) %>
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if inventory_menu_active %>" type="button" id="inventoryMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("warehouse") %>"></path></svg>
+        <span>Inventory</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
       </button>
-      <div
-      id="searchForm"
-      class="bg-light position-absolute p-3"
-      style="display: none; z-index: 1050; min-width: 500px;"
-      >
-        <%= yield :filter_form%>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="inventoryMenu">
+        <% items_add_active = controller_name == "items" && %w[new create].include?(action_name) %>
+        <% items_list_active = controller_name == "items" && !items_add_active %>
+        <div class="app-header__submenu-container<%= ' is-open' if controller_name == 'items' %>">
+          <button class="dropdown-item app-header__dropdown-item app-header__submenu-toggle<%= ' is-active' if controller_name == 'items' %>" type="button" aria-haspopup="true" aria-expanded="<%= controller_name == 'items' %>">
+            <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("box") %>"></path></svg></span>
+            <span class="app-header__dropdown-copy">
+              <span class="app-header__dropdown-label">Items</span>
+            </span>
+            <svg class="app-header__dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+          </button>
+          <div class="app-header__submenu" role="menu" aria-label="Items">
+            <%= link_to new_item_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if items_add_active}", role: "menuitem", aria: (items_add_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">Add Item</span>
+              </span>
+            <% end %>
+            <%= link_to items_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if items_list_active}", role: "menuitem", aria: (items_list_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">List All Items</span>
+              </span>
+            <% end %>
+          </div>
+        </div>
+        <% categories_add_active = controller_name == "categories" && %w[new create].include?(action_name) %>
+        <% categories_list_active = controller_name == "categories" && !categories_add_active %>
+        <div class="app-header__submenu-container<%= ' is-open' if controller_name == 'categories' %>">
+          <button class="dropdown-item app-header__dropdown-item app-header__submenu-toggle<%= ' is-active' if controller_name == 'categories' %>" type="button" aria-haspopup="true" aria-expanded="<%= controller_name == 'categories' %>">
+            <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("tag") %>"></path></svg></span>
+            <span class="app-header__dropdown-copy">
+              <span class="app-header__dropdown-label">Categories</span>
+            </span>
+            <svg class="app-header__dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+          </button>
+          <div class="app-header__submenu" role="menu" aria-label="Categories">
+            <%= link_to new_category_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if categories_add_active}", role: "menuitem", aria: (categories_add_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">Add Category</span>
+              </span>
+            <% end %>
+            <%= link_to categories_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if categories_list_active}", role: "menuitem", aria: (categories_list_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">List All Categories</span>
+              </span>
+            <% end %>
+          </div>
+        </div>
+        <% inventories_add_active = controller_name == "inventories" && %w[new create].include?(action_name) %>
+        <% inventories_list_active = controller_name == "inventories" && !inventories_add_active %>
+        <div class="app-header__submenu-container<%= ' is-open' if controller_name == 'inventories' %>">
+          <button class="dropdown-item app-header__dropdown-item app-header__submenu-toggle<%= ' is-active' if controller_name == 'inventories' %>" type="button" aria-haspopup="true" aria-expanded="<%= controller_name == 'inventories' %>">
+            <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("box") %>"></path></svg></span>
+            <span class="app-header__dropdown-copy">
+              <span class="app-header__dropdown-label">Purchase</span>
+            </span>
+            <svg class="app-header__dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+          </button>
+          <div class="app-header__submenu" role="menu" aria-label="Items">
+            <%= link_to new_inventory_path, data: {turbo: true, controller: 'browser_url', action: 'click->browser-url#push'}, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if inventories_add_active}", role: "menuitem", aria: (inventories_add_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">Add Inventory</span>
+              </span>
+            <% end %>
+            <%= link_to inventories_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if inventories_list_active}", role: "menuitem", aria: (inventories_list_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">List All Inventories</span>
+              </span>
+            <% end %>
+          </div>
+        </div>
+        <%= link_to balance_inventories_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if controller_name == "inventories" && action_name == "balance"}", role: "menuitem", aria: (controller_name == "inventories" && action_name == "balance" ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("chart") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">Stock Balance</span>
+          </span>
+        <% end %>
+        <%= link_to ledger_inventories_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if controller_name == "inventories" && action_name == "ledger"}", role: "menuitem", aria: (controller_name == "inventories" && action_name == "ledger" ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("ledger") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">Stock Ledger</span>
+          </span>
+        <% end %>
+        <%= link_to inventory_transfers_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if controller_name == "inventory_transfers"}", role: "menuitem", aria: (controller_name == "inventory_transfers" ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("transfer") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">Transfers</span>
+          </span>
+        <% end %>
+        <%= link_to production_runs_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if controller_name == "production_runs"}", role: "menuitem", aria: (controller_name == "production_runs" ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("production") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">Production</span>
+          </span>
+        <% end %>
+        <% yield_rules_add_active = controller_name == "production_yield_rules" && %w[new create].include?(action_name) %>
+        <% yield_rules_active = controller_name == "production_yield_rules" %>
+        <div class="app-header__submenu-container<%= ' is-open' if yield_rules_active %>">
+          <button class="dropdown-item app-header__dropdown-item app-header__submenu-toggle<%= ' is-active' if yield_rules_active %>" type="button" aria-haspopup="true" aria-expanded="<%= yield_rules_active %>">
+            <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("rules") %>"></path></svg></span>
+            <span class="app-header__dropdown-copy">
+              <span class="app-header__dropdown-label">Yield Rules</span>
+            </span>
+            <svg class="app-header__dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>
+          </button>
+          <div class="app-header__submenu" role="menu" aria-label="Yield Rules">
+            <%= link_to new_production_yield_rule_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if yield_rules_add_active}", role: "menuitem", aria: (yield_rules_add_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">Add Yield Rule</span>
+              </span>
+            <% end %>
+            <%= link_to production_yield_rules_path, class: "dropdown-item app-header__dropdown-item app-header__submenu-item#{' is-active' if yield_rules_active && !yield_rules_add_active}", role: "menuitem", aria: (yield_rules_active && !yield_rules_add_active ? { current: "page" } : {}) do %>
+              <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+              <span class="app-header__dropdown-copy">
+                <span class="app-header__dropdown-label">List Yield Rules</span>
+              </span>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
-    <%= link_to "Reset", request.url.split('?')[0], class: 'nav-link'%>
-    <div class="h4 m-1">
-     <strong> <%= yield :yield_heading %></strong>
+    <%=nav_link_to(sales_path,'Sales',"M4 5h16v15H4zM8 9h8M8 13h3M8 17h8")%>
+    <div class="app-header__dropdown dropdown">
+      <% partner_menu_active = %w[business_partners partner_transactions].include?(controller_name) %>
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if partner_menu_active %>" type="button" id="partnerMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("warehouse") %>"></path></svg>
+        <span>Partner</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="partnerMenu">
+        <% partner_add_active = controller_name == "business_partners" && %w[new create].include?(action_name) %>
+        <% partner_list_active = partner_menu_active && !partner_add_active %>
+        <%= link_to new_business_partner_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if partner_add_active}", role: "menuitem", aria: (partner_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">Add Partner</span>
+          </span>
+        <% end %>
+        <%= link_to business_partners_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if partner_list_active}", role: "menuitem", aria: (partner_list_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">List All Partners</span>
+          </span>
+        <% end %>
+      </div>
     </div>
-    <!--<li class="nav-item d-none d-sm-inline-block">
-      <%#= button_to "Sign Out", destroy_user_session_path, method: :delete ,class: 'btn btn-default nav-link'%>
-
-    </li> -->
-  </ul>
-  <!-- Right navbar links -->
-  <ul class="navbar-nav ml-auto">
-    <% render "layouts/custom/menus/messages"%>
-    <%= render "layouts/custom/menus/notifications"%>
-    <li class="nav-item">
-      <a class="nav-link" data-widget="control-sidebar" data-slide="true" href="#" role="button">
-        <i class="fas fa-th-large"></i>
+    <div class="app-header__dropdown dropdown">
+      <% warehouse_menu_active = controller_name == "warehouses" %>
+      <% warehouse_add_active = warehouse_menu_active && %w[new create].include?(action_name) %>
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if warehouse_menu_active %>" type="button" id="warehouseMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("warehouse") %>"></path></svg>
+        <span>Warehouse</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="warehouseMenu">
+        <%= link_to new_warehouse_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if warehouse_add_active}", role: "menuitem", aria: (warehouse_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">Add Warehouse</span>
+          </span>
+        <% end %>
+        <%= link_to warehouses_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if warehouse_menu_active && !warehouse_add_active}", role: "menuitem", aria: (warehouse_menu_active && !warehouse_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">List Warehouses</span>
+          </span>
+        <% end %>
+      </div>
+    </div>
+    <% account_menu_active = %w[accounts reports entries].include?(controller_name) %>
+    <div class="app-header__dropdown dropdown">
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if account_menu_active %>" type="button" id="accountsMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("ledger") %>"></path></svg>
+        <span>Accounts</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="accountsMenu">
+        <%= link_to accounts_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if controller_name == "accounts" && !request.path.start_with?("/plutus/")}", role: "menuitem", aria: (controller_name == "accounts" && !request.path.start_with?("/plutus/") ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("ledger") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Accounts</span></span>
+        <% end %>
+        <%= link_to plutus.reports_balance_sheet_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if request.path == plutus.reports_balance_sheet_path}", role: "menuitem", aria: (request.path == plutus.reports_balance_sheet_path ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("chart") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Balance Sheet</span></span>
+        <% end %>
+        <%= link_to plutus.reports_income_statement_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if request.path == plutus.reports_income_statement_path}", role: "menuitem", aria: (request.path == plutus.reports_income_statement_path ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("chart") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Income Statement</span></span>
+        <% end %>
+        <%= link_to plutus.entries_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if request.path == plutus.entries_path}", role: "menuitem", aria: (request.path == plutus.entries_path ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("receipt") %>"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Journal Entries</span></span>
+        <% end %>
+      </div>
+    </div>
+    <% voucher_menu_active = controller_name == "vouchers" %>
+    <% voucher_add_active = voucher_menu_active && %w[new create].include?(action_name) %>
+    <div class="app-header__dropdown dropdown">
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if voucher_menu_active %>" type="button" id="vouchersMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("receipt") %>"></path></svg>
+        <span>Vouchers</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="vouchersMenu">
+        <%= link_to new_voucher_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if voucher_add_active}", role: "menuitem", aria: (voucher_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Add Voucher</span></span>
+        <% end %>
+        <%= link_to vouchers_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if voucher_menu_active && !voucher_add_active}", role: "menuitem", aria: (voucher_menu_active && !voucher_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">List Vouchers</span></span>
+        <% end %>
+      </div>
+    </div>
+    <% coupon_menu_active = controller_name == "coupons" %>
+    <% coupon_add_active = coupon_menu_active && %w[new create].include?(action_name) %>
+    <div class="app-header__dropdown dropdown">
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if coupon_menu_active %>" type="button" id="couponsMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("tag") %>"></path></svg>
+        <span>Coupons</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="couponsMenu">
+        <%= link_to new_admin_coupon_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if coupon_add_active}", role: "menuitem", aria: (coupon_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Add Coupon</span></span>
+        <% end %>
+        <%= link_to admin_coupons_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if coupon_menu_active && !coupon_add_active}", role: "menuitem", aria: (coupon_menu_active && !coupon_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">List Coupons</span></span>
+        <% end %>
+      </div>
+    </div>
+    <% promotion_menu_active = controller_name == "promotions" %>
+    <% promotion_add_active = promotion_menu_active && %w[new create].include?(action_name) %>
+    <div class="app-header__dropdown dropdown">
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if promotion_menu_active %>" type="button" id="promotionsMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("tag") %>"></path></svg>
+        <span>Promotions</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="promotionsMenu">
+        <%= link_to new_admin_promotion_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if promotion_add_active}", role: "menuitem", aria: (promotion_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Add Promotion</span></span>
+        <% end %>
+        <%= link_to admin_promotions_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if promotion_menu_active && !promotion_add_active}", role: "menuitem", aria: (promotion_menu_active && !promotion_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">List Promotions</span></span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="app-header__toolbar">
+    <!--<div class="app-header__identity">
+      <a class="app-header__menu-toggle" data-widget="pushmenu" data-enable-remember="true" href="#" role="button" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
       </a>
-    </li>
-  </ul>
+      <%#= link_to root_path, class: "app-header__brand" do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5h16v14zM8 9h8M8 13h8M8 17h4"></path></svg>
+        <span>Accounts</span>
+      <%# end %>
+    </div>-->
+
+    <div class="app-header__tools">
+      <div class="app-header__search-wrap">
+        <button id="toggleSearch" class="app-header__tool" type="button" aria-expanded="false" aria-controls="searchForm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <span>Search</span>
+        </button>
+        <div id="searchForm" class="app-header__search-panel">
+          <%= yield :filter_form %>
+        </div>
+      </div>
+      <%= link_to request.path, class: "app-header__tool", aria: { label: "Reset filters" } do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5"></path></svg>
+        <span>Reset</span>
+      <% end %>
+      <div class="app-header__page-title"><%= yield :yield_heading %></div>
+    </div>
+
+    <div class="app-header__account-tools">
+      <%= render "layouts/custom/menus/messages" %>
+      <%= render "layouts/custom/menus/notifications" %>
+      <a class="app-header__tool app-header__control" data-widget="control-sidebar" data-slide="true" href="#" role="button" aria-label="Open control panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg>
+      </a>
+    </div>
+  </div>
 </nav>
 <script>
   document.addEventListener("turbo:load", function() {
-    console.log("Working in noConflict mode!");
+    $(document).off('click.appHeaderSubmenu', '.app-header__submenu-toggle').on('click.appHeaderSubmenu', '.app-header__submenu-toggle', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const submenu = $(this).closest('.app-header__submenu-container');
+      const isOpen = !submenu.hasClass('is-open');
+
+      submenu.toggleClass('is-open', isOpen);
+      $(this).attr('aria-expanded', isOpen);
+    });
+
+    $('.app-header__dropdown').off('hide.bs.dropdown').on('hide.bs.dropdown', function () {
+      $(this).find('.app-header__submenu-container').removeClass('is-open');
+      $(this).find('.app-header__submenu-toggle').attr('aria-expanded', 'false');
+    });
+
     $('#toggleSearch').on('click', function (e) {
       e.stopPropagation();
       $('#searchForm').stop(true, true).slideToggle(300);
+      $(this).attr('aria-expanded', $('#searchForm').is(':visible'));
     });
 
     // Close when clicking outside
@@ -55,5 +373,3 @@
     });
   });
 </script>
-
-

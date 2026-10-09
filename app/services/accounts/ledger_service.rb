@@ -14,6 +14,7 @@ class Accounts::LedgerService
       {
         date: entry.date,
         business_partner: entry.commercial_document.business_partner,
+        products: products_for(entry.commercial_document),
         description: entry.description,
         debit: debit,
         credit: credit,
@@ -40,5 +41,16 @@ class Accounts::LedgerService
 
   def normal_credit_balance?
     account.class.normal_credit_balance ^ account.contra
+  end
+
+  def products_for(document)
+    case document
+    when Inventory
+      [document.item]
+    when Sale
+      document.sale_items.includes(product: :item).map { |sale_item| sale_item.product.item }.uniq
+    else
+      []
+    end
   end
 end

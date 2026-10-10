@@ -489,7 +489,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_000001) do
   add_foreign_key "sale_discounts", "sale_items"
   add_foreign_key "sale_discounts", "sales"
   add_foreign_key "sale_items", "inventories", column: "product_id"
-  add_foreign_key "sale_items", "items", column: "product_id"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sales", "pos_devices"
   add_foreign_key "sales", "users"

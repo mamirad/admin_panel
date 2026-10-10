@@ -14,13 +14,15 @@ class AddCategoriesImagesAndSaleProfit < ActiveRecord::Migration[8.1]
     add_column :sale_items, :unit_purchase_cost, :decimal, precision: 12, scale: 2
     add_column :sale_items, :unit_sale_cost, :decimal, precision: 12, scale: 2
 
-    add_foreign_key :sale_items, :inventories, column: :product_id
+    if foreign_key_exists?(:sale_items, :items, column: :product_id)
+      remove_foreign_key :sale_items, :items, column: :product_id
+    end
+    unless foreign_key_exists?(:sale_items, :inventories, column: :product_id)
+      add_foreign_key :sale_items, :inventories, column: :product_id
+    end
   end
 
   def down
-    remove_foreign_key :sale_items, column: :product_id
-    add_foreign_key :sale_items, :items, column: :product_id
-
     remove_column :sale_items, :unit_sale_cost
     remove_column :sale_items, :unit_purchase_cost
     remove_column :sale_items, :profit

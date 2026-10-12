@@ -8,7 +8,11 @@ class InventoriesController < ApplicationController
       format.html
       format.json { render json: @inventories }
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("main-content", partial: "inventories/list", locals: { inventories: @inventories })
+        render turbo_stream: turbo_stream.replace(
+          "main-content",
+          partial: "inventories/list",
+          locals: { inventories: @inventories }
+        )
       end
     end
   end
@@ -19,7 +23,11 @@ class InventoriesController < ApplicationController
       format.html
       format.json { render json: @inventory }
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("main-content", partial: "inventories/show", locals: { inventory: @inventory })
+        render turbo_stream: turbo_stream.replace(
+          "main-content",
+          partial: "inventories/show",
+          locals: { inventory: @inventory }
+        )
       end
     end
   end
@@ -32,13 +40,27 @@ class InventoriesController < ApplicationController
     respond_to do |format|
       format.html
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("main-content", partial: "inventories/form", locals: { inventory: @inventory })
+        render turbo_stream: turbo_stream.replace(
+          "main-content",
+          partial: "inventories/form",
+          locals: { inventory: @inventory }
+        )
       end
     end
   end
 
   # GET /inventories/1/edit
   def edit
+    respond_to do |format|
+      format.html
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          "main-content",
+          template: "inventories/edit",
+          locals: { inventory: @inventory }
+        )
+      end
+    end
   end
 
   # POST /inventories or /inventories.json
@@ -52,9 +74,9 @@ class InventoriesController < ApplicationController
         format.turbo_stream do
           flash.now[:notice] = "Inventory was successfully created."
           render turbo_stream: [
-          turbo_stream.replace("main-content", template: "inventories/show",  locals: { inventory: @inventory }),
-          helpers.turbo_stream_toast
-          ], status: status
+            turbo_stream.replace("main-content", template: "inventories/show", locals: { inventory: @inventory }),
+            helpers.turbo_stream_toast
+          ]
         end
       else
         flash.now[:alert] = @inventory.errors.full_messages.join(", ")
@@ -62,9 +84,9 @@ class InventoriesController < ApplicationController
         format.json { render json: @inventory.errors, status: :unprocessable_entity }
         format.turbo_stream do
           render turbo_stream: [
-          turbo_stream.replace("main-content", partial: "inventories/form",  locals: { inventory: @inventory }),
-          helpers.turbo_stream_toast
-          ], status: status
+            turbo_stream.replace("main-content", partial: "inventories/form", locals: { inventory: @inventory }),
+            helpers.turbo_stream_toast
+          ], status: :unprocessable_entity
         end
       end
     end
@@ -76,9 +98,23 @@ class InventoriesController < ApplicationController
       if false #@inventory.update(inventory_params)
         format.html { redirect_to @inventory, notice: "Inventory was successfully updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @inventory }
+        format.turbo_stream do
+          flash.now[:notice] = "Inventory was successfully updated."
+          render turbo_stream: [
+            turbo_stream.replace("main-content", template: "inventories/show", locals: { inventory: @inventory }),
+            helpers.turbo_stream_toast
+          ]
+        end
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.json { render json: @inventory.errors, status: :unprocessable_entity }
+        format.turbo_stream do
+          flash.now[:alert] = @inventory.errors.full_messages.join(", ")
+          render turbo_stream: [
+            turbo_stream.replace("main-content", template: "inventories/edit", locals: { inventory: @inventory }),
+            helpers.turbo_stream_toast
+          ], status: :unprocessable_entity
+        end
       end
     end
   end
@@ -90,6 +126,7 @@ class InventoriesController < ApplicationController
     respond_to do |format|
       format.html { redirect_to inventories_path, notice: "Inventory was successfully destroyed.", status: :see_other }
       format.json { head :no_content }
+      format.turbo_stream { redirect_to inventories_path, notice: "Inventory was successfully destroyed.", status: :see_other }
     end
   end
 
@@ -101,6 +138,9 @@ class InventoriesController < ApplicationController
     respond_to do |format|
       format.json { render json: @ledger_rows }
       format.html { render :ledger }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("main-content", template: "inventories/ledger")
+      end
     end
   end
 
@@ -112,6 +152,9 @@ class InventoriesController < ApplicationController
     respond_to do |format|
       format.json { render json: { item_id: @item_id, warehouse_id: @warehouse_id, balance: @balance } }
       format.html { render :balance }
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace("main-content", template: "inventories/balance")
+      end
     end
   end
 

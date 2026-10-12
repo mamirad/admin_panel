@@ -35,3 +35,16 @@ Turbo.StreamActions.toast = function () {
 }
 
 Turbo.session.drive = false
+
+function initializeSelect2() {
+  $('.select2').each(function () {
+    if (!$(this).hasClass('select2-hidden-accessible')) {
+      $(this).select2({
+        width: '100%'
+      });
+    }
+  });
+}
+
+document.addEventListener('turbo:load', initializeSelect2);
+document.addEventListener('turbo:frame-load', initializeSelect2);

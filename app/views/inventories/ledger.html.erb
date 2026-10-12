@@ -38,7 +38,7 @@
                 <td><%= [row.reference_type, row.reference_id].compact.join(" #") %></td>
                 <td><%= row.respond_to?(:running_balance) ? row.running_balance : "—" %></td>
                 <td>
-                  <%= link_to "show", inventory_path(row.id), class: "btn btn-sm btn-outline-primary", data: {turbo: true, controller: 'browser_url', action: "click->browser-url#push"} %>
+                  <%= link_to "show", inventory_path(row.id), class: "btn btn-sm btn-outline-primary", data: { turbo: true, turbo_frame: "_top", controller: "browser_url", action: "click->browser-url#push" } %>
               </tr>
             <% end %>
           <% else %>

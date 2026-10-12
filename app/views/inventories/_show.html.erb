@@ -1,0 +1,158 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <span class="badge bg-primary-subtle text-primary-emphasis mb-2">Inventory record</span>
+      <h1 class="h3 mb-1">Inventory Details</h1>
+      <p class="text-muted mb-0">
+        <%= @inventory.item.name %> · <%= @inventory.warehouse.name %>
+      </p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <%= link_to "Edit inventory", edit_inventory_path(@inventory), class: "btn btn-outline-primary" %>
+      <%= link_to "Back to inventories", inventories_path, class: "btn btn-light border" %>
+      <%= button_to "Delete", @inventory, method: :delete, class: "btn btn-outline-danger", form: { data: { turbo_confirm: "Are you sure you want to delete this inventory record?" } } %>
+    </div>
+  </div>
+
+  <% if notice.present? %>
+    <div class="alert alert-success"><%= notice %></div>
+  <% end %>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Stock overview</h2>
+            <span class="badge bg-success-subtle text-success-emphasis text-capitalize">
+              <%= @inventory.status.to_s.humanize %>
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted d-block">Item</small>
+                <strong><%= @inventory.item.name %></strong>
+                <div class="small text-muted mt-1"><%= @inventory.item.sku %></div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted d-block">Warehouse</small>
+                <strong><%= @inventory.warehouse.name %></strong>
+                <div class="small text-muted mt-1"><%= @inventory.warehouse.code %></div>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted d-block">Quantity</small>
+                <strong><%= number_with_delimiter(@inventory.quantity) %></strong>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted d-block">UoM</small>
+                <strong class="text-uppercase"><%= @inventory.unit_of_measure.presence || @inventory.item.unit_of_measure %></strong>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted d-block">Purchase cost</small>
+                <strong><%= number_to_currency(@inventory.unit_purchase_cost, unit: "PKR ", precision: 0) %></strong>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="border rounded p-3 h-100">
+                <small class="text-muted d-block">Sale cost</small>
+                <strong><%= number_to_currency(@inventory.unit_sale_cost.to_f, unit: "PKR ", precision: 0) %></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">Movement info</h2>
+        </div>
+
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-6">Transaction</dt>
+            <dd class="col-6 text-end"><%= @inventory.transaction_type.to_s.humanize %></dd>
+
+            <dt class="col-6">Date</dt>
+            <dd class="col-6 text-end"><%= @inventory.transaction_date %></dd>
+
+            <dt class="col-6">Partner</dt>
+            <dd class="col-6 text-end"><%= @inventory.business_partner&.name || "Internal" %></dd>
+
+            <dt class="col-6">Reference</dt>
+            <dd class="col-6 text-end"><%= @inventory.reference_type.presence || "N/A" %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-white">
+      <h2 class="h5 mb-0">Inventory metadata</h2>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="small text-muted">Description</div>
+          <div><%= simple_format(@inventory.description.presence || "No description provided.") %></div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="small text-muted">Barcode</div>
+          <div><%= @inventory.barcode.presence || "—" %></div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="small text-muted">Batch number</div>
+          <div><%= @inventory.batch_number.presence || "—" %></div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="small text-muted">Expiry date</div>
+          <div><%= @inventory.expiry_date.presence || "—" %></div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="small text-muted">Reorder level</div>
+          <div><%= @inventory.reorder_level.presence || 0 %></div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="small text-muted">Reorder quantity</div>
+          <div><%= @inventory.reorder_quantity.presence || 0 %></div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="small text-muted">Reserved quantity</div>
+          <div><%= @inventory.reserved_quantity.presence || 0 %></div>
+        </div>
+
+        <div class="col-md-3">
+          <div class="small text-muted">Notes</div>
+          <div><%= @inventory.note.presence || "—" %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

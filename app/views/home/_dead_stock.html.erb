@@ -1,0 +1,21 @@
+<%= turbo_frame_tag "dashboard-dead-stock" do %>
+  <div class="card h-100">
+    <div class="card-body">
+      <h2 class="h5 d-flex justify-content-between">Dead stock <span class="badge bg-warning text-dark"><%= @dead_stock[:count] %></span></h2>
+      <% if @dead_stock[:rows].any? %>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Item</th><th>Qty</th><th>Stock value</th></tr></thead>
+            <tbody>
+              <% @dead_stock[:rows].each do |row| %>
+                <tr><td><%= link_to row[:name], item_path(row[:id]) %></td><td><%= number_with_precision(row[:quantity], precision: 2) %></td><td><%= money(row[:value]) %></td></tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-success mb-0">All good</p>
+      <% end %>
+    </div>
+  </div>
+<% end %>

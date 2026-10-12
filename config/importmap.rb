@@ -1,4 +1,6 @@
 pin "application", preload: true
+pin "chartkick", to: "chartkick.js"
+pin "Chart.bundle", to: "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"
 pin "@hotwired/turbo-rails", to: "turbo.min.js", preload: true
 pin "@hotwired/stimulus", to: "stimulus.min.js", preload: true
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js", preload: true

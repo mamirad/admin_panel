@@ -1,4 +1,6 @@
 import { Turbo } from "@hotwired/turbo-rails"
+import "chartkick"
+import "Chart.bundle"
 //  1. Load jQuery FIRST and expose it globally —
 //    everything below depends on window.$ existing
 import "jquery.min"

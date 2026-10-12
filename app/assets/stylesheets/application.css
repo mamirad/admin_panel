@@ -22,6 +22,7 @@
   .select2-container .select2-selection--single {
     height: 35px !important; /* Set the desired height */
 }
+
     body:not(.sidebar-mini-md) .content-wrapper, body:not(.sidebar-mini-md) .main-footer, body:not(.sidebar-mini-md) .main-header{
       margin-left: 0 !important;
     }
@@ -514,4 +515,24 @@
     font-size: 0.82rem;
   }
 
+}
+
+.dashboard-heatmap .heat-level-0 {
+  background-color: #fff;
+}
+
+.dashboard-heatmap .heat-level-1 {
+  background-color: #eef6f4;
+}
+
+.dashboard-heatmap .heat-level-2 {
+  background-color: #d7ece8;
+}
+
+.dashboard-heatmap .heat-level-3 {
+  background-color: #b7ded7;
+}
+
+.dashboard-heatmap .heat-level-4 {
+  background-color: #8fc9be;
 }

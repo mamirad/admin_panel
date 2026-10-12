@@ -1,0 +1,17 @@
+<% ranges = [["Today", "today"], ["7 days", "7d"], ["30 days", "30d"], ["This month", "this_month"], ["Last month", "last_month"], ["This year", "this_year"]] %>
+<% active_range = params[:range].presence || "this_month" %>
+
+<div class="d-flex flex-column flex-xl-row align-items-xl-center gap-2">
+  <div class="btn-group btn-group-sm" role="group" aria-label="Dashboard date range">
+    <% ranges.each do |label, range| %>
+      <%= link_to label, root_path(range: range), class: "btn #{active_range == range ? 'btn-primary' : 'btn-outline-primary'}", aria: (active_range == range ? { current: "true" } : {}) %>
+    <% end %>
+  </div>
+
+  <%= form_with url: root_path, method: :get, class: "d-flex align-items-center gap-2" do %>
+    <%= hidden_field_tag :range, "custom" %>
+    <%= date_field_tag :from, params[:from], class: "form-control form-control-sm", aria: { label: "Start date" }, required: true %>
+    <%= date_field_tag :to, params[:to], class: "form-control form-control-sm", aria: { label: "End date" }, required: true %>
+    <%= submit_tag "Apply", class: "btn btn-sm btn-outline-primary" %>
+  <% end %>
+</div>

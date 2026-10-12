@@ -1,0 +1,23 @@
+<div class="col">
+  <div class="card h-100">
+    <div class="card-body">
+      <h2 class="h6 text-muted"><%= title %></h2>
+      <div class="h4 mb-2"><%= value.is_a?(Numeric) && title == "Orders" ? number_with_delimiter(value) : money(value) %></div>
+      <% if subtext.is_a?(Hash) %>
+        <div class="small text-muted">
+          <%= subtext[:label] %>:
+          <% if subtext[:type] == :money %>
+            <%= money(subtext[:value]) %>
+          <% else %>
+            <%= number_to_percentage(subtext[:value], precision: 1) %>
+          <% end %>
+        </div>
+      <% elsif subtext.present? %>
+        <div class="small text-muted"><%= subtext %></div>
+      <% end %>
+      <% if period_based %>
+        <div class="small mt-2"><%= delta_badge(value, previous) %> <span class="text-muted">vs previous period</span></div>
+      <% end %>
+    </div>
+  </div>
+</div>

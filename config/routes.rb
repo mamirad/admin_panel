@@ -60,6 +60,9 @@ Rails.application.routes.draw do
     get :ledger, on: :member
   end
   devise_for :users
+  get "dashboard/busiest_times", to: "home#busiest_times", as: :dashboard_busiest_times
+  get "dashboard/dead_stock", to: "home#dead_stock", as: :dashboard_dead_stock
+  get "dashboard/production", to: "home#production", as: :dashboard_production
   root 'home#index'
   get 'home/doc'
 end

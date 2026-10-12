@@ -1,0 +1,76 @@
+<%= turbo_frame_tag "dashboard-production" do %>
+  <% if @production[:has_runs] %>
+    <section id="production" class="row g-3 mb-4" aria-label="Production">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h2 class="h5">Last 10 production runs</h2>
+            <% if @production[:runs].any? %>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead><tr><th>Date</th><th>Reference</th><th>Input item</th><th>Consumed</th><th>Produced</th><th>Actual yield</th><th>Expected yield</th><th>Difference</th></tr></thead>
+                  <tbody>
+                    <% @production[:runs].each do |run| %>
+                      <tr>
+                        <td><%= run[:date] %></td>
+                        <td><%= link_to run[:reference], production_run_path(run[:id]) %></td>
+                        <td><%= link_to run[:item_name], item_path(run[:item_id]) %></td>
+                        <td><%= number_with_precision(run[:consumed], precision: 2) %></td>
+                        <td><%= number_with_precision(run[:produced], precision: 2) %></td>
+                        <td><%= number_to_percentage(run[:actual_yield], precision: 1) %></td>
+                        <td><%= number_to_percentage(run[:expected_yield], precision: 1) %></td>
+                        <td class="<%= 'text-danger' if run[:difference].negative? %>"><%= number_to_percentage(run[:difference], precision: 1) %></td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            <% else %>
+              <p class="text-muted mb-0">No data for this period</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-8">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5">Yield trend: last 30 runs</h2>
+            <% if @production[:yield_trend][:has_data] %>
+              <%= line_chart @production[:yield_trend][:data], suffix: "%", height: "300px" %>
+            <% else %>
+              <p class="text-muted mb-0">No data for this period</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="row row-cols-1 g-3">
+          <div class="col">
+            <div class="card">
+              <div class="card-body">
+                <h3 class="h6 text-muted">Average yield this period</h3>
+                <% if @production[:average_yield][:has_data] %>
+                  <div class="h4 mb-0"><%= number_to_percentage(@production[:average_yield][:value], precision: 1) %></div>
+                <% else %>
+                  <p class="text-muted mb-0">No data for this period</p>
+                <% end %>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card">
+              <div class="card-body">
+                <h3 class="h6 text-muted">Allocated production cost</h3>
+                <% if @production[:average_yield][:has_data] %>
+                  <div class="h4 mb-0"><%= money(@production[:allocated_cost]) %></div>
+                <% else %>
+                  <p class="text-muted mb-0">No data for this period</p>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% end %>
+<% end %>

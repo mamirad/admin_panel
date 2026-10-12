@@ -1,0 +1,27 @@
+<%= turbo_frame_tag "dashboard-busiest-times" do %>
+  <div class="card h-100">
+    <div class="card-body">
+      <h2 class="h5">Busiest times</h2>
+      <% if @busiest_times[:has_data] %>
+        <div class="table-responsive">
+          <table class="table table-sm dashboard-heatmap">
+            <thead><tr><th>Weekday</th><% @busiest_times[:hours].each do |hour| %><th><%= format("%02d", hour) %></th><% end %></tr></thead>
+            <tbody>
+              <% @busiest_times[:weekdays].each_with_index do |weekday, day_index| %>
+                <tr>
+                  <th><%= weekday %></th>
+                  <% @busiest_times[:hours].each do |hour| %>
+                    <% count = @busiest_times[:counts][day_index][hour] %>
+                    <td class="heat-level-<%= dashboard_heat_level(count, @busiest_times[:max_count]) %>" title="<%= count %> sales"><%= count.positive? ? count : "" %></td>
+                  <% end %>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="text-muted mb-0">No data for this period</p>
+      <% end %>
+    </div>
+  </div>
+<% end %>

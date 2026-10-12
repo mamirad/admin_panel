@@ -1,40 +1,375 @@
-<%= content_for :breadcrumb_heading do %>
-  Dashboard    
-<%end%>
+<div class="container-fluid py-3">
+  <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+    <h1 class="h3 mb-0">Dashboard</h1>
+    <%= render "period_filter", period: @period %>
+  </div>
 
-<!-- Info boxes -->
-<%= render "layouts/custom/menus/info_box"%>
-<%= render "layouts/custom/menus/wedgets1"%>
-<!-- Main row -->
-<div class="row">
-  <!-- Left col -->
-  <div class="col-md-8">
-    <% render "layouts/custom/menus/map_wedgit"%>
-    <div class="row">
-      <div class="col-md-6">
-        <% render "layouts/custom/menus/direct_chat"%>
-      </div>
-      <!-- /.col -->
-
-      <div class="col-md-6">
-        <% render "layouts/custom/menus/latest_users"%>
-      </div>
-      <!-- /.col -->
+  <section id="kpis" class="mb-4" aria-label="Key performance indicators">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3">
+      <% @kpis.values.each do |kpi| %>
+        <%= render "kpi_card", **kpi.symbolize_keys %>
+      <% end %>
     </div>
-    <!-- /.row -->
-
-    <% render "layouts/custom/menus/latest_orders"%>
-  </div>
-  <!-- /.col -->
-
-  <div class="col-md-4">
-    <% render "layouts/custom/menus/info_box2"%>
-    <% render "layouts/custom/menus/usages"%>
-    
-
-    <!-- PRODUCT LIST -->
-    <%  render "layouts/custom/menus/latest_products"%>
-  </div>
-  <!-- /.col -->
+  </section>
+  <section id="trends" class="row g-3 mb-4" aria-label="Sales trends">
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Sales &amp; profit over time</h2>
+          <% if @trends[:sales_and_profit][:has_data] %>
+            <%= line_chart @trends[:sales_and_profit][:series], height: "300px" %>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Payment method mix</h2>
+          <% if @trends[:payment_mix][:has_data] %>
+            <%= pie_chart @trends[:payment_mix][:data], donut: true, height: "300px" %>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5">Profit vs expenses by month</h2>
+          <% if @trends[:profit_and_expenses][:has_data] %>
+            <%= column_chart @trends[:profit_and_expenses][:series], height: "300px" %>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="products-and-categories" class="row g-3 mb-4" aria-label="Products and categories">
+    <div class="col-12 col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Top 10 products</h2>
+          <ul class="nav nav-tabs" id="topProductTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="revenue-tab" data-toggle="tab" data-target="#products-by-revenue" type="button" role="tab" aria-controls="products-by-revenue" aria-selected="true">By revenue</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="profit-tab" data-toggle="tab" data-target="#products-by-profit" type="button" role="tab" aria-controls="products-by-profit" aria-selected="false">By profit</button>
+            </li>
+          </ul>
+          <div class="tab-content pt-3">
+            <% { "products-by-revenue" => [:revenue, "Revenue"], "products-by-profit" => [:profit, "Profit"] }.each_with_index do |(pane_id, (key, amount_label)), index| %>
+              <% rows = @top_products[key] %>
+              <div class="tab-pane fade <%= "show active" if index.zero? %>" id="<%= pane_id %>" role="tabpanel" aria-labelledby="<%= key %>-tab">
+                <% if rows.any? %>
+                  <div class="table-responsive">
+                    <table class="table table-sm">
+                      <thead><tr><th>Product</th><th><%= amount_label %></th><th>Quantity sold</th></tr></thead>
+                      <tbody>
+                        <% rows.each do |row| %>
+                          <tr>
+                            <td><%= link_to row[:name], item_path(row[:id]) %></td>
+                            <td><%= money(row[key]) %></td>
+                            <td><%= number_with_precision(row[:quantity], precision: 2) %></td>
+                          </tr>
+                        <% end %>
+                      </tbody>
+                    </table>
+                  </div>
+                <% else %>
+                  <p class="text-muted mb-0">No data for this period</p>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Sales by category</h2>
+          <% if @breakdowns[:categories][:has_data] %>
+            <%= bar_chart @breakdowns[:categories][:data], height: "300px" %>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="busiest-times" class="row g-3 mb-4" aria-label="Busiest times and sales breakdowns">
+    <%= turbo_frame_tag "dashboard-busiest-times",
+                        src: dashboard_busiest_times_path(request.query_parameters.slice("range", "from", "to")),
+                        loading: :lazy,
+                        class: "col-12 col-lg-8" do %>
+      <div class="card h-100"><div class="card-body"><p class="text-muted mb-0">Loading busiest times…</p></div></div>
+    <% end %>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Sales by cashier</h2>
+          <% if @breakdowns[:cashiers][:has_data] %>
+            <%= bar_chart @breakdowns[:cashiers][:data], height: "300px" %>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <% if @breakdowns[:pos_devices][:device_count] > 1 %>
+      <div class="col-12">
+        <div class="card">
+          <div class="card-body">
+            <h2 class="h5">Sales by POS device</h2>
+            <% if @breakdowns[:pos_devices][:has_data] %>
+              <%= bar_chart @breakdowns[:pos_devices][:data], height: "300px" %>
+            <% else %>
+              <p class="text-muted mb-0">No data for this period</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+  <section id="alerts" class="row g-3 mb-4" aria-label="Stock alerts">
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 d-flex justify-content-between">Low stock <span class="badge bg-warning text-dark"><%= @stock_alerts[:low_stock][:count] %></span></h2>
+          <% if @stock_alerts[:low_stock][:rows].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead><tr><th>Item</th><th>Current</th><th>Reorder at</th><th>Suggested qty</th></tr></thead>
+                <tbody>
+                  <% @stock_alerts[:low_stock][:rows].each do |row| %>
+                    <tr><td><%= link_to row[:name], item_path(row[:id]) %></td><td><%= number_with_precision(row[:quantity], precision: 2) %></td><td><%= number_with_precision(row[:reorder_level], precision: 2) %></td><td><%= number_with_precision(row[:reorder_quantity], precision: 2) %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% elsif @stock_alerts[:low_stock][:count].zero? %>
+            <p class="text-success mb-0">All good</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 d-flex justify-content-between">Expiring soon <span class="badge bg-warning text-dark"><%= @stock_alerts[:expiring_soon][:count] %></span></h2>
+          <p class="small text-danger">Already expired: <%= @stock_alerts[:expiring_soon][:expired_count] %></p>
+          <% if @stock_alerts[:expiring_soon][:rows].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead><tr><th>Item</th><th>Expires</th><th>Qty</th></tr></thead>
+                <tbody>
+                  <% @stock_alerts[:expiring_soon][:rows].each do |row| %>
+                    <tr><td><%= link_to row[:name], item_path(row[:item_id]) %></td><td><%= row[:expiry_date] %></td><td><%= number_with_precision(row[:quantity], precision: 2) %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% elsif @stock_alerts[:expiring_soon][:count].zero? %>
+            <p class="text-success mb-0">All good</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <%= turbo_frame_tag "dashboard-dead-stock",
+                        src: dashboard_dead_stock_path(request.query_parameters.slice("range", "from", "to")),
+                        loading: :lazy,
+                        class: "col-12 col-lg-4" do %>
+      <div class="card h-100"><div class="card-body"><p class="text-muted mb-0">Loading dead stock…</p></div></div>
+    <% end %>
+  </section>
+  <section id="operations-alerts" class="row g-3 mb-4" aria-label="Operations alerts">
+    <div class="col-12 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 d-flex justify-content-between">Needs review <span class="badge bg-warning text-dark"><%= @operations[:needs_review] %></span></h2>
+          <% if @operations[:needs_review].zero? %>
+            <p class="text-success mb-0">All good</p>
+          <% else %>
+            <p class="mb-0"><%= pluralize(@operations[:needs_review], "sale") %> need review.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 d-flex justify-content-between">Cancellations <span class="badge bg-danger"><%= @operations[:cancellations][:count] %></span></h2>
+          <% if @operations[:cancellations][:reasons].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm"><thead><tr><th>Reason</th><th>Count</th></tr></thead>
+                <tbody><% @operations[:cancellations][:reasons].each do |reason, count| %><tr><td><%= reason %></td><td><%= count %></td></tr><% end %></tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">POS sync health</h2>
+          <% if @operations[:sync_health].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead><tr><th>Device</th><th>Last seen</th><th>Last sync</th><th>Pending</th></tr></thead>
+                <tbody>
+                  <% @operations[:sync_health].each do |device| %>
+                    <tr><td><%= device[:name] %></td><td><%= device[:last_seen_at] || "—" %></td><td><%= device[:last_sync_at] || "—" %></td><td><%= device[:pending_count] %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-success mb-0">All devices healthy</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5 d-flex justify-content-between">Pending transfers <span class="badge bg-warning text-dark"><%= @operations[:pending_transfers][:count] %></span></h2>
+          <% if @operations[:pending_transfers][:rows].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead><tr><th>Reference</th><th>From → To</th><th>Qty</th><th>Date</th></tr></thead>
+                <tbody>
+                  <% @operations[:pending_transfers][:rows].each do |transfer| %>
+                    <tr><td><%= link_to transfer[:reference], inventory_transfer_path(transfer[:id]) %></td><td><%= transfer[:source] %> → <%= transfer[:destination] %></td><td><%= number_with_precision(transfer[:quantity], precision: 2) %></td><td><%= transfer[:date] %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="money-owed" class="row g-3 mb-4" aria-label="Money owed">
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Top 5 customers owing</h2>
+          <% if @receivables[:customers].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm"><thead><tr><th>Customer</th><th>Outstanding</th></tr></thead>
+                <tbody>
+                  <% @receivables[:customers].each do |row| %>
+                    <tr><td><%= row[:id] ? link_to(row[:name], business_partner_path(row[:id])) : row[:name] %></td><td><%= money(row[:amount]) %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Customers over credit limit</h2>
+          <% if @receivables[:over_credit_limit].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm"><thead><tr><th>Customer</th><th>Balance</th><th>Limit</th><th>Over by</th></tr></thead>
+                <tbody>
+                  <% @receivables[:over_credit_limit].each do |row| %>
+                    <tr><td><%= link_to row[:name], business_partner_path(row[:id]) %></td><td><%= money(row[:balance]) %></td><td><%= money(row[:limit]) %></td><td><%= money(row[:over]) %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Top 5 suppliers we owe</h2>
+          <% if @receivables[:suppliers].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm"><thead><tr><th>Supplier</th><th>Outstanding</th></tr></thead>
+                <tbody>
+                  <% @receivables[:suppliers].each do |row| %>
+                    <tr><td><%= link_to row[:name], business_partner_path(row[:id]) %></td><td><%= money(row[:amount]) %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <% if @production_runs_exist %>
+    <%= turbo_frame_tag "dashboard-production",
+                        src: dashboard_production_path(request.query_parameters.slice("range", "from", "to")),
+                        loading: :lazy do %>
+      <div class="card mb-4"><div class="card-body"><p class="text-muted mb-0">Loading production…</p></div></div>
+    <% end %>
+  <% end %>
+  <section id="discounts-and-warehouses" class="row g-3 mb-4" aria-label="Discounts and warehouses">
+    <div class="col-12 col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Discounts and coupons</h2>
+          <p class="mb-1">Discounts: <strong><%= money(@discounts[:total]) %></strong> (<%= number_to_percentage(@discounts[:percentage], precision: 1) %> of gross sales)</p>
+          <% if @discounts[:by_kind].any? %>
+            <%= bar_chart @discounts[:by_kind], height: "220px" %>
+          <% else %>
+            <p class="text-muted mb-2">No data for this period</p>
+          <% end %>
+          <p class="mb-1">Coupon redemptions: <strong><%= number_with_delimiter(@discounts[:redemptions_count]) %></strong></p>
+          <p>Redeemed: <strong><%= money(@discounts[:redemptions_total]) %></strong></p>
+          <h3 class="h6">Active coupons expiring within 14 days</h3>
+          <% if @discounts[:expiring_coupons].any? %>
+            <div class="table-responsive">
+              <table class="table table-sm"><thead><tr><th>Coupon</th><th>Expires</th></tr></thead>
+                <tbody>
+                  <% @discounts[:expiring_coupons].each do |coupon| %>
+                    <tr><td><%= coupon[:code] %></td><td><%= coupon[:expires_at] %></td></tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">Stock value by warehouse</h2>
+          <% if @stock_alerts[:warehouse_values][:has_data] %>
+            <%= bar_chart @stock_alerts[:warehouse_values][:data], height: "300px" %>
+          <% else %>
+            <p class="text-muted mb-0">No data for this period</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
-<!-- /.row -->

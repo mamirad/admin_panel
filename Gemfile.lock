@@ -89,6 +89,7 @@ GEM
     builder (3.3.0)
     byebug (13.0.0)
       reline (>= 0.6.0)
+    chartkick (5.2.1)
     coffee-rails (5.0.0)
       coffee-script (>= 2.2.0)
       railties (>= 5.2.0)
@@ -368,6 +369,7 @@ DEPENDENCIES
   bootsnap
   breadcrumbs_on_rails
   byebug
+  chartkick
   coffee-rails
   delayed_job_active_record
   devise

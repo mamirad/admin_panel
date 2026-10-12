@@ -19,6 +19,7 @@ class Sale < ApplicationRecord
   validates :business_partner, presence: true, if: -> { (unpaid? || partially_paid?) && !needs_review? }
 
   scope :needing_review, -> { where(needs_review: true, reviewed_at: nil) }
+  scope :not_cancelled, -> { where.not(status: :cancelled) }
 
   def balance_due
     total - paid_amount

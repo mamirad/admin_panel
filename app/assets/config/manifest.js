@@ -6,6 +6,7 @@
 //= link controllers/index.js
 //= link controllers/pos_controller.js
 //= link controllers/inventories_controller.js
+//= link controllers/production_inputs_controller.js
 
 
 //= link plutus/application.css

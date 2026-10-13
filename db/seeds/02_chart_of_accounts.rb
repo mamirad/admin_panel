@@ -16,6 +16,7 @@
   ["Cost of Goods Sold", "Plutus::Expense"],
 	["Work In Progress", "Plutus::Asset"],
   ["Production Wastage", "Plutus::Expense"],
+	["Production Cost Variance", "Plutus::Expense"],
 	["Inventory Adjustment", "Plutus::Expense"],
 	["Opening Balance Equity", "Plutus::Equity"]
 ].each do |name, type|

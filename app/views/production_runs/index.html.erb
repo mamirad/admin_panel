@@ -18,6 +18,7 @@
             <th>Input materials</th>
             <th>Output warehouse</th>
             <th>Reference</th>
+            <th>Status</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -33,7 +34,13 @@
                 </td>
                 <td><%= run.output_warehouse.name %></td>
                 <td><%= run.reference_no.presence || "—" %></td>
-                <td><%= link_to "View", production_run_path(run), class: "btn btn-sm btn-outline-secondary" %></td>
+                <td><span class="badge text-bg-<%= run.completed? ? "success" : (run.canceled? ? "secondary" : "warning") %>"><%= run.status.titleize %></span></td>
+                <td class="text-nowrap">
+                  <%= link_to "View", production_run_path(run), class: "btn btn-sm btn-outline-secondary" %>
+                  <% if run.pending? %>
+                    <%= button_to "Complete", complete_production_run_path(run), method: :post, form: { data: { turbo_confirm: "Complete this production run and add its outputs to inventory?" } }, class: "btn btn-sm btn-success" %>
+                  <% end %>
+                </td>
               </tr>
             <% end %>
           <% else %>

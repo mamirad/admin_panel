@@ -46,7 +46,9 @@ Rails.application.routes.draw do
     end
   end
   resources :business_partners, only: [:create]
-  resources :production_runs
+  resources :production_runs do
+    post :complete, on: :member
+  end
   resources :production_yield_rules
   resources :inventory_transfers
   resources :warehouses

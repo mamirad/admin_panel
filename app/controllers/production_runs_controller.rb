@@ -1,5 +1,5 @@
 class ProductionRunsController < ApplicationController
-  before_action :set_production_run, only: %i[show]
+  before_action :set_production_run, only: %i[show complete]
 
   def index
     @production_runs = ProductionRun.includes(
@@ -10,6 +10,19 @@ class ProductionRunsController < ApplicationController
   end
 
   def show
+  end
+
+  def complete
+    unless @production_run.pending?
+      redirect_to production_runs_path, alert: "Only pending production runs can be completed."
+      return
+    end
+
+    if @production_run.update(status: :completed)
+      redirect_to production_runs_path, notice: "Production run completed and outputs added to inventory."
+    else
+      redirect_to production_runs_path, alert: @production_run.errors.full_messages.to_sentence
+    end
   end
 
   def new
@@ -44,7 +57,6 @@ class ProductionRunsController < ApplicationController
       :output_warehouse_id,
       :production_date,
       :reference_no,
-      :status,
       production_run_inputs_attributes: [[
         :id,
         :inventory_id,

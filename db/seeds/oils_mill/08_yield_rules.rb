@@ -17,3 +17,4 @@ ProductionYieldRule.find_or_create_by!(input_item: mustard_seed, output_item: mu
   rule.cost = 120
   rule.output_category = :byproduct
 end
+puts "Mustard oil yield rules created"

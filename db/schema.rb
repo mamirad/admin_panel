@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_02_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_13_010000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -267,6 +267,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_000001) do
     t.index ["key"], name: "index_pos_settings_on_key", unique: true
   end
 
+  create_table "production_run_inputs", force: :cascade do |t|
+    t.integer "production_run_id", null: false
+    t.integer "inventory_id", null: false
+    t.decimal "quantity_consumed", precision: 12, scale: 2, null: false
+    t.decimal "quantity_wasted", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "waste_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inventory_id"], name: "index_production_run_inputs_on_inventory_id"
+    t.index ["production_run_id", "inventory_id"], name: "index_production_run_inputs_on_run_and_inventory", unique: true
+    t.index ["production_run_id"], name: "index_production_run_inputs_on_production_run_id"
+  end
+
   create_table "production_run_outputs", force: :cascade do |t|
     t.integer "item_id", null: false
     t.integer "production_run_id", null: false
@@ -281,14 +294,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_000001) do
   end
 
   create_table "production_runs", force: :cascade do |t|
-    t.integer "inventory_id", null: false
-    t.decimal "quantity_consumed", precision: 12, scale: 2, null: false
     t.date "production_date", null: false
     t.string "reference_no"
     t.integer "status", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["inventory_id"], name: "index_production_runs_on_inventory_id"
+    t.integer "output_warehouse_id", null: false
+    t.index ["output_warehouse_id"], name: "index_production_runs_on_output_warehouse_id"
   end
 
   create_table "production_yield_rules", force: :cascade do |t|
@@ -480,15 +492,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_02_000001) do
   add_foreign_key "partner_transactions", "plutus_accounts", column: "account_id"
   add_foreign_key "payments", "sales"
   add_foreign_key "payments", "users"
+  add_foreign_key "production_run_inputs", "inventories"
+  add_foreign_key "production_run_inputs", "production_runs"
   add_foreign_key "production_run_outputs", "items"
   add_foreign_key "production_run_outputs", "production_runs"
-  add_foreign_key "production_runs", "inventories"
+  add_foreign_key "production_runs", "warehouses", column: "output_warehouse_id"
   add_foreign_key "production_yield_rules", "items", column: "input_item_id"
   add_foreign_key "production_yield_rules", "items", column: "output_item_id"
   add_foreign_key "promotions", "items", column: "product_id"
   add_foreign_key "sale_discounts", "sale_items"
   add_foreign_key "sale_discounts", "sales"
   add_foreign_key "sale_items", "inventories", column: "product_id"
+  add_foreign_key "sale_items", "items", column: "product_id"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sales", "pos_devices"
   add_foreign_key "sales", "users"

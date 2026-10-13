@@ -197,6 +197,8 @@ Inputs: `production_run_inputs` (array of `{ inventory, quantity_consumed, quant
 
 Output: the created `ProductionRun` with its `production_run_outputs`, and the corresponding `inventories` rows.
 
+Accounting: issuing materials debits Work In Progress and credits Inventory at the selected inventory lots' unit costs. On completion, finished outputs are debited to Inventory and credited to Work In Progress, with their cost allocated by relative sales value. Actual input wastage is expensed at the input lot cost. Any remainder from unit-cost rounding is posted to Production Cost Variance so the run's WIP balance clears.
+
 ### 5.3 `InventoryTransferService`
 Inputs: `item_id`, `source_warehouse`, `destination_warehouse`, `quantity`.
 

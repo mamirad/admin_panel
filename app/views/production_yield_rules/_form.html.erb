@@ -32,8 +32,9 @@
     </div>
 
     <div class="col-md-4">
-      <%= form.label :cost, "Cost", class: "form-label" %>
+      <%= form.label :cost, "Reference cost", class: "form-label" %>
       <%= form.number_field :cost, step: "0.01", class: "form-control" %>
+      <div class="form-text">Finished-item inventory cost is allocated from actual input cost using each output's sales value.</div>
     </div>
 
     <div class="col-md-12">

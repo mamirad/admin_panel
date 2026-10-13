@@ -10,15 +10,3 @@ PosSetting.where(key: 'shop_name').first_or_create!(value: '')
 PosSetting.where(key: 'shop_address').first_or_create!(value: '')
 PosSetting.where(key: 'shop_phone').first_or_create!(value: '')
 PosSetting.where(key: 'tax_registration_no').first_or_create!(value: '')
-
-%w[Cash JazzCash Easypaisa Card].each do |name|
-  Plutus::Asset.find_or_create_by!(name: name)
-end
-
-Plutus::Asset.find_or_create_by!(name: 'Accounts Receivable')
-Plutus::Asset.find_or_create_by!(name: 'Inventory')
-Plutus::Revenue.find_or_create_by!(name: 'Sales Revenue')
-Plutus::Revenue.find_or_create_by!(name: 'Profit on Sales')
-Plutus::Revenue.find_or_create_by!(name: 'Sales Discounts', contra: true)
-Plutus::Liability.find_or_create_by!(name: 'Sales Tax Payable')
-Plutus::Expense.find_or_create_by!(name: 'Cost of Goods Sold')

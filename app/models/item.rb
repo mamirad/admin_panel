@@ -8,7 +8,7 @@ class Item < ApplicationRecord
   validate :validate_image
 
   enum :valuation_method, %i[fifo weighted_average lifo]
-  enum :unit_of_measure, %i[piece kg liter meter box]
+  enum :unit_of_measure, %i[pcs kg liter metter box bag cotton tube vial bottle set]
   enum :product_kind, %i[raw_material finished_good trading_good]
   enum :status, %i[active inactive]
 

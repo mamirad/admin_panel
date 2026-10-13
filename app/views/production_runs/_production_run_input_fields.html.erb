@@ -1,0 +1,21 @@
+<div class="row g-3 border rounded p-3 mb-3" data-production-input-row>
+  <div class="col-md-5">
+    <%= form.label :inventory_id, "Material inventory", class: "form-label" %>
+    <%= form.collection_select :inventory_id, inventories, :id, ->(inventory) { "#{inventory.item.name} · #{inventory.warehouse.name} · Available: #{inventory.remaining_quantity} #{inventory.unit_of_measure} · #{inventory.batch_number.presence || 'No batch'}" }, { include_blank: true }, class: "form-select" %>
+  </div>
+  <div class="col-md-3">
+    <%= form.label :quantity_consumed, "Quantity consumed", class: "form-label" %>
+    <%= form.number_field :quantity_consumed, step: "0.01", min: "0.01", class: "form-control" %>
+  </div>
+  <div class="col-md-3">
+    <%= form.label :quantity_wasted, "Quantity wasted", class: "form-label" %>
+    <%= form.number_field :quantity_wasted, step: "0.01", min: 0, class: "form-control" %>
+  </div>
+  <div class="col-md-1 d-flex align-items-end">
+    <button type="button" class="btn btn-outline-danger" aria-label="Remove material" data-action="production-inputs#remove">×</button>
+  </div>
+  <div class="col-md-12">
+    <%= form.label :waste_reason, "Waste reason (optional)", class: "form-label" %>
+    <%= form.text_field :waste_reason, class: "form-control", placeholder: "e.g. moisture, spillage, cleaning" %>
+  </div>
+</div>

@@ -144,17 +144,17 @@ No structural changes required beyond the composite index below. Key columns use
 - `reference_id` / `reference_type` — polymorphic link to the causing record (`ProductionRun`, `InventoryTransfer`, future `Sale`)
 - `reserved_quantity` — quantity earmarked against pending sales/orders, excluded from availability checks
 
-### 4.2 New table: `production_runs`
+### 4.2 Production run inputs
+Each production run can consume multiple inventory lots. `production_run_inputs` stores the inventory lot, consumed quantity, and any wastage for that material. Each input item's yield rules independently determine its contribution to the run outputs.
+
+### 4.3 New table: `production_runs`
 | Column | Type | Notes |
 |---|---|---|
-| `raw_material_item_id` | bigint | FK to item consumed |
-| `quantity_consumed` | decimal | |
-| `total_cost` | decimal | raw material cost consumed |
-| `warehouse_id` | bigint | |
+| `output_warehouse_id` | bigint | FK to warehouse receiving all outputs |
 | `production_date` | date | |
 | `reference_no` | string | |
 
-### 4.3 New table: `production_run_outputs`
+### 4.4 New table: `production_run_outputs`
 | Column | Type | Notes |
 |---|---|---|
 | `production_run_id` | bigint | FK |
@@ -163,7 +163,7 @@ No structural changes required beyond the composite index below. Key columns use
 | `market_value_per_unit` | decimal | used for allocation |
 | `allocated_cost` | decimal | computed |
 
-### 4.4 New table: `inventory_transfers`
+### 4.5 New table: `inventory_transfers`
 | Column | Type | Notes |
 |---|---|---|
 | `item_id` | bigint | |
@@ -174,7 +174,7 @@ No structural changes required beyond the composite index below. Key columns use
 | `reference_no` | string | |
 | `transfer_date` | date | |
 
-### 4.5 Required index
+### 4.6 Required index
 ```ruby
 add_index :inventories, [:item_id, :warehouse_id, :transaction_date],
   name: "index_inventories_on_item_warehouse_date"
@@ -193,7 +193,7 @@ Inputs: `item_id`, `warehouse_id`, `transaction_type`, `quantity`, `unit_cost` (
 Output: the created `inventories` row, or a validation error if resulting balance would go negative.
 
 ### 5.2 `ProductionRunService`
-Inputs: `raw_material_item`, `quantity_consumed`, `warehouse`, `outputs` (array of `{ item, quantity, market_value_per_unit }`).
+Inputs: `production_run_inputs` (array of `{ inventory, quantity_consumed, quantity_wasted, waste_reason }`), `output_warehouse`, and `production_date`. Each input's yield rules contribute to the run's combined outputs.
 
 Output: the created `ProductionRun` with its `production_run_outputs`, and the corresponding `inventories` rows.
 

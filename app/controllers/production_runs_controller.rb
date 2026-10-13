@@ -2,7 +2,11 @@ class ProductionRunsController < ApplicationController
   before_action :set_production_run, only: %i[show]
 
   def index
-    @production_runs = ProductionRun.includes(:inventory, :warehouse, :production_run_outputs).order(production_date: :desc)
+    @production_runs = ProductionRun.includes(
+      :output_warehouse,
+      { production_run_inputs: { inventory: :item } },
+      :production_run_outputs
+    ).order(production_date: :desc)
   end
 
   def show
@@ -10,6 +14,8 @@ class ProductionRunsController < ApplicationController
 
   def new
     @production_run = ProductionRun.new
+    @production_run.production_run_inputs.build
+    load_input_inventories
   end
 
   def create
@@ -18,6 +24,7 @@ class ProductionRunsController < ApplicationController
     if @production_run.save
       redirect_to @production_run, notice: "Production run created successfully."
     else
+      load_input_inventories
       render :new, status: :unprocessable_entity
     end
   end
@@ -25,10 +32,33 @@ class ProductionRunsController < ApplicationController
   private
 
   def set_production_run
-    @production_run = ProductionRun.find(params[:id])
+    @production_run = ProductionRun.includes(
+      :output_warehouse,
+      { production_run_inputs: { inventory: :item } },
+      { production_run_outputs: :item }
+    ).find(params[:id])
   end
 
   def production_run_params
-    params.expect(production_run: [:inventory_id, :warehouse_id, :quantity_consumed, :production_date, :reference_no, :status])
+    params.expect(production_run: [
+      :output_warehouse_id,
+      :production_date,
+      :reference_no,
+      :status,
+      production_run_inputs_attributes: [[
+        :id,
+        :inventory_id,
+        :quantity_consumed,
+        :quantity_wasted,
+        :waste_reason,
+        :_destroy
+      ]]
+    ])
+  end
+
+  def load_input_inventories
+    @input_inventories = Inventory.includes(:item, :warehouse)
+                                  .where("remaining_quantity > 0")
+                                  .order("items.name ASC")
   end
 end

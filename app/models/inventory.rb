@@ -29,7 +29,15 @@ class Inventory < ApplicationRecord
   enum :unit_of_measure, {
     pcs: 0,
     kg: 1,
-    box: 2
+    box: 2,
+    liter: 3,
+    metter: 4,
+    bag: 5,
+    cotton: 6,
+    tube: 7,
+    vial: 8,
+    bottle: 9,
+    set: 10
   }, default: :pcs
 
   attr_accessor :debit, :credit

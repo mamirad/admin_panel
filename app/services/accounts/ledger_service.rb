@@ -13,7 +13,7 @@ class Accounts::LedgerService
 
       {
         date: entry.date,
-        business_partner: entry.commercial_document.business_partner,
+        business_partner: business_partner_for(entry.commercial_document),
         products: products_for(entry.commercial_document),
         description: entry.description,
         debit: debit,
@@ -47,10 +47,16 @@ class Accounts::LedgerService
     case document
     when Inventory
       [document.item]
+    when ProductionRun
+      document.production_run_inputs.includes(inventory: :item).map { |input| input.inventory.item }.uniq
     when Sale
       document.sale_items.includes(product: :item).map { |sale_item| sale_item.product.item }.uniq
     else
       []
     end
+  end
+
+  def business_partner_for(document)
+    document.business_partner if document.respond_to?(:business_partner)
   end
 end

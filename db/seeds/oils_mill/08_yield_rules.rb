@@ -2,6 +2,8 @@ mustard_seed = Item.find_by!(sku: "SEED-MUSTARD")
 mustard_oil = Item.find_by!(sku: "OIL-MUSTARD")
 mustard_oil_cake = Item.find_by!(sku: "BYPRODUCT-MUSTARD-OIL-CAKE")
 
+ProductionYieldRule.where(input_item: mustard_seed, output_category: :waste).destroy_all
+
 ProductionYieldRule.find_or_create_by!(input_item: mustard_seed, output_item: mustard_oil) do |rule|
   rule.expected_ratio = 0.3250
   rule.sale_price = 520
@@ -14,11 +16,4 @@ ProductionYieldRule.find_or_create_by!(input_item: mustard_seed, output_item: mu
   rule.sale_price = 170
   rule.cost = 120
   rule.output_category = :byproduct
-end
-
-ProductionYieldRule.find_or_create_by!(input_item: mustard_seed, output_item: Item.find_by!(sku: "BYPRODUCT-WANDA")) do |rule|
-  rule.expected_ratio = 0.0250
-  rule.sale_price = 50
-  rule.cost = 15
-  rule.output_category = :waste
 end

@@ -17,16 +17,41 @@
         </div>
         <div class="card-body">
           <dl class="row mb-0">
-            <dt class="col-sm-5">Raw material</dt>
-            <dd class="col-sm-7"><%= @production_run.raw_material_item.name %></dd>
-            <dt class="col-sm-5">Consumed</dt>
-            <dd class="col-sm-7"><%= @production_run.quantity_consumed %></dd>
-
-            <dt class="col-sm-5">Total cost</dt>
-
             <dt class="col-sm-5">Date</dt>
             <dd class="col-sm-7"><%= @production_run.production_date %></dd>
+            <dt class="col-sm-5">Output warehouse</dt>
+            <dd class="col-sm-7"><%= @production_run.output_warehouse.name %></dd>
           </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header bg-white">
+          <h2 class="h5 mb-0">Raw material inputs</h2>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Material</th>
+                <th>Consumed</th>
+                <th>Wasted</th>
+                <th>Waste reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @production_run.production_run_inputs.each do |input| %>
+                <tr>
+                  <td><%= input.inventory.item.name %></td>
+                  <td><%= input.quantity_consumed %> <%= input.inventory.unit_of_measure %></td>
+                  <td><%= input.quantity_wasted %> <%= input.inventory.unit_of_measure %></td>
+                  <td><%= input.waste_reason.presence || "—" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -50,7 +75,7 @@
               <% @production_run.production_run_outputs.each do |output| %>
                 <tr>
                   <td><%= output.item.name %></td>
-                  <td><%= output.quantity_produced %></td>
+                  <td><%= output.quantity_produced %> <%= output.item.unit_of_measure %></td>
                   <td><%= output.market_value_per_unit %></td>
                   <td><%= number_to_currency(output.allocated_cost, unit: "PKR ", precision: 0) %></td>
                 </tr>

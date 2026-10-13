@@ -144,7 +144,7 @@ Create `app/services/dashboard/receivables.rb` and render a "Money owed" section
 
 Create `app/services/dashboard/production.rb`:
 
-1. **Last 10 runs** table: date, reference, input item (via `production_runs.inventory_id → inventories.item_id → items.name`), `quantity_consumed`, total produced (`SUM(production_run_outputs.quantity_produced)`), **actual yield %** (produced / consumed), **expected %** (sum of `production_yield_rules.expected_ratio` for that input item × 100), and the difference (red text when actual < expected).
+1. **Last 10 runs** table: date, reference, input items (via `production_run_inputs → inventories → items`), consumed quantities, total produced (`SUM(production_run_outputs.quantity_produced)`), **actual yield %** (produced / consumed), **expected %** (input-weighted sum of main-product and byproduct `production_yield_rules.expected_ratio`; waste is tracked per input), and the difference (red text when actual < expected).
 2. **Yield trend**: `line_chart` of actual yield % over the last 30 runs.
 3. **Cards**: average yield % in the selected period, and total `SUM(production_run_outputs.allocated_cost)` in the selected period (by `production_runs.production_date`).
 

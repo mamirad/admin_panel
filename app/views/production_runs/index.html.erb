@@ -15,8 +15,8 @@
         <thead class="table-dark">
           <tr>
             <th>Date</th>
-            <th>Raw material</th>
-            <th>Consumed</th>
+            <th>Input materials</th>
+            <th>Output warehouse</th>
             <th>Reference</th>
             <th>Actions</th>
           </tr>
@@ -26,15 +26,19 @@
             <% @production_runs.each do |run| %>
               <tr>
                 <td><%= run.production_date %></td>
-                <td><%= run.raw_material_item.name %></td>
-                <td><%= run.quantity_consumed %></td>
+                <td>
+                  <% run.production_run_inputs.each do |input| %>
+                    <div><%= input.inventory.item.name %>: <%= input.quantity_consumed %> <%= input.inventory.unit_of_measure %></div>
+                  <% end %>
+                </td>
+                <td><%= run.output_warehouse.name %></td>
                 <td><%= run.reference_no.presence || "—" %></td>
                 <td><%= link_to "View", production_run_path(run), class: "btn btn-sm btn-outline-secondary" %></td>
               </tr>
             <% end %>
           <% else %>
             <tr>
-              <td colspan="7" class="text-center text-muted py-5">No production runs recorded yet.</td>
+              <td colspan="6" class="text-center text-muted py-5">No production runs recorded yet.</td>
             </tr>
           <% end %>
         </tbody>

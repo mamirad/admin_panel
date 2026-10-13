@@ -27,45 +27,33 @@ module Dashboard
     attr_reader :period
 
     def run_rows(limit)
-      rows = ProductionRun.joins(
-        "INNER JOIN inventories ON inventories.id = production_runs.inventory_id " \
-        "INNER JOIN items ON items.id = inventories.item_id " \
-        "LEFT JOIN production_run_outputs ON production_run_outputs.production_run_id = production_runs.id"
-      ).group(
-        "production_runs.id",
-        "production_runs.production_date",
-        "production_runs.reference_no",
-        "production_runs.quantity_consumed",
-        "items.id",
-        "items.name"
-      ).order(production_date: :desc, id: :desc)
-       .limit(limit)
-       .pluck(
-         "production_runs.id",
-         "production_runs.production_date",
-         "production_runs.reference_no",
-         "items.id",
-         "items.name",
-         "production_runs.quantity_consumed",
-         Arel.sql("COALESCE(SUM(production_run_outputs.quantity_produced), 0)")
-       )
-
-      expected_ratios = ProductionYieldRule.where(input_item_id: rows.map { |row| row[3] }.uniq)
+      runs = ProductionRun.includes(
+        { production_run_inputs: { inventory: :item } },
+        :production_run_outputs
+      ).order(production_date: :desc, id: :desc).limit(limit)
+      input_item_ids = runs.flat_map { |run| run.production_run_inputs.map { |input| input.inventory.item_id } }.uniq
+      expected_ratios = ProductionYieldRule.where(input_item_id: input_item_ids)
+                                           .where.not(output_category: :waste)
                                            .group(:input_item_id)
                                            .sum(:expected_ratio)
 
-      rows.map do |id, date, reference, item_id, item_name, consumed, produced|
-        consumed = consumed.to_d
-        produced = produced.to_d
-        expected = expected_ratios.fetch(item_id, 0.to_d).to_d * 100
+      runs.map do |run|
+        inputs = run.production_run_inputs
+        consumed = inputs.sum { |input| input.quantity_consumed.to_d }
+        produced = run.production_run_outputs.sum { |output| output.quantity_produced.to_d }
+        expected_quantity = inputs.sum do |input|
+          ratio = expected_ratios.fetch(input.inventory.item_id, 0.to_d).to_d
+          input.quantity_consumed.to_d * ratio
+        end
+        expected = consumed.zero? ? 0.to_d : expected_quantity / consumed * 100
         actual = consumed.zero? ? 0.to_d : produced / consumed * 100
 
         {
-          id: id,
-          date: date,
-          reference: reference.presence || "Run ##{id}",
-          item_id: item_id,
-          item_name: item_name,
+          id: run.id,
+          date: run.production_date,
+          reference: run.reference_no.presence || "Run ##{run.id}",
+          item_id: inputs.first&.inventory&.item_id,
+          item_name: inputs.map { |input| input.inventory.item.name }.uniq.join(", "),
           consumed: consumed,
           produced: produced,
           actual_yield: actual,
@@ -88,7 +76,10 @@ module Dashboard
       totals = ProductionRunOutput.joins(:production_run)
                                   .merge(runs)
                                   .sum(:quantity_produced)
-      consumed = runs.sum(:quantity_consumed).to_d
+      consumed = ProductionRunInput.joins(:production_run)
+                                   .merge(runs)
+                                   .sum(:quantity_consumed)
+                                   .to_d
       produced = totals.to_d
 
       { has_data: runs.exists?, value: consumed.zero? ? 0.to_d : produced / consumed * 100 }

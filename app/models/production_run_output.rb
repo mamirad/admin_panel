@@ -13,14 +13,16 @@ class ProductionRunOutput < ApplicationRecord
   end
 
   def create_inventory_entry
+    return if Inventory.exists?(reference_type: "ProductionRunOutput", reference_id: id)
+
     Inventory.create!(
       item: item,
-      warehouse: production_run.inventory.warehouse,
+      warehouse: production_run.output_warehouse,
       transaction_type: :production_output,
       quantity: quantity_produced,
       unit_purchase_cost: allocated_cost,
       unit_sale_cost: market_value_per_unit,
-      unit_of_measure: production_run.inventory.unit_of_measure,
+      unit_of_measure: item.unit_of_measure,
       status: :active,
       description: "Production output for Production Run ##{production_run.id}",
       batch_number: "PR-#{production_run.id}-OUT-#{id}",
@@ -32,6 +34,11 @@ class ProductionRunOutput < ApplicationRecord
   end
 
   def output_category
-    production_run&.raw_material_item && ProductionYieldRule.find_by(input_item: production_run.raw_material_item, output_item: item)&.output_category
+    return unless production_run
+
+    ProductionYieldRule.where(
+      input_item_id: production_run.production_run_inputs.joins(:inventory).select("inventories.item_id"),
+      output_item: item
+    ).first&.output_category
   end
 end

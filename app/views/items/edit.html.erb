@@ -1,12 +1,11 @@
 <% content_for :title, "Editing item" %>
+<% content_for :yield_heading, "Edit item" %>
 
-<h1>Editing item</h1>
+<div class="container py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-1">Edit item</h1>
+    <p class="text-muted mb-0">Update the catalog details, sale price or image for <strong><%= @item.name %></strong>.</p>
+  </div>
 
-<%= render "form", item: @item %>
-
-<br>
-
-<div>
-  <%= link_to "Show this item", @item %> |
-  <%= link_to "Back to items", items_path %>
+  <%= render "form", item: @item %>
 </div>

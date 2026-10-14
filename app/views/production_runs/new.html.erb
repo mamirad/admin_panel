@@ -1,63 +1,99 @@
 <% content_for :yield_heading, "New production run" %>
 
 <div class="container py-4">
-  <div class="card shadow-sm border-0">
-    <div class="card-header bg-white">
-      <h1 class="h4 mb-0">Create production run</h1>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Create production run</h1>
+      <p class="text-muted mb-0">Record the materials used and where the finished goods will be stored.</p>
     </div>
-    <div class="card-body">
-      <%= form_with(model: @production_run, local: true) do |form| %>
-        <% if @production_run.errors.any? %>
-          <div class="alert alert-danger">
-            <h2 class="h6"><%= pluralize(@production_run.errors.count, "error") %> prevented this production run from being saved:</h2>
-            <ul class="mb-0">
-              <% @production_run.errors.full_messages.each do |message| %>
-                <li><%= message %></li>
-              <% end %>
-            </ul>
-          </div>
-        <% end %>
-
-        <div class="row g-3">
-          <div class="col-md-6">
-            <%= form.label :output_warehouse_id, "Output warehouse", class: "form-label" %>
-            <%= form.collection_select :output_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "form-select" %>
-          </div>
-          <div class="col-md-4">
-            <%= form.label :production_date, "Production date", class: "form-label" %>
-            <%= form.date_field :production_date, class: "form-control" %>
-          </div>
-          <div class="col-md-12">
-            <%= form.label :reference_no, "Reference number", class: "form-label" %>
-            <%= form.text_field :reference_no, class: "form-control" %>
-          </div>
-        </div>
-
-        <div class="mt-4" data-controller="production-inputs">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h2 class="h5 mb-0">Raw material inputs</h2>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-action="production-inputs#add">Add material</button>
-          </div>
-          <p class="form-text">Add each material and quantity used. Configure yield rules for every input item and its outputs.</p>
-
-          <div data-production-inputs-target="container">
-            <%= form.fields_for :production_run_inputs do |input_form| %>
-              <%= render "production_run_input_fields", form: input_form, inventories: @input_inventories %>
-            <% end %>
-          </div>
-
-          <template data-production-inputs-target="template">
-            <%= form.fields_for :production_run_inputs, ProductionRunInput.new, child_index: "NEW_RECORD" do |input_form| %>
-              <%= render "production_run_input_fields", form: input_form, inventories: @input_inventories %>
-            <% end %>
-          </template>
-        </div>
-
-        <div class="mt-4 d-flex gap-2">
-          <%= form.submit "Create production run", class: "btn btn-primary" %>
-          <%= link_to "Cancel", production_runs_path, class: "btn btn-light border" %>
-        </div>
-      <% end %>
-    </div>
+    <%= link_to production_runs_path, class: "btn btn-light border" do %>
+      <span aria-hidden="true">&larr;</span> Back to production runs
+    <% end %>
   </div>
+
+  <%= form_with(model: @production_run, local: true) do |form| %>
+    <% if @production_run.errors.any? %>
+      <div class="alert alert-danger" role="alert">
+        <h2 class="h6"><%= pluralize(@production_run.errors.count, "error") %> prevented this production run from being saved:</h2>
+        <ul class="mb-0">
+          <% @production_run.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-8">
+        <section class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-1">Run details</h2>
+            <p class="small text-muted mb-0">Set the production date, destination and reference.</p>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <%= form.label :output_warehouse_id, "Output warehouse", class: "form-label" %>
+                <%= form.collection_select :output_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: "Select a warehouse" }, class: "form-control" %>
+              </div>
+              <div class="col-md-6">
+                <%= form.label :production_date, "Production date", class: "form-label" %>
+                <%= form.date_field :production_date, class: "form-control" %>
+              </div>
+              <div class="col-12">
+                <%= form.label :reference_no, "Reference number", class: "form-label" %>
+                <%= form.text_field :reference_no, class: "form-control", placeholder: "Optional, e.g. batch or work order number" %>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card shadow-sm border-0" data-controller="production-inputs">
+          <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <h2 class="h5 mb-1">Raw material inputs</h2>
+                <p class="small text-muted mb-0">Add the inventory lots and quantities consumed in this run.</p>
+              </div>
+              <button type="button" class="btn btn-outline-primary" data-action="production-inputs#add">
+                <span aria-hidden="true">+</span> Add material
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div data-production-inputs-target="container">
+              <%= form.fields_for :production_run_inputs do |input_form| %>
+                <%= render "production_run_input_fields", form: input_form, inventories: @input_inventories %>
+              <% end %>
+            </div>
+
+            <template data-production-inputs-target="template">
+              <%= form.fields_for :production_run_inputs, ProductionRunInput.new, child_index: "NEW_RECORD" do |input_form| %>
+                <%= render "production_run_input_fields", form: input_form, inventories: @input_inventories %>
+              <% end %>
+            </template>
+          </div>
+        </section>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <%= link_to "Cancel", production_runs_path, class: "btn btn-light border" %>
+          <%= form.submit "Create production run", class: "btn btn-primary px-4" %>
+        </div>
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="card border-0 bg-light">
+          <div class="card-body p-4">
+            <h2 class="h5 mb-3">Before you begin</h2>
+            <ul class="small text-muted ps-3 mb-3">
+              <li class="mb-2">Choose the warehouse that should receive the production outputs.</li>
+              <li class="mb-2">Select each source inventory lot and enter the quantity consumed.</li>
+              <li>Yield rules determine the outputs created from each input item.</li>
+            </ul>
+            <%= link_to "Review production yield rules", production_yield_rules_path, class: "btn btn-sm btn-outline-secondary" %>
+          </div>
+        </div>
+      </aside>
+    </div>
+  <% end %>
 </div>

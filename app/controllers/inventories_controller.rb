@@ -121,7 +121,7 @@ class InventoriesController < ApplicationController
 
   # DELETE /inventories/1 or /inventories/1.json
   def destroy
-    @inventory.destroy!
+    # @inventory.destroy!
 
     respond_to do |format|
       format.html { redirect_to inventories_path, notice: "Inventory was successfully destroyed.", status: :see_other }

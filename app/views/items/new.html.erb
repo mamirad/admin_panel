@@ -1,11 +1,7 @@
 <% content_for :title, "New item" %>
+<% content_for :yield_heading, "New item" %>
 
-<h1>New item</h1>
+<div class="container-fluid py-4">
 
-<%= render "form", item: @item %>
-
-<br>
-
-<div>
-  <%= link_to "Back to items", items_path %>
+  <%= render "form", item: @item %>
 </div>

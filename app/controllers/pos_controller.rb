@@ -63,7 +63,8 @@ class PosController < ApplicationController
     qty = params[:quantity].presence || 1
     item = Item.find_by(id: item_id) || Item.find_by(sku: params[:code].to_s) || Item.find_by("LOWER(sku) = ?", params[:code].to_s.downcase)
     inventory = item&.fifo_inventory
-    if item.blank? || inventory.blank? || Inventory.available_quantity(item_id: item.id).to_d <= 0
+    available_qty =Inventory.available_quantity(item_id: item.id).to_d
+    if item.blank? || inventory.blank? || available_qty <= 0 ||   qty.to_d > available_qty
       flash.now[:alert] = "#{item&.name || 'Item'} not found or insufficient stock"
       render_pos_update(category_id: params[:category_id])
       return
@@ -75,17 +76,48 @@ class PosController < ApplicationController
   end
 
   def increment
-    @cart.increment(params[:item_id])
+    item_id = params[:item_id]
+    line = cart_line(item_id)
+    if line
+      qty = line[:quantity].to_d + 1
+      available_qty = Inventory.available_quantity(item_id: item_id).to_d
+      if qty.to_d > available_qty
+        flash.now[:alert] = "Quantity exceeds available stock."
+        render_pos_update
+        return
+      end
+    end
+
+    @cart.increment(item_id)
     render_pos_update
   end
 
   def decrement
-    @cart.decrement(params[:item_id])
+    item_id = params[:item_id]
+    line = cart_line(item_id)
+    if line
+      qty = line[:quantity].to_d - 1
+      available_qty = Inventory.available_quantity(item_id: item_id).to_d
+      if qty.to_d > available_qty
+        flash.now[:alert] = "Quantity remains above available stock. Decrease it further before checkout."
+      end
+    end
+
+    @cart.decrement(item_id)
     render_pos_update
   end
 
   def set_qty
-    @cart.set_qty(params[:item_id], params[:quantity])
+    item_id = params[:item_id]
+    qty = params[:quantity]
+    available_qty = Inventory.available_quantity(item_id: item_id).to_d
+    if qty.to_d > available_qty
+      flash.now[:alert] = "Quantity exceeds available stock."
+      render_pos_update
+      return
+    end
+
+    @cart.set_qty(item_id, qty)
     render_pos_update
   end
 
@@ -230,6 +262,10 @@ class PosController < ApplicationController
 
   def set_cart
     @cart = PosCart.new(session)
+  end
+
+  def cart_line(item_id)
+    @cart.lines.find { |line| line[:item_id].to_i == item_id.to_i }
   end
 
   def checkout_payments

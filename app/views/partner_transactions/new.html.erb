@@ -1,12 +1,60 @@
-<h1>Record payment for <%= @business_partner.name %></h1>
-<%= form_with model: [@business_partner, @transaction] do |form| %>
-  <%= form.label :amount %>
-  <%= form.number_field :amount, step: "0.01", min: 0.01, required: true %>
-  <%= form.label :transaction_date %>
-  <%= form.date_field :transaction_date, required: true %>
-  <%= form.label :account_id, "Cash or bank account" %>
-  <%= form.collection_select :account_id, Plutus::Account.where(type: "Plutus::Asset"), :id, :name, {}, required: true %>
-  <%= form.label :note %>
-  <%= form.text_area :note %>
-  <%= form.submit "Record payment" %>
-<% end %>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0 pb-0">
+          <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <div>
+              <p class="text-muted mb-1">Partner payment</p>
+              <h1 class="h3 mb-0">Record payment for <%= @business_partner.name %></h1>
+            </div>
+            <%= link_to "Back to ledger", business_partner_partner_transactions_path(@business_partner), class: "btn btn-outline-secondary btn-sm" %>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <% if @transaction.errors.any? %>
+            <div class="alert alert-danger" role="alert">
+              <h2 class="h5 mb-2"><%= pluralize(@transaction.errors.count, "error") %> prevented this payment from being saved:</h2>
+              <ul class="mb-0">
+                <% @transaction.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <%= form_with model: [@business_partner, @transaction], local: true, html: { class: "row g-3" } do |form| %>
+            <div class="col-md-6">
+              <%= form.label :amount, class: "form-label" %>
+              <div class="input-group">
+                <span class="input-group-text">PKR</span>
+                <%= form.number_field :amount, step: "0.01", min: 0.01, required: true, class: "form-control form-control-lg", placeholder: "0.00" %>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <%= form.label :transaction_date, class: "form-label" %>
+              <%= form.date_field :transaction_date, required: true, class: "form-control form-control-lg" %>
+            </div>
+
+            <div class="col-12">
+              <%= form.label :account_id, "Cash or bank account", class: "form-label" %>
+              <%= form.collection_select :account_id, Plutus::Account.where(type: "Plutus::Asset"), :id, :name, { prompt: "Select account" }, { required: true, class: "form-control form-control-sm" } %>
+            </div>
+
+            <div class="col-12">
+              <%= form.label :note, class: "form-label" %>
+              <%= form.text_area :note, rows: 4, class: "form-control", placeholder: "Add a note for this payment" %>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+              <%= link_to "Cancel", business_partner_partner_transactions_path(@business_partner), class: "btn btn-outline-secondary" %>
+              <%= form.submit "Record payment", class: "btn btn-primary px-4" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -38,11 +38,11 @@ Turbo.session.drive = false
 
 function initializeSelect2() {
   $('.select2').each(function () {
-    if (!$(this).hasClass('select2-hidden-accessible')) {
+    // if (!$(this).hasClass('select2-hidden-accessible')) {
       $(this).select2({
         width: '100%'
       });
-    }
+    // }
   });
 }
 

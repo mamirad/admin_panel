@@ -1,8 +1,8 @@
+<% content_for :yield_heading, "Sales History" %>
+<%content_for :filter_form do %>
+  <%=render 'sales/filter_form' %>
+<%end%>
 <div class="container-fluid py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Sales history</h1><p class="text-muted mb-0">Review today's and previous POS sales.</p></div><%= link_to "New sale", pos_path, class: "btn btn-primary" %></div>
-  <%= form_with url: sales_path, method: :get, local: true, class: "card card-body shadow-sm mb-3" do |form| %>
-    <div class="row g-2 align-items-end"><div class="col-md-2"><%= form.label :date, class: "form-label" %><%= form.date_field :date, value: params[:date], class: "form-control" %></div><div class="col-md-2"><%= form.label :invoice, "Invoice", class: "form-label" %><%= form.text_field :invoice, value: params[:invoice], class: "form-control" %></div><div class="col-md-3"><%= form.label :business_partner_id, "Customer", class: "form-label" %><%= form.collection_select :business_partner_id, @customers, :id, :name, { include_blank: "All customers" }, class: "form-select" %></div><div class="col-md-2"><%= form.label :status, class: "form-label" %><%= form.select :status, Sale.statuses.keys.map { |status| [status.humanize, status] }, { include_blank: "All statuses" }, class: "form-select" %></div><div class="col-md-2"><%= form.submit "Filter", class: "btn btn-outline-primary" %></div></div>
-  <% end %>
   <div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle"><thead><tr><th>Invoice</th><th>Time</th><th>Customer</th><th>Subtotal</th><th>Discount</th><th>Tax</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>
     <% @sales.each do |sale| %><tr><td><%= link_to sale.invoice_no, sale_path(sale), class: "fw-semibold" %></td><td><%= l sale.sold_at, format: :short %></td><td><%= sale.business_partner&.name || "Walk-in" %></td><td><%= number_to_currency(sale.subtotal, unit: "PKR ") %></td><td><%= number_to_currency(sale.discount, unit: "PKR ") %></td><td><%= number_to_currency(sale.tax, unit: "PKR ") %></td><td class="fw-semibold"><%= number_to_currency(sale.total, unit: "PKR ") %></td><td><%= number_to_currency(sale.paid_amount, unit: "PKR ") %></td><td><%= number_to_currency(sale.balance_due, unit: "PKR ") %></td><td><span class="badge bg-<%= sale.paid? ? "success" : sale.cancelled? ? "secondary" : "warning" %>"><%= sale.status.humanize %></span></td></tr><% end %>
   </tbody></table></div></div>

@@ -1,7 +1,10 @@
 <%= turbo_frame_tag "pos_customer_selector" do %>
   <div>
     <label class="font-weight-bold" for="pos-customer">Customer</label>
-    <select id="pos-customer" class="form-control" data-pos-customer data-action="change->pos#selectCustomer">
+              <%#= form.collection_select :item_id, Item.order(:name), :id, :name, { include_blank: "Select an item" }, class: "form-control select2" %>
+
+    <select id="pos-customer" class="form-control select2" data-pos-customer data-action="change->pos#selectCustomer">
+
       <option value="">Walk-in</option>
       <% @customers&.each do |customer| %>
         <% if customer.nil? %>

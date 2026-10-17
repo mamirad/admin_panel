@@ -1,39 +1,96 @@
 <%= turbo_frame_tag "pos-category-items" do %>
-<section aria-label="Category items">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h5 mb-0"><%= category&.name || "Uncategorized" %></h2>
-  </div>
-  <% if category_items.empty? %>
-    <p class="text-muted">No active items in this category.</p>
-  <% else %>
-    <div class="row" style="gap: 0.5rem;">
-        
-            <% category_items.each do |item| %>
-            <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3" style="gap: 0.5rem;" aria-label="Category items">
-                <% inventory = default_inventories[item.id] %>
-                <% available = available_quantities[item.id].to_d %>
-                <% if available.positive? && inventory.present? %>
-                <button type="button" class="card border p-2 text-left w-100" data-action="click->pos#addCategoryItem" data-item-id="<%= item.id %>" data-category-id="<%= category&.id || 'uncategorized' %>" aria-label="Add <%= item.name %> to current sale">
-                <% else %>
-                <button type="button" class="card border p-2 text-left w-100" disabled aria-label="<%= item.name %>, out of stock">
-                <% end %>
-                    <span class="d-flex align-items-center">
-                    <% if item.image.attached? %>
-                    <%= image_tag item.image.variant(resize_to_limit: [64, 64]), alt: "", width: 52, height: 52, class: "rounded mr-2", style: "flex: 0 0 52px; object-fit: cover;" %>
-                    <% else %>
-                    <span class="bg-light text-muted d-flex align-items-center justify-content-center rounded mr-2" style="width: 52px; height: 52px; flex: 0 0 52px;" aria-hidden="true">--</span>
-                    <% end %>
-                    <span class="d-flex flex-column overflow-hidden">
-                        <span class="font-weight-bold text-truncate"><%= item.name %></span>
-                        <span class="small text-muted">Qty: <%= number_with_precision(available, precision: 2, strip_insignificant_zeros: true) %><%= " · Out of stock" unless available.positive? %></span>
-                        <span class="small"> <%= number_to_currency(item.effective_sale_cost(inventory).to_d, unit: "₨") %></span>
-                    </span>
-                    </span>
-                </button>
-                        </div>
+  <section aria-label="Category items">
 
-            <% end %>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">
+        <%= category&.name || "Uncategorized" %>
+      </h2>
     </div>
-  <% end %>
-</section>
+
+    <% if category_items.empty? %>
+      <p class="text-muted">No active items in this category.</p>
+    <% else %>
+
+      <div class="row">
+
+        <% category_items.each do |item| %>
+          <% inventory = default_inventories[item.id] %>
+          <% available = available_quantities[item.id].to_d %>
+          <% in_stock = available.positive? && inventory.present? %>
+
+          <div class="col-6 col-sm-4 col-md-3 col-lg-3 mb-2">
+
+            <button
+              type="button"
+              class="card border p-2 text-left w-100 h-100"
+              <% if in_stock %>
+                data-action="click->pos#addCategoryItem"
+                data-item-id="<%= item.id %>"
+                data-category-id="<%= category&.id || 'uncategorized' %>"
+                aria-label="Add <%= item.name %> to current sale"
+              <% else %>
+                disabled
+                aria-label="<%= item.name %>, out of stock"
+              <% end %>
+            >
+
+              <span class="d-flex align-items-center w-100">
+
+                <% if item.image.attached? %>
+                  <%= image_tag(
+                    item.image.variant(resize_to_limit: [64, 64]),
+                    alt: "",
+                    width: 52,
+                    height: 52,
+                    class: "rounded mr-2",
+                    style: "flex: 0 0 52px; object-fit: cover;"
+                  ) %>
+                <% else %>
+                  <span
+                    class="bg-light text-muted d-flex align-items-center justify-content-center rounded mr-2"
+                    style="width: 52px; height: 52px; flex: 0 0 52px;"
+                    aria-hidden="true"
+                  >
+                    --
+                  </span>
+                <% end %>
+
+                <span class="d-flex flex-column overflow-hidden text-left">
+
+                  <span class="font-weight-bold text-truncate d-block">
+                    <%= item.name %>
+                  </span>
+
+                  <span class="small text-muted">
+                    Qty:
+                    <%= number_with_precision(
+                      available,
+                      precision: 2,
+                      strip_insignificant_zeros: true
+                    ) %>
+
+                    <%= " · Out of stock" unless in_stock %>
+                  </span>
+
+                  <span class="small font-weight-bold">
+                    <%= number_to_currency(
+                      item.effective_sale_cost(inventory).to_d,
+                      unit: "₨"
+                    ) if inventory.present?%>
+                  </span>
+
+                </span>
+
+              </span>
+
+            </button>
+
+          </div>
+        <% end %>
+
+      </div>
+
+    <% end %>
+
+  </section>
 <% end %>

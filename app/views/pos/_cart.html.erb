@@ -21,7 +21,9 @@
           <tbody>
         <% @cart.lines.each do |line| %>
           <% item_id = line["item_id"] || line[:item_id] %>
-          <% quantity = (line["quantity"] || line[:quantity]).to_i %>
+          <% quantity = (line["quantity"] || line[:quantity]).to_d %>
+          <% quantity_display = quantity.frac.zero? ? quantity.to_i : number_with_precision(quantity, precision: 3, strip_insignificant_zeros: false) %>
+          <% unit_of_measure = line["unit_of_measure"] || line[:unit_of_measure] %>
           <% price = (line["unit_price"] || line[:unit_price]).to_d %>
           <% priced_line = pricing.lines.find { |priced| priced.item.id == item_id.to_i } %>
           <% total = priced_line ? priced_line.line_total : (price * quantity).to_d %>
@@ -44,7 +46,10 @@
                     <path d="m10.273 2.513-.921-.944.715-.698.622.637.89-.011a2.89 2.89 0 0 1 2.924 2.924l-.01.89.636.622a2.89 2.89 0 0 1 0 4.134l-.637.622.011.89a2.89 2.89 0 0 1-2.924 2.924l-.89-.01-.622.636a2.89 2.89 0 0 1-4.134 0l-.622-.637-.89.011a2.89 2.89 0 0 1-2.924-2.924l.01-.89-.636-.622a2.89 2.89 0 0 1 0-4.134l.637-.622-.011-.89a2.89 2.89 0 0 1 2.924-2.924l.89.01.622-.636a2.89 2.89 0 0 1 4.134 0l-.715.698a1.89 1.89 0 0 0-2.704 0l-.92.944-1.32-.016a1.89 1.89 0 0 0-1.911 1.912l.016 1.318-.944.921a1.89 1.89 0 0 0 0 2.704l.944.92-.016 1.32a1.89 1.89 0 0 0 1.912 1.911l1.318-.016.921.944a1.89 1.89 0 0 0 2.704 0l.92-.944 1.32.016a1.89 1.89 0 0 0 1.911-1.912l-.016-1.318.944-.921a1.89 1.89 0 0 0 0-2.704l-.944-.92.016-1.32a1.89 1.89 0 0 0-1.912-1.911z"/>
                   </svg>
                 </div>
-                <input type="number" min="1" class="cart_input_qty text-center" value="<%= quantity %>" data-turbo="true" data-action="change->pos#changeQty" data-item-id="<%= item_id %>" style="max-width: 4.5rem;">
+                <input type="number" min="0.01" step="0.01" class="cart_input_qty text-center" value="<%= quantity_display %>" data-turbo="true" data-action="change->pos#changeQty" data-item-id="<%= item_id %>" style="max-width: 4.5rem;" aria-label="Quantity for <%= line["name"] || line[:name] %>">
+                <% if unit_of_measure.present? %>
+                  <span class="small text-muted ml-1"><%= unit_of_measure %></span>
+                <% end %>
                 <div class="input-group-append">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-patch-plus" viewBox="0 0 16 16" data-turbo="true" data-action="click->pos#incrementLine" data-item-id="<%= item_id %>">
                       <path fill-rule="evenodd" d="M8 5.5a.5.5 0 0 1 .5.5v1.5H10a.5.5 0 0 1 0 1H8.5V10a.5.5 0 0 1-1 0V8.5H6a.5.5 0 0 1 0-1h1.5V6a.5.5 0 0 1 .5-.5"/>

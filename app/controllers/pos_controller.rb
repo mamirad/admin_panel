@@ -35,7 +35,7 @@ class PosController < ApplicationController
 
   def search
     query = params[:query].to_s.strip
-    quantity = params[:quantity].to_i
+    quantity = params[:quantity].presence || "1"
     items = []
 
     if query.length >= 3
@@ -60,11 +60,18 @@ class PosController < ApplicationController
 
   def add_item
     item_id = params[:item_id].presence || params[:product_id].presence
-    qty = params[:quantity].presence || 1
+    qty = (params[:quantity].presence || 1).to_d
     item = Item.find_by(id: item_id) || Item.find_by(sku: params[:code].to_s) || Item.find_by("LOWER(sku) = ?", params[:code].to_s.downcase)
     inventory = item&.fifo_inventory
-    available_qty =Inventory.available_quantity(item_id: item.id).to_d
-    if item.blank? || inventory.blank? || available_qty <= 0 ||   qty.to_d > available_qty
+    available_qty = item.present? ? Inventory.available_quantity(item_id: item.id).to_d : 0.to_d
+    existing_quantity = item.present? ? (cart_line(item.id)&.dig(:quantity) || 0).to_d : 0.to_d
+    if !qty.positive? || qty != qty.round(2)
+      flash.now[:alert] = "Enter a valid quantity with up to two decimal places."
+      render_pos_update(category_id: params[:category_id])
+      return
+    end
+
+    if item.blank? || inventory.blank? || available_qty <= 0 || qty + existing_quantity > available_qty
       flash.now[:alert] = "#{item&.name || 'Item'} not found or insufficient stock"
       render_pos_update(category_id: params[:category_id])
       return
@@ -111,13 +118,21 @@ class PosController < ApplicationController
     item_id = params[:item_id]
     qty = params[:quantity]
     available_qty = Inventory.available_quantity(item_id: item_id).to_d
+    if qty.to_d.positive? && qty.to_d != qty.to_d.round(2)
+      flash.now[:alert] = "Enter a quantity with up to two decimal places."
+      render_pos_update
+      return
+    end
+
     if qty.to_d > available_qty
       flash.now[:alert] = "Quantity exceeds available stock."
       render_pos_update
       return
     end
 
-    @cart.set_qty(item_id, qty)
+    unless @cart.set_qty(item_id, qty)
+      flash.now[:alert] = "Enter a valid quantity."
+    end
     render_pos_update
   end
 

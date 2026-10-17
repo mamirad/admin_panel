@@ -13,7 +13,7 @@
     </header>
     <div class="small mb-2"><strong>Customer:</strong> <%= @sale.business_partner&.name || "Walk-in customer" %></div>
     <table class="table table-sm"><thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Total</th></tr></thead><tbody>
-      <% @sale.sale_items.each do |item| %><tr><td><%= item.product.item.name %><br><small><%= number_to_currency(item.unit_price, unit: "PKR ") %></small></td><td class="text-end"><%= item.quantity %></td><td class="text-end"><%= number_to_currency(item.line_total, unit: "PKR ") %></td></tr><% end %>
+      <% @sale.sale_items.each do |item| %><tr><td><%= item.product.item.name %><br><small><%= number_to_currency(item.unit_price, unit: "PKR ") %></small></td><td class="text-end"><%= number_with_precision(item.quantity, precision: item.quantity.frac.zero? ? 0 : 3, strip_insignificant_zeros: false) %> <%= item.product.unit_of_measure %></td><td class="text-end"><%= number_to_currency(item.line_total, unit: "PKR ") %></td></tr><% end %>
     </tbody></table>
     <div class="receipt-totals ms-auto">
       <div class="d-flex justify-content-between"><span>Subtotal</span><span><%= number_to_currency(@sale.subtotal, unit: "PKR ") %></span></div>

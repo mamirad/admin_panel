@@ -19,8 +19,8 @@ class PosCart
     item = Item.find_by(id: item_id)
     return false if item.nil? || !item.active?
 
-    qty = quantity.to_i
-    qty = 1 if qty <= 0
+    qty = quantity.to_d
+    return false unless qty.positive? && qty == qty.round(2)
 
     existing = find_line(item_id)
     if existing
@@ -46,7 +46,7 @@ class PosCart
     line = find_line(item_id)
     return false if line.nil?
 
-    if line[:quantity] > 1
+    if line[:quantity].to_d > 1
       line[:quantity] -= 1
     else
       remove_item(item_id)
@@ -57,7 +57,9 @@ class PosCart
   end
 
   def set_qty(item_id, quantity)
-    qty = quantity.to_i
+    qty = quantity.to_d
+    return false if qty.positive? && qty != qty.round(2)
+
     if qty <= 0
       remove_item(item_id)
     else
@@ -221,7 +223,8 @@ class PosCart
       item_id: line["item_id"] || line[:item_id],
       name: line["name"] || line[:name],
       sku: line["sku"] || line[:sku],
-      quantity: (line["quantity"] || line[:quantity] || 1).to_i,
+      unit_of_measure: line["unit_of_measure"] || line[:unit_of_measure],
+      quantity: (line["quantity"] || line[:quantity] || 1).to_d,
       unit_price: (line["unit_price"] || line[:unit_price] || 0).to_d,
       line_discount: (line["line_discount"] || line[:line_discount] || { type: "percent", value: 0 })
     }
@@ -239,6 +242,7 @@ class PosCart
       item_id: item.id,
       name: item.name,
       sku: item.sku,
+      unit_of_measure: item.unit_of_measure,
       quantity: quantity,
       unit_price: (item.effective_sale_cost(inventory) || 0).to_d,
       line_discount: { type: "percent", value: 0 }

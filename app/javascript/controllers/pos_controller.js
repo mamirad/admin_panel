@@ -85,9 +85,7 @@ export default class extends Controller {
       }
     }
 
-    const prefixMatch = rawValue.match(/^(\d+)\*/)
-    const quantity = prefixMatch ? Number(prefixMatch[1]) : 1
-    const code = prefixMatch ? rawValue.replace(prefixMatch[0], '') : rawValue
+    const { quantity, query: code } = this.parseQuantityPrefix(rawValue)
 
     this.submitAction('/pos/add_item', { code, quantity })
     this.searchInputTarget.value = ''
@@ -101,21 +99,25 @@ export default class extends Controller {
       return
     }
 
-    const query = this.searchInputTarget.value.trim()
+    const { quantity, query } = this.parseQuantityPrefix(this.searchInputTarget.value.trim())
     if (query.length < 3) {
       this.hideResults()
       return
     }
 
-    await this.fetchSuggestions(query)
+    await this.fetchSuggestions(query, quantity)
   }
 
-  async fetchSuggestions(query) {
+  parseQuantityPrefix(value) {
+    const prefixMatch = value.match(/^(\d+(?:\.\d+)?)\*/)
+    return prefixMatch
+      ? { quantity: prefixMatch[1], query: value.slice(prefixMatch[0].length) }
+      : { quantity: '1', query: value }
+  }
+
+  async fetchSuggestions(query, quantity) {
     try {
-    const prefixMatch = query.match(/^(\d+)\*/)
-    const quantity = prefixMatch ? Number(prefixMatch[1]) : 1
-    const searched_query = prefixMatch ? query.replace(prefixMatch[0], '') : query
-      const response = await fetch(`/pos/search?query=${encodeURIComponent(searched_query)}&quantity=${quantity}`, {
+      const response = await fetch(`/pos/search?query=${encodeURIComponent(query)}&quantity=${encodeURIComponent(quantity)}`, {
         method: 'GET',
         headers: {
           Accept: 'application/json',
@@ -140,7 +142,7 @@ export default class extends Controller {
       this.searchResultsTarget.innerHTML = items.map((item) => `
         <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
                 data-action="click->pos#selectSearchedItem"
-                data-item-id="${item.id}" data-item-quantity="${item.quantity}">
+                data-item-id="${item.id}" data-item-quantity="${this.escapeHtml(item.quantity)}">
           <span>
             <span class="fw-semibold d-block">${this.escapeHtml(item.name)}</span>
             <small class="text-muted">${this.escapeHtml(item.sku || 'No SKU')}</small>

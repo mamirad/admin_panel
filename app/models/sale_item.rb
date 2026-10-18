@@ -16,7 +16,7 @@ class SaleItem < ApplicationRecord
     self.unit_purchase_cost ||= product.unit_purchase_cost
     self.unit_sale_cost ||= product.item.effective_sale_cost(product)
     self.unit_cost ||= unit_purchase_cost
-    self.profit = ((unit_sale_cost.to_d - unit_purchase_cost.to_d) * quantity.to_d - discount.to_d).round(2)
+    self.profit = ((unit_price.to_d - unit_purchase_cost.to_d) * quantity.to_d - discount.to_d).round(2)
   end
 
   def profit_inputs_changed?
@@ -26,6 +26,6 @@ class SaleItem < ApplicationRecord
 
   def recalculate_profit_snapshot
     self.unit_sale_cost = unit_price if will_save_change_to_unit_price?
-    self.profit = ((unit_sale_cost.to_d - unit_purchase_cost.to_d) * quantity.to_d - discount.to_d).round(2)
+    self.profit = ((unit_price.to_d - unit_purchase_cost.to_d) * quantity.to_d - discount.to_d).round(2)
   end
 end

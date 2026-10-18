@@ -42,8 +42,8 @@ module Sales
       sale.plutus_entries.to_a.each do |entry|
         Plutus::Entry.create!(description: "Reversal of entry #{entry.id} for #{sale.invoice_no}",
                               commercial_document: sale,
-                              debits: entry.credits.map { |amount| { account: amount.account, amount: amount.amount } },
-                              credits: entry.debits.map { |amount| { account: amount.account, amount: amount.amount } })
+                              debits: entry.credit_amounts.map { |amount| { account: amount.account, amount: amount.amount } },
+                              credits: entry.debit_amounts.map { |amount| { account: amount.account, amount: amount.amount } })
       end
     end
 

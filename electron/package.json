@@ -1,0 +1,25 @@
+{
+  "name": "my-desktop-app",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "get-port": "^5.1.1"
+  },
+  "devDependencies": {
+    "electron": "*",
+    "electron-builder": "*"
+  },
+  "build": {
+    "appId": "com.yourcompany.myapp",
+    "productName": "MyApp",
+    "win": { "target": "nsis", "signAndEditExecutable": false },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "extraResources": [
+      { "from": "resources-src/admin_panel", "to": "admin_panel" }
+    ]
+  }
+}

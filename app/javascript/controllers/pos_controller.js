@@ -25,9 +25,12 @@ export default class extends Controller {
     } else if (event.key === 'F3') {
       event.preventDefault()
       this.couponInputTarget?.focus()
-    } else if (event.key === 'F11') {
+    } else if (event.key === 'F10') {
       event.preventDefault()
       this.pay()
+    } else if (event.key === 'F11') {
+      event.preventDefault()
+      this.exactPayment()
     } else if (event.key === 'F12') {
       event.preventDefault()
       this.submitCheckout()
@@ -305,12 +308,12 @@ export default class extends Controller {
   }
 
   exactPayment() {
-    this.paymentAmountTargets.forEach((input) => { input.value = input.dataset.paymentMethod === 'cash' ? this.payTotalTarget.textContent : '0' })
+    this.paymentAmountTargets.forEach((input) => { input.value = input.dataset.posPaymentMethod === 'cash' ? this.payTotalTarget.textContent : '0' })
     this.updatePaymentSummary()
   }
 
   setQuickCash(event) {
-    this.paymentAmountTargets.forEach((input) => { input.value = input.dataset.paymentMethod === 'cash' ? event.currentTarget.dataset.amount : '0' })
+    this.paymentAmountTargets.forEach((input) => { input.value = input.dataset.posPaymentMethod === 'cash' ? event.currentTarget.dataset.amount : '0' })
     this.updatePaymentSummary()
   }
 

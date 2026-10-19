@@ -102,7 +102,73 @@ async function ensureLicense(parent) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  NAVIGATION (back / forward)                                        */
+/*  SETTINGS (saved in userData/settings.json)                         */
+/* ------------------------------------------------------------------ */
+const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
+let settings = { printer: '', silent: false };   // printer '' = system default
+
+function loadSettings() {
+  try {
+    settings = { ...settings, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) };
+  } catch (e) { /* first run, keep defaults */ }
+}
+
+function setSetting(key, value) {
+  settings[key] = value;
+  try {
+    fs.mkdirSync(path.dirname(settingsFile()), { recursive: true });
+    fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 2));
+  } catch (e) { console.log('Could not save settings', e.message); }
+  buildMenu();
+}
+
+/* ------------------------------------------------------------------ */
+/*  PRINTERS                                                           */
+/* ------------------------------------------------------------------ */
+let printers = [];
+
+async function refreshPrinters() {
+  try {
+    if (win && !win.isDestroyed()) printers = await win.webContents.getPrintersAsync();
+  } catch (e) { printers = []; }
+  buildMenu();
+}
+
+// Only pages served by our own Rails server may use the print bridge
+const fromRails = e => String((e.senderFrame && e.senderFrame.url) || '').startsWith('http://127.0.0.1');
+
+ipcMain.handle('get-print-settings', e => {
+  if (!fromRails(e)) return null;
+  return { printer: settings.printer, silent: settings.silent };
+});
+
+ipcMain.handle('print-invoice', (e, opts = {}) => {
+  if (!fromRails(e)) return { ok: false, reason: 'blocked' };
+  return new Promise(resolve => {
+    const options = {
+      silent: typeof opts.silent === 'boolean' ? opts.silent : !!settings.silent,
+      printBackground: true,
+    };
+    if (settings.printer) options.deviceName = settings.printer;
+    e.sender.print(options, (ok, reason) => resolve({ ok, reason }));
+  });
+});
+
+ipcMain.handle('save-invoice-pdf', async (e, name = 'invoice') => {
+  if (!fromRails(e)) return { ok: false, reason: 'blocked' };
+  const safe = String(name).replace(/[^\w\-]+/g, '_');
+  const { filePath } = await dialog.showSaveDialog(win, {
+    defaultPath: safe + '.pdf',
+    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+  });
+  if (!filePath) return { ok: false, reason: 'cancelled' };
+  const data = await e.sender.printToPDF({ printBackground: true });
+  fs.writeFileSync(filePath, data);
+  return { ok: true, filePath };
+});
+
+/* ------------------------------------------------------------------ */
+/*  NAVIGATION (back / forward) + MENU                                 */
 /*  Works on new Electron (navigationHistory) and older Electron       */
 /* ------------------------------------------------------------------ */
 const hist = () => (win && !win.isDestroyed() ? win.webContents : null);
@@ -125,10 +191,28 @@ function goForward() {
 }
 
 function buildMenu() {
+  const printerItems = [
+    {
+      label: 'System default printer', type: 'radio', checked: !settings.printer,
+      click: () => setSetting('printer', ''),
+    },
+    ...printers.map(p => ({
+      label: p.displayName || p.name, type: 'radio', checked: settings.printer === p.name,
+      click: () => setSetting('printer', p.name),
+    })),
+    { type: 'separator' },
+    {
+      label: 'Silent print (no dialog)', type: 'checkbox', checked: !!settings.silent,
+      click: item => setSetting('silent', item.checked),
+    },
+    { label: 'Refresh printer list', click: () => refreshPrinters() },
+  ];
+
   const template = [
     { label: '◀ Back',    enabled: canBack(),    accelerator: 'Alt+Left',  click: goBack },
     { label: 'Forward ▶', enabled: canForward(), accelerator: 'Alt+Right', click: goForward },
     { label: 'Reload',    accelerator: 'F5', click: () => hist() && hist().reload() },
+    { label: 'Printer', submenu: printerItems },
     {
       label: 'Edit',
       submenu: [
@@ -256,7 +340,16 @@ function stopRails() {
 /*  APP                                                                */
 /* ------------------------------------------------------------------ */
 app.whenReady().then(async () => {
-  win = new BrowserWindow({ width: 1280, height: 800 });
+  loadSettings();
+
+  win = new BrowserWindow({
+    width: 1280, height: 800,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
 
   // License check first (key window is a child of the main window)
   if (!(await ensureLicense(win))) {
@@ -265,7 +358,8 @@ app.whenReady().then(async () => {
     return;
   }
 
-  setupNavigation();   // back / forward buttons, shortcuts, mouse buttons
+  setupNavigation();   // back / forward buttons, shortcuts, mouse buttons, printer menu
+  refreshPrinters();   // fill the Printer menu (async)
 
   win.loadURL('data:text/html,<h2 style="font-family:sans-serif">Please wait... Connecting with server</h2>');
   try {
@@ -286,7 +380,7 @@ app.whenReady().then(async () => {
   // If the app stays open past the expiry date, lock it (checked every hour)
   setInterval(() => {
     if (!licenseActive() && !quitting) {
-      dialog.showErrorBox('License expired', 'Your license has expired. Please contact support 03014965032 to renew.');
+      dialog.showErrorBox('License expired', 'Your license has expired. Please contact support to renew.');
       stopRails();
       app.quit();
     }

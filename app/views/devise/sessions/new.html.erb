@@ -1,85 +1,70 @@
-<div class="login-page d-flex align-items-center justify-content-center min-vh-100" style="background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);">
-  <div class="login-box" style="width: 100%; max-width: 420px;">
+<div class="login-page">
+  <div class="login-box">
+    <div class="login-logo">
+      <a href=""><b>Admin</b>LTE</a>
+    </div>
+    <!-- /.login-logo -->
+    <div class="card">
+      <div class="card-body login-card-body">
+        <p class="login-box-msg">Sign in to start your session</p>
+        <% if notice  %>
+          <p class="alert alert-warning" role="alert"><%= notice %></p>
+        <% end %>
+        <% if alert  %>
+          <p class="alert alert-danger" role="alert"><%= alert %></p>
+        <% end %>
+
+        <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
     
-    <div class="text-center mb-4">
-      <h1 class="h3 fw-bold mb-1">Admin Panel</h1>
-      <p class="text-muted mb-0">Sign in to continue</p>
-    </div>
-
-    <div class="card border-0 shadow-sm">
-      <div class="card-body p-4 p-md-5">
-
-        <% if notice %>
-          <div class="alert alert-warning alert-dismissible fade show" role="alert">
-            <%= notice %>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          <div class="input-group mb-3">
+            <input type="email" class="form-control" placeholder="Email" name="user[email]">
+            <div class="input-group-append">
+              <div class="input-group-text">
+                <span class="fas fa-envelope"></span>
+              </div>
+            </div>
+          </div>
+          <div class="input-group mb-3">
+            <input type="password" class="form-control" placeholder="Password" name="user[password]">
+            <div class="input-group-append">
+              <div class="input-group-text">
+                <span class="fas fa-lock"></span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-8">
+              <div class="icheck-primary">
+                <input type="checkbox" id="remember" name="user[remember_me]">
+                <label for="remember">
+                  Remember Me
+                </label>
+              </div>
+            </div>
+            <!-- /.col -->
+            <div class="col-4">
+              <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            </div>
+            <!-- /.col -->
           </div>
         <% end %>
 
-        <% if alert %>
-          <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <%= alert %>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
-        <% end %>
-
-        <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "needs-validation" }) do |f| %>
-
-          <!-- Email -->
-          <div class="mb-3">
-            <%= f.label :email, class: "form-label fw-semibold" %>
-            <div class="input-group">
-              <span class="input-group-text bg-light">
-                <i class="fas fa-envelope text-muted"></i>
-              </span>
-              <%= f.email_field :email, 
-                  class: "form-control form-control-lg", 
-                  placeholder: "Email address", 
-                  autofocus: true, 
-                  autocomplete: "email",
-                  required: true %>
-            </div>
-          </div>
-
-          <!-- Password -->
-          <div class="mb-3">
-            <%= f.label :password, class: "form-label fw-semibold" %>
-            <div class="input-group">
-              <span class="input-group-text bg-light">
-                <i class="fas fa-lock text-muted"></i>
-              </span>
-              <%= f.password_field :password, 
-                  class: "form-control form-control-lg", 
-                  placeholder: "Password", 
-                  autocomplete: "current-password",
-                  required: true %>
-            </div>
-          </div>
-
-          <!-- Remember Me + Sign In -->
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <div class="form-check">
-              <%= f.check_box :remember_me, class: "form-check-input", id: "remember_me" %>
-              <%= f.label :remember_me, "Remember me", class: "form-check-label", for: "remember_me" %>
-            </div>
-          </div>
-
-          <div class="d-grid">
-            <%= f.submit "Sign In", class: "btn btn-primary btn-lg fw-semibold" %>
-          </div>
-
-        <% end %>
-
-        <div class="text-center mt-4">
-          <%= render "devise/shared/links" %>
+        <div class="social-auth-links text-center mb-3">
+          <p>- OR -</p>
+          <a href="#" class="btn btn-block btn-primary">
+            <i class="fab fa-facebook mr-2"></i> Sign in using Facebook
+          </a>
+          <a href="#" class="btn btn-block btn-danger">
+            <i class="fab fa-google-plus mr-2"></i> Sign in using Google+
+          </a>
         </div>
+        <!-- /.social-auth-links -->
 
+        <%= render "devise/shared/links" %>
       </div>
+      <!-- /.login-card-body -->
     </div>
-
-    <p class="text-center text-muted small mt-4 mb-0">
-      &copy; <%= Date.today.year %> Admin Panel
-    </p>
-
   </div>
+  <!-- /.login-box -->
 </div>
+Grok finished responding

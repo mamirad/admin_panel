@@ -2,7 +2,7 @@
   <section aria-label="Category items">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <h2 class="h5 mb-0">
+      <h2 class="h5 mb-0 fw-bold">
         <%= category&.name || "Uncategorized" %>
       </h2>
     </div>
@@ -11,18 +11,19 @@
       <p class="text-muted">No active items in this category.</p>
     <% else %>
 
-      <div class="row">
+      <div class="row g-2">
 
         <% category_items.each do |item| %>
           <% inventory = default_inventories[item.id] %>
           <% available = available_quantities[item.id].to_d %>
           <% in_stock = available.positive? && inventory.present? %>
 
-          <div class="col-6 col-sm-4 col-md-3 col-lg-3 mb-2">
+          <div class="col-6 col-sm-4 col-md-3 col-lg-3">
 
             <button
               type="button"
-              class="card border p-2 text-left w-100 h-100"
+              class="card border-0 shadow-sm p-2 text-start w-100 h-100 product-card <%= 'opacity-50' unless in_stock %>"
+              style="transition: all 0.15s ease;"
               <% if in_stock %>
                 data-action="click->pos#addCategoryItem"
                 data-item-id="<%= item.id %>"
@@ -34,7 +35,7 @@
               <% end %>
             >
 
-              <span class="d-flex align-items-center w-100">
+              <div class="d-flex align-items-start w-100">
 
                 <% if item.image.attached? %>
                   <%= image_tag(
@@ -42,46 +43,38 @@
                     alt: "",
                     width: 52,
                     height: 52,
-                    class: "rounded mr-2",
+                    class: "rounded me-2",
                     style: "flex: 0 0 52px; object-fit: cover;"
                   ) %>
                 <% else %>
                   <span
-                    class="bg-light text-muted d-flex align-items-center justify-content-center rounded mr-2"
-                    style="width: 52px; height: 52px; flex: 0 0 52px;"
+                    class="bg-light text-muted d-flex align-items-center justify-content-center rounded me-2"
+                    style="width: 52px; height: 52px; flex: 0 0 52px; font-size: 12px;"
                     aria-hidden="true"
                   >
                     --
                   </span>
                 <% end %>
 
-                <span class="d-flex flex-column overflow-hidden text-left">
-
-                  <span class="font-weight-bold text-truncate d-block">
+                <div class="d-flex flex-column text-start overflow-hidden" style="min-width: 0;">
+                  <!-- Full name visible (no truncate) -->
+                  <span class="fw-semibold small lh-sm mb-1" style="word-break: break-word; white-space: normal;">
                     <%= item.name %>
                   </span>
 
                   <span class="small text-muted">
-                    Qty:
-                    <%= number_with_precision(
-                      available,
-                      precision: 2,
-                      strip_insignificant_zeros: true
-                    ) %>
-
+                    Qty: <%= number_with_precision(available, precision: 2, strip_insignificant_zeros: true) %>
                     <%= " · Out of stock" unless in_stock %>
                   </span>
 
-                  <span class="small font-weight-bold">
-                    <%= number_to_currency(
-                      item.effective_sale_cost(inventory).to_d,
-                      unit: "₨"
-                    ) if inventory.present?%>
-                  </span>
+                  <% if inventory.present? %>
+                    <span class="small fw-bold text-primary mt-1">
+                      <%= number_to_currency(item.effective_sale_cost(inventory).to_d, unit: "₨") %>
+                    </span>
+                  <% end %>
+                </div>
 
-                </span>
-
-              </span>
+              </div>
 
             </button>
 
@@ -94,3 +87,14 @@
 
   </section>
 <% end %>
+
+<style>
+  .product-card:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    border-color: #0d6efd !important;
+  }
+  .product-card:active:not(:disabled) {
+    transform: translateY(0);
+  }
+</style>

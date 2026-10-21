@@ -1,18 +1,107 @@
 <%= form_with model: [:admin, promotion] do |form| %>
-  <% if promotion.errors.any? %><div class="alert alert-danger"><%= promotion.errors.full_messages.to_sentence %></div><% end %>
-  <div class="row g-3">
-    <div class="col-md-8"><%= form.label :name, class: "form-label" %><%= form.text_field :name, class: "form-control", required: true, placeholder: "Weekend mustard oil offer" %></div>
-    <div class="col-md-4"><%= form.label :priority, class: "form-label" %><%= form.number_field :priority, class: "form-control", value: promotion.priority || 0 %></div>
-    <div class="col-md-4"><%= form.label :promo_type, "Promotion type", class: "form-label" %><%= form.select :promo_type, [["Percent off", "percent_off"], ["Amount off", "amount_off"], ["Buy X get Y", "buy_x_get_y"]], {}, class: "form-select" %></div>
-    <div class="col-md-4"><%= form.label :scope, class: "form-label" %><%= form.select :scope, [["Product", "product"], ["Order", "order"]], {}, class: "form-select" %></div>
-    <div class="col-md-4"><%= form.label :product_id, "Product", class: "form-label" %><%= form.collection_select :product_id, Item.where(status: :active).order(:name), :id, :name, { include_blank: "All products / order" }, class: "form-select" %></div>
-    <div class="col-md-4"><%= form.label :value, "Value / percent", class: "form-label" %><%= form.number_field :value, step: "0.01", min: 0, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :min_order_amount, class: "form-label" %><%= form.number_field :min_order_amount, step: "0.01", min: 0, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :buy_qty, "Buy quantity", class: "form-label" %><%= form.number_field :buy_qty, min: 1, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :get_qty, "Free quantity", class: "form-label" %><%= form.number_field :get_qty, min: 1, class: "form-control" %></div>
-    <div class="col-md-6"><%= form.label :starts_at, class: "form-label" %><%= form.datetime_local_field :starts_at, class: "form-control" %></div>
-    <div class="col-md-6"><%= form.label :ends_at, class: "form-label" %><%= form.datetime_local_field :ends_at, class: "form-control" %></div>
-    <div class="col-12 d-flex gap-4"><div class="form-check"><%= form.check_box :stackable, class: "form-check-input" %><%= form.label :stackable, "Can stack with another promotion", class: "form-check-label" %></div><div class="form-check"><%= form.check_box :active, class: "form-check-input" %><%= form.label :active, "Promotion is active", class: "form-check-label" %></div></div>
+  <% if promotion.errors.any? %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%= promotion.errors.full_messages.to_sentence %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% end %>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+      <div class="row g-4">
+        <!-- Name -->
+        <div class="col-md-8">
+          <%= form.label :name, class: "form-label fw-semibold" %>
+          <%= form.text_field :name, class: "form-control form-control-lg", required: true, placeholder: "Weekend mustard oil offer" %>
+        </div>
+
+        <!-- Priority -->
+        <div class="col-md-4">
+          <%= form.label :priority, class: "form-label fw-semibold" %>
+          <%= form.number_field :priority, class: "form-control form-control-lg", value: promotion.priority || 0 %>
+        </div>
+
+        <!-- Promotion Type -->
+        <div class="col-md-4">
+          <%= form.label :promo_type, "Promotion type", class: "form-label fw-semibold" %>
+          <%= form.select :promo_type, 
+              [["Percent off", "percent_off"], ["Amount off", "amount_off"], ["Buy X get Y", "buy_x_get_y"]], 
+              {}, class: "form-select" %>
+        </div>
+
+        <!-- Scope -->
+        <div class="col-md-4">
+          <%= form.label :scope, class: "form-label fw-semibold" %>
+          <%= form.select :scope, [["Product", "product"], ["Order", "order"]], {}, class: "form-select" %>
+        </div>
+
+        <!-- Product -->
+        <div class="col-md-4">
+          <%= form.label :product_id, "Product", class: "form-label fw-semibold" %>
+          <%= form.collection_select :product_id, 
+              Item.where(status: :active).order(:name), 
+              :id, :name, 
+              { include_blank: "All products / order" }, 
+              class: "form-select" %>
+        </div>
+
+        <!-- Value / Percent -->
+        <div class="col-md-4">
+          <%= form.label :value, "Value / percent", class: "form-label fw-semibold" %>
+          <%= form.number_field :value, step: "0.01", min: 0, class: "form-control", placeholder: "0.00" %>
+        </div>
+
+        <!-- Min Order Amount -->
+        <div class="col-md-4">
+          <%= form.label :min_order_amount, class: "form-label fw-semibold" %>
+          <%= form.number_field :min_order_amount, step: "0.01", min: 0, class: "form-control", placeholder: "0.00" %>
+        </div>
+
+        <!-- Buy Quantity -->
+        <div class="col-md-4">
+          <%= form.label :buy_qty, "Buy quantity", class: "form-label fw-semibold" %>
+          <%= form.number_field :buy_qty, min: 1, class: "form-control", placeholder: "e.g. 2" %>
+        </div>
+
+        <!-- Free Quantity -->
+        <div class="col-md-4">
+          <%= form.label :get_qty, "Free quantity", class: "form-label fw-semibold" %>
+          <%= form.number_field :get_qty, min: 1, class: "form-control", placeholder: "e.g. 1" %>
+        </div>
+
+        <!-- Starts At -->
+        <div class="col-md-6">
+          <%= form.label :starts_at, class: "form-label fw-semibold" %>
+          <%= form.datetime_local_field :starts_at, class: "form-control" %>
+        </div>
+
+        <!-- Ends At -->
+        <div class="col-md-6">
+          <%= form.label :ends_at, class: "form-label fw-semibold" %>
+          <%= form.datetime_local_field :ends_at, class: "form-control" %>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="col-12">
+          <div class="d-flex flex-wrap gap-4">
+            <div class="form-check form-switch">
+              <%= form.check_box :stackable, class: "form-check-input", role: "switch" %>
+              <%= form.label :stackable, "Can stack with another promotion", class: "form-check-label fw-semibold" %>
+            </div>
+            <div class="form-check form-switch">
+              <%= form.check_box :active, class: "form-check-input", role: "switch" %>
+              <%= form.label :active, "Promotion is active", class: "form-check-label fw-semibold" %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top">
+        <%= form.submit "Create Promotion", class: "btn btn-primary btn-lg px-5" %>
+        <%= link_to "Cancel", admin_promotions_path, class: "btn btn-outline-secondary btn-lg ms-2" %>
+      </div>
+
+    </div>
   </div>
-  <%= form.submit class: "btn btn-primary mt-4" %>
 <% end %>

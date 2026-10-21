@@ -1,1 +1,8 @@
-<div class="container py-4"><h1 class="h3">New promotion</h1><%= render "form", promotion: @promotion %></div>
+<div class="container-fluid py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-1 fw-bold">New Promotion</h1>
+    <p class="text-muted mb-0">Create automatic discounts for POS</p>
+  </div>
+
+  <%= render "form", promotion: @promotion %>
+</div>

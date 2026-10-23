@@ -14,8 +14,8 @@
         <div class="col-md-8">
           <%= form.label :code, class: "form-label fw-semibold" %>
           <div class="input-group">
-            <%= form.text_field :code, class: "form-control form-control-lg", required: true, placeholder: "Enter or generate coupon code" %>
-            <button type="button" class="btn btn-outline-primary" data-generate-code>
+            <%= form.text_field :code, class: "form-control form-control-sm", required: true, placeholder: "Enter or generate coupon code" %>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-generate-code>
               Generate code
             </button>
           </div>
@@ -24,7 +24,7 @@
         <!-- Discount Type -->
         <div class="col-md-4">
           <%= form.label :discount_type, class: "form-label fw-semibold" %>
-          <%= form.select :discount_type, [["Percent", "percent"], ["Amount", "amount"]], {}, class: "form-select form-select-lg" %>
+          <%= form.select :discount_type, [["Percent", "percent"], ["Amount", "amount"]], {}, class: "select2 form-control" %>
         </div>
 
         <!-- Value -->
@@ -64,7 +64,7 @@
               BusinessPartner.where(partner_type: :customer).order(:name), 
               :id, :name, 
               { include_blank: "Any customer" }, 
-              class: "form-select" %>
+              class: "select2 form-control" %>
         </div>
 
         <!-- Starts At -->
@@ -89,8 +89,8 @@
       </div>
 
       <div class="mt-4 pt-3 border-top">
-        <%= form.submit "Create Coupon", class: "btn btn-primary btn-lg px-5" %>
-        <%= link_to "Cancel", admin_coupons_path, class: "btn btn-outline-secondary btn-lg ms-2" %>
+        <%= form.submit "Create Coupon", class: "btn btn-primary btn-sm px-5" %>
+        <%= link_to "Cancel", admin_coupons_path, class: "btn btn-outline-secondary btn-sm ms-2" %>
       </div>
 
     </div>

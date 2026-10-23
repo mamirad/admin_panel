@@ -13,13 +13,13 @@
         <!-- Name -->
         <div class="col-md-8">
           <%= form.label :name, class: "form-label fw-semibold" %>
-          <%= form.text_field :name, class: "form-control form-control-lg", required: true, placeholder: "Weekend mustard oil offer" %>
+          <%= form.text_field :name, class: "form-control form-control-sm", required: true, placeholder: "Weekend mustard oil offer" %>
         </div>
 
         <!-- Priority -->
         <div class="col-md-4">
           <%= form.label :priority, class: "form-label fw-semibold" %>
-          <%= form.number_field :priority, class: "form-control form-control-lg", value: promotion.priority || 0 %>
+          <%= form.number_field :priority, class: "form-control form-control-sm", value: promotion.priority || 0 %>
         </div>
 
         <!-- Promotion Type -->
@@ -27,13 +27,13 @@
           <%= form.label :promo_type, "Promotion type", class: "form-label fw-semibold" %>
           <%= form.select :promo_type, 
               [["Percent off", "percent_off"], ["Amount off", "amount_off"], ["Buy X get Y", "buy_x_get_y"]], 
-              {}, class: "form-select" %>
+              {}, class: "select2 form-control" %>
         </div>
 
         <!-- Scope -->
         <div class="col-md-4">
           <%= form.label :scope, class: "form-label fw-semibold" %>
-          <%= form.select :scope, [["Product", "product"], ["Order", "order"]], {}, class: "form-select" %>
+          <%= form.select :scope, [["Product", "product"], ["Order", "order"]], {}, class: "form-control select2" %>
         </div>
 
         <!-- Product -->
@@ -43,7 +43,7 @@
               Item.where(status: :active).order(:name), 
               :id, :name, 
               { include_blank: "All products / order" }, 
-              class: "form-select" %>
+              class: "form-control select2" %>
         </div>
 
         <!-- Value / Percent -->
@@ -83,7 +83,7 @@
         </div>
 
         <!-- Checkboxes -->
-        <div class="col-12">
+        <div class="col-md-12">
           <div class="d-flex flex-wrap gap-4">
             <div class="form-check form-switch">
               <%= form.check_box :stackable, class: "form-check-input", role: "switch" %>
@@ -98,8 +98,8 @@
       </div>
 
       <div class="mt-4 pt-3 border-top">
-        <%= form.submit "Create Promotion", class: "btn btn-primary btn-lg px-5" %>
-        <%= link_to "Cancel", admin_promotions_path, class: "btn btn-outline-secondary btn-lg ms-2" %>
+        <%= form.submit "Create Promotion", class: "btn btn-primary btn-sm px-5" %>
+        <%= link_to "Cancel", admin_promotions_path, class: "btn btn-outline-secondary btn-sm ms-2" %>
       </div>
 
     </div>

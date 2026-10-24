@@ -1,25 +1,110 @@
-<%= form_with model: [:admin, coupon] do |form| %>
-  <% if coupon.errors.any? %><div class="alert alert-danger"><%= coupon.errors.full_messages.to_sentence %></div><% end %>
-  <div class="row g-3">
-    <div class="col-md-8"><%= form.label :code, class: "form-label" %><div class="input-group"><%= form.text_field :code, class: "form-control", required: true %><button type="button" class="btn btn-outline-secondary" data-generate-code>Generate code</button></div></div>
-    <div class="col-md-4"><%= form.label :discount_type, class: "form-label" %><%= form.select :discount_type, [["Percent", "percent"], ["Amount", "amount"]], {}, class: "form-select" %></div>
-    <div class="col-md-4"><%= form.label :value, class: "form-label" %><%= form.number_field :value, step: "0.01", min: "0.01", class: "form-control", required: true %></div>
-    <div class="col-md-4"><%= form.label :min_order_amount, class: "form-label" %><%= form.number_field :min_order_amount, step: "0.01", min: 0, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :max_discount_amount, class: "form-label" %><%= form.number_field :max_discount_amount, step: "0.01", min: 0, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :usage_limit, class: "form-label" %><%= form.number_field :usage_limit, min: 1, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :per_customer_limit, class: "form-label" %><%= form.number_field :per_customer_limit, min: 1, class: "form-control" %></div>
-    <div class="col-md-4"><%= form.label :business_partner_id, "Customer restriction", class: "form-label" %><%= form.collection_select :business_partner_id, BusinessPartner.where(partner_type: :customer).order(:name), :id, :name, { include_blank: "Any customer" }, class: "form-select" %></div>
-    <div class="col-md-6"><%= form.label :starts_at, class: "form-label" %><%= form.datetime_local_field :starts_at, class: "form-control" %></div>
-    <div class="col-md-6"><%= form.label :expires_at, class: "form-label" %><%= form.datetime_local_field :expires_at, class: "form-control" %></div>
-    <div class="col-12"><div class="form-check"><%= form.check_box :active, class: "form-check-input" %><%= form.label :active, "Coupon is active", class: "form-check-label" %></div></div>
+<%= form_with model: [:admin, coupon], class: "needs-validation" do |form| %>
+  <% if coupon.errors.any? %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%= coupon.errors.full_messages.to_sentence %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% end %>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+
+      <div class="row g-4">
+        <!-- Code + Generate -->
+        <div class="col-md-8">
+          <%= form.label :code, class: "form-label fw-semibold" %>
+          <div class="input-group">
+            <%= form.text_field :code, class: "form-control form-control-sm", required: true, placeholder: "Enter or generate coupon code" %>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-generate-code>
+              Generate code
+            </button>
+          </div>
+        </div>
+
+        <!-- Discount Type -->
+        <div class="col-md-4">
+          <%= form.label :discount_type, class: "form-label fw-semibold" %>
+          <%= form.select :discount_type, [["Percent", "percent"], ["Amount", "amount"]], {}, class: "select2 form-control" %>
+        </div>
+
+        <!-- Value -->
+        <div class="col-md-4">
+          <%= form.label :value, class: "form-label fw-semibold" %>
+          <%= form.number_field :value, step: "0.01", min: "0.01", class: "form-control", required: true, placeholder: "0.00" %>
+        </div>
+
+        <!-- Min Order -->
+        <div class="col-md-4">
+          <%= form.label :min_order_amount, class: "form-label fw-semibold" %>
+          <%= form.number_field :min_order_amount, step: "0.01", min: 0, class: "form-control", placeholder: "0.00" %>
+        </div>
+
+        <!-- Max Discount -->
+        <div class="col-md-4">
+          <%= form.label :max_discount_amount, class: "form-label fw-semibold" %>
+          <%= form.number_field :max_discount_amount, step: "0.01", min: 0, class: "form-control", placeholder: "0.00" %>
+        </div>
+
+        <!-- Usage Limit -->
+        <div class="col-md-4">
+          <%= form.label :usage_limit, class: "form-label fw-semibold" %>
+          <%= form.number_field :usage_limit, min: 1, class: "form-control", placeholder: "Unlimited" %>
+        </div>
+
+        <!-- Per Customer Limit -->
+        <div class="col-md-4">
+          <%= form.label :per_customer_limit, class: "form-label fw-semibold" %>
+          <%= form.number_field :per_customer_limit, min: 1, class: "form-control", placeholder: "Unlimited" %>
+        </div>
+
+        <!-- Customer Restriction -->
+        <div class="col-md-4">
+          <%= form.label :business_partner_id, "Customer restriction", class: "form-label fw-semibold" %>
+          <%= form.collection_select :business_partner_id, 
+              BusinessPartner.where(partner_type: :customer).order(:name), 
+              :id, :name, 
+              { include_blank: "Any customer" }, 
+              class: "select2 form-control" %>
+        </div>
+
+        <!-- Starts At -->
+        <div class="col-md-6">
+          <%= form.label :starts_at, class: "form-label fw-semibold" %>
+          <%= form.datetime_local_field :starts_at, class: "form-control" %>
+        </div>
+
+        <!-- Expires At -->
+        <div class="col-md-6">
+          <%= form.label :expires_at, class: "form-label fw-semibold" %>
+          <%= form.datetime_local_field :expires_at, class: "form-control" %>
+        </div>
+
+        <!-- Active Checkbox -->
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <%= form.check_box :active, class: "form-check-input", role: "switch" %>
+            <%= form.label :active, "Coupon is active", class: "form-check-label fw-semibold" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top">
+        <%= form.submit "Create Coupon", class: "btn btn-primary btn-sm px-5" %>
+        <%= link_to "Cancel", admin_coupons_path, class: "btn btn-outline-secondary btn-sm ms-2" %>
+      </div>
+
+    </div>
   </div>
-  <%= form.submit class: "btn btn-primary mt-4" %>
 <% end %>
+
 <script>
   document.addEventListener('click', (event) => {
     if (!event.target.matches('[data-generate-code]')) return;
     fetch('<%= generate_code_admin_coupons_path %>', { headers: { Accept: 'application/json' } })
       .then((response) => response.json())
-      .then((data) => { document.querySelector('#coupon_code').value = data.code })
+      .then((data) => { 
+        const input = document.querySelector('#coupon_code') || document.querySelector('input[name="coupon[code]"]');
+        if (input) input.value = data.code;
+      })
   })
 </script>

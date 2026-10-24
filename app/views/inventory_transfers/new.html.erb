@@ -10,7 +10,7 @@
         <div class="row g-3">
           <div class="col-md-6">
             <%= form.label :inventory_id, "Inventory batch / item", class: "form-label" %>
-            <%= form.collection_select :inventory_id, Inventory.includes(:item).order("items.name ASC"), :id, ->(inventory) { "#{inventory.item.name} · #{inventory.warehouse.name} · #{inventory.batch_number.presence || 'No batch'}" }, { include_blank: true }, class: "form-select" %>
+            <%= form.collection_select :inventory_id, Inventory.includes(:item).order("items.name ASC"), :id, ->(inventory) { "#{inventory.item.name} · #{inventory.warehouse.name} · #{inventory.batch_number.presence || 'No batch'}" }, { include_blank: true }, class: "2select form-control" %>
           </div>
           <div class="col-md-6">
             <%= form.label :reference_no, "Reference number", class: "form-label" %>
@@ -18,11 +18,11 @@
           </div>
           <div class="col-md-4">
             <%= form.label :source_warehouse_id, "Source warehouse", class: "form-label" %>
-            <%= form.collection_select :source_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "form-select" %>
+            <%= form.collection_select :source_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "2select form-control" %>
           </div>
           <div class="col-md-4">
             <%= form.label :destination_warehouse_id, "Destination warehouse", class: "form-label" %>
-            <%= form.collection_select :destination_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "form-select" %>
+            <%= form.collection_select :destination_warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: true }, class: "2select form-control" %>
           </div>
           <div class="col-md-4">
             <%= form.label :quantity, "Quantity", class: "form-label" %>
@@ -30,7 +30,7 @@
           </div>
           <div class="col-md-6">
             <%= form.label :status, "Status", class: "form-label" %>
-            <%= form.select :status, InventoryTransfer.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "form-select" %>
+            <%= form.select :status, InventoryTransfer.statuses.keys.map { |s| [s.humanize, s] }, {}, class: "2select form-control" %>
           </div>
           <div class="col-md-6">
             <%= form.label :transfer_date, "Transfer date", class: "form-label" %>

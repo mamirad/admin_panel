@@ -1,8 +1,24 @@
-<tr id="<%= dom_id category %>">
-  <td><%= link_to category.name, category_path(category) %></td>
-  <td><%= category.description %></td>
-  <td class="text-right text-nowrap">
-    <%= link_to "Edit", edit_category_path(category), class: "btn btn-sm btn-outline-secondary", data: { turbo_frame: "category_form" } %>
-    <%= button_to "Delete", category_path(category), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Delete this category? Items will become uncategorized." } } %>
+<tr id="<%= dom_id category %>" class="border-bottom">
+  <td class="ps-4">
+    <%= link_to category.name, category_path(category), class: "fw-semibold text-decoration-none" %>
+  </td>
+  <td class="text-muted">
+    <%= category.description.presence || "—" %>
+  </td>
+  <td class="text-end pe-4">
+    <div class="d-flex justify-content-end gap-2">
+      <%= link_to edit_category_path(category), 
+          class: "btn btn-sm btn-outline-primary", 
+          data: { turbo_frame: "category_form" } do %>
+        <i class="bi bi-pencil"></i> Edit
+      <% end %>
+
+      <%= button_to category_path(category), 
+          method: :delete, 
+          class: "btn btn-sm btn-outline-danger", 
+          form: { data: { turbo_confirm: "Delete this category? Items will become uncategorized." } } do %>
+        <i class="bi bi-trash"></i> Delete
+      <% end %>
+    </div>
   </td>
 </tr>

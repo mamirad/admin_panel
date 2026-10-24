@@ -3,7 +3,23 @@ class ExpensesController < ApplicationController
 
   # GET /expenses or /expenses.json
   def index
-    @expenses = Expense.all
+    @filters = params.permit(:q, :expense_account_id, :payment_account_id, :date_from, :date_to)
+    @expenses = Expense.includes(:expense_account, :payment_account).order(date_at: :desc, id: :desc)
+    @expenses = @expenses.where(expense_account_id: @filters[:expense_account_id]) if @filters[:expense_account_id].present?
+    @expenses = @expenses.where(payment_account_id: @filters[:payment_account_id]) if @filters[:payment_account_id].present?
+    query = Expense.sanitize_sql_like(@filters[:q].to_s.strip)
+    @expenses = @expenses.where("expenses.details LIKE ?", "%#{query}%") if query.present?
+
+    @expense_accounts = Plutus::Expense.order(:name)
+    @payment_accounts = Plutus::Asset.order(:name)
+
+    from_date = filter_date(:date_from)
+    to_date = filter_date(:date_to)
+    @expenses = @expenses.where("date_at >= ?", from_date) if from_date
+    @expenses = @expenses.where("date_at <= ?", to_date.end_of_day) if to_date
+
+    @total_amount = @expenses.sum(:amount)
+    @expenses = @expenses.paginate(page: params[:page], per_page: 20)
   end
 
   # GET /expenses/1 or /expenses/1.json
@@ -13,7 +29,7 @@ class ExpensesController < ApplicationController
   # GET /expenses/new
   def new
     @expense = Expense.new
-    @expense.date_at = Time.now
+    @expense.date_at = Date.current
   end
 
   # GET /expenses/1/edit
@@ -59,6 +75,16 @@ class ExpensesController < ApplicationController
   end
 
   private
+
+    def filter_date(key)
+      return if @filters[key].blank?
+
+      Date.iso8601(@filters[key])
+    rescue ArgumentError
+      @filter_error = "Enter valid ISO dates for the expense date range."
+      nil
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_expense
       @expense = Expense.find(params.expect(:id))
@@ -66,6 +92,6 @@ class ExpensesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def expense_params
-      params.expect(expense: [ :date_at, :amount, :details, :expense_name, :expense_payable ])
+      params.expect(expense: [ :date_at, :amount, :details, :expense_account_id, :payment_account_id ])
     end
 end

@@ -1,17 +1,27 @@
 <div id="<%= dom_id expense %>">
   <div>
-    <strong>Date at:</strong>
-    <%= expense.date_at %>
+    <strong>Date:</strong>
+    <%= expense.date_at ? l(expense.date_at.to_date, format: :default) : "--" %>
+  </div>
+
+  <div>
+    <strong>Category:</strong>
+    <%= expense.expense_account&.name || "--" %>
+  </div>
+
+  <div>
+    <strong>Paid from:</strong>
+    <%= expense.payment_account&.name || "--" %>
   </div>
 
   <div>
     <strong>Amount:</strong>
-    <%= expense.amount %>
+    <%= number_to_currency(expense.amount, unit: "PKR ") %>
   </div>
 
   <div>
-    <strong>Details:</strong>
-    <%= expense.details %>
+    <strong>Description:</strong>
+    <%= expense.details.presence || "--" %>
   </div>
 
 </div>

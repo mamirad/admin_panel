@@ -1,22 +1,35 @@
 class Expense < ApplicationRecord
-	include HasPlutusEntry
-	attr_accessor :expense_name, :expense_payable
-	after_create :persist_plutus_entries
+  include HasPlutusEntry
 
-	def persist_plutus_entries
-		debit = Plutus::Expense.find(expense_name)
-		credit = Plutus::Asset.find(expense_payable)
-		entry = Plutus::Entry.new(
-                description: details,
-                date: date_at,
-                commercial_document: self,
-                debits: [
-                  {account: debit, amount: amount}],
-                credits: [
-                  {account: credit, amount: amount}])
-		entry.save!
-	rescue => e
-		errors.add(:base, e.message)
-		raise
-	end
+  belongs_to :expense_account, class_name: "Plutus::Expense", optional: true
+  belongs_to :payment_account, class_name: "Plutus::Asset", optional: true
+
+  validates :date_at, presence: true
+  validates :amount, numericality: { greater_than: 0 }
+  validates :expense_account, :payment_account, presence: true
+
+  after_save :persist_plutus_entries
+  before_destroy :remove_plutus_entries
+
+  private
+
+  def persist_plutus_entries
+    remove_plutus_entries
+
+    Plutus::Entry.create!(
+      description: details.presence || "Expense",
+      date: date_at,
+      commercial_document: self,
+      debits: [{ account: expense_account, amount: amount }],
+      credits: [{ account: payment_account, amount: amount }]
+    )
+  end
+
+  def remove_plutus_entries
+    plutus_entries.includes(:credit_amounts, :debit_amounts).each do |entry|
+      entry.credit_amounts.destroy_all
+      entry.debit_amounts.destroy_all
+      entry.destroy!
+    end
+  end
 end

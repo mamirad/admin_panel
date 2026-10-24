@@ -262,6 +262,25 @@
         <% end %>
       </div>
     </div>
+    <% expense_menu_active = controller_name == "expenses" %>
+    <% expense_add_active = expense_menu_active && %w[new create].include?(action_name) %>
+    <div class="app-header__dropdown dropdown">
+      <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if expense_menu_active %>" type="button" id="expensesMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icon_paths.fetch("receipt") %>"></path></svg>
+        <span>Expenses</span>
+        <svg class="app-header__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <div class="dropdown-menu app-header__dropdown-menu" aria-labelledby="expensesMenu">
+        <%= link_to new_expense_path, data: { turbo: true, controller: "browser_url", action: "click->browser-url#push", turbo_frame: "_top" }, class: "dropdown-item app-header__dropdown-item#{' is-active' if expense_add_active}", role: "menuitem", aria: (expense_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">Record expense</span></span>
+        <% end %>
+        <%= link_to expenses_path, data: { turbo: true, controller: "browser_url", action: "click->browser-url#push", turbo_frame: "_top" }, class: "dropdown-item app-header__dropdown-item#{' is-active' if expense_menu_active && !expense_add_active}", role: "menuitem", aria: (expense_menu_active && !expense_add_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy"><span class="app-header__dropdown-label">List expenses</span></span>
+        <% end %>
+      </div>
+    </div>
     <% coupon_menu_active = controller_name == "coupons" %>
     <% coupon_add_active = coupon_menu_active && %w[new create].include?(action_name) %>
     <div class="app-header__dropdown dropdown">

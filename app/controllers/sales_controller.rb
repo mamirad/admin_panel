@@ -2,14 +2,20 @@ class SalesController < ApplicationController
   before_action :set_sale, only: %i[show receipt add_payment cancel]
 
   def index
-    @sales = Sale.includes(:business_partner).order(sold_at: :desc)
-    @sales = @sales.where("sold_at >= ?", Date.current.beginning_of_day) if params[:date].blank?
-    @sales = @sales.where(sold_at: Date.parse(params[:date]).all_day) if params[:date].present?
-    @sales = @sales.where(status: params[:status]) if params[:status].present?
-    @sales = @sales.where(business_partner_id: params[:business_partner_id]) if params[:business_partner_id].present?
-    @sales = @sales.where("invoice_no ILIKE ?", "%#{params[:invoice].to_s.strip}%") if params[:invoice].present?
-    @sales = @sales.paginate(page: params[:page], per_page: 25)
-    @customers = BusinessPartner.where(partner_type: :customer).order(:name)
+    sales = filtered_sales
+
+    respond_to do |format|
+      format.html do
+        @sales = sales.paginate(page: params[:page], per_page: 25)
+        @customers = BusinessPartner.where(partner_type: :customer).order(:name)
+      end
+      format.pdf do
+        send_data Reports::SalesPdf.new(sales: sales).render,
+          filename: "sales-#{Date.current}.pdf",
+          type: "application/pdf",
+          disposition: "attachment"
+      end
+    end
   rescue ArgumentError
     redirect_to sales_path, alert: "Invalid date filter."
   end
@@ -42,6 +48,16 @@ class SalesController < ApplicationController
   end
 
   private
+
+  def filtered_sales
+    sales = Sale.includes(:business_partner).order(sold_at: :desc)
+    sales = sales.where("sold_at >= ?", Date.current.beginning_of_day) if params[:date].blank?
+    sales = sales.where(sold_at: Date.parse(params[:date]).all_day) if params[:date].present?
+    sales = sales.where(status: params[:status]) if params[:status].present?
+    sales = sales.where(business_partner_id: params[:business_partner_id]) if params[:business_partner_id].present?
+    sales = sales.where("LOWER(invoice_no) LIKE ?", "%#{params[:invoice].to_s.strip.downcase}%") if params[:invoice].present?
+    sales
+  end
 
   def set_sale
     @sale = Sale.includes(:business_partner, :payments, sale_items: [:product, :sale_discounts]).find(params[:id])

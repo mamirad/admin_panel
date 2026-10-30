@@ -18,6 +18,7 @@ gem 'acts_as_tenant'
 gem 'terser' # for es6 js
 gem "select2-rails"
 gem 'will_paginate'
+gem 'prawn', '~> 2.5'
 
 gem 'pg'
 gem 'sqlite3'

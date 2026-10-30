@@ -1,6 +1,6 @@
 class SaleItem < ApplicationRecord
   belongs_to :sale
-  belongs_to :product, class_name: "Inventory"
+  belongs_to :product, foreign_key: :product_id, class_name: "Inventory"
   has_many :sale_discounts, dependent: :restrict_with_error
 
   validates :quantity, numericality: { greater_than: 0 }

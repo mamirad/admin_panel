@@ -21,7 +21,7 @@ class SalesController < ApplicationController
   end
 
   def show
-    @sale = Sale.includes(:business_partner, :payments, sale_items: [:product, :sale_discounts]).find(params[:id])
+    @sale = Sale.includes(:business_partner, payments: :account, sale_items: [:product, :sale_discounts]).find(params[:id])
   end
 
   def receipt
@@ -60,7 +60,7 @@ class SalesController < ApplicationController
   end
 
   def set_sale
-    @sale = Sale.includes(:business_partner, :payments, sale_items: [:product, :sale_discounts]).find(params[:id])
+    @sale = Sale.includes(:business_partner, payments: :account, sale_items: [:product, :sale_discounts]).find(params[:id])
   end
 
   def payment_params

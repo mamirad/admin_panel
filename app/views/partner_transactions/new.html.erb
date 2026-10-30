@@ -38,6 +38,17 @@
               <%= form.date_field :transaction_date, required: true, class: "form-control form-control-lg" %>
             </div>
 
+            <% if @business_partner.customer? %>
+              <div class="col-12">
+                <%= label_tag :sale_id, "Apply to sale (optional)", class: "form-label" %>
+                <%= select_tag :sale_id,
+                  options_from_collection_for_select(@outstanding_sales, :id, ->(sale) { "#{sale.invoice_no} — balance #{number_to_currency(sale.balance_due, unit: 'PKR ')}" }, params[:sale_id]),
+                  include_blank: "Allocate FIFO across outstanding sales",
+                  class: "form-control" %>
+                <div class="form-text">The selected sale is paid first. Any remaining amount goes to the oldest outstanding sales; any further balance is kept as customer credit.</div>
+              </div>
+            <% end %>
+
             <div class="col-12">
               <%= form.label :account_id, "Cash or bank account", class: "form-label" %>
               <%= form.collection_select :account_id, Plutus::Account.where(type: "Plutus::Asset"), :id, :name, { prompt: "Select account" }, { required: true, class: "form-control form-control-sm" } %>

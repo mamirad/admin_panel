@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -118,10 +118,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
 
   create_table "expenses", force: :cascade do |t|
     t.datetime "date_at"
-    t.float "amount"
+    t.decimal "amount", precision: 12, scale: 2
     t.text "details"
+    t.integer "expense_account_id"
+    t.integer "payment_account_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["date_at"], name: "index_expenses_on_date_at"
+    t.index ["expense_account_id"], name: "index_expenses_on_expense_account_id"
+    t.index ["payment_account_id"], name: "index_expenses_on_payment_account_id"
   end
 
   create_table "inventories", force: :cascade do |t|
@@ -213,6 +218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
     t.integer "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "account_id"
+    t.index ["account_id"], name: "index_payments_on_account_id"
     t.index ["sale_id"], name: "index_payments_on_sale_id"
     t.index ["user_id"], name: "index_payments_on_user_id"
   end
@@ -369,7 +376,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
     t.decimal "profit", precision: 12, scale: 2, default: "0.0", null: false
     t.decimal "unit_purchase_cost", precision: 12, scale: 2
     t.decimal "unit_sale_cost", precision: 12, scale: 2
-    t.index ["product_id"], name: "index_sale_items_on_product_id"
     t.index ["sale_id"], name: "index_sale_items_on_sale_id"
   end
 
@@ -482,6 +488,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
   add_foreign_key "coupon_redemptions", "coupons"
   add_foreign_key "coupon_redemptions", "sales"
   add_foreign_key "coupons", "business_partners"
+  add_foreign_key "expenses", "plutus_accounts", column: "expense_account_id"
+  add_foreign_key "expenses", "plutus_accounts", column: "payment_account_id"
   add_foreign_key "inventories", "items"
   add_foreign_key "inventories", "warehouses"
   add_foreign_key "inventory_transfers", "inventories"
@@ -490,6 +498,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
   add_foreign_key "items", "categories"
   add_foreign_key "partner_transactions", "business_partners"
   add_foreign_key "partner_transactions", "plutus_accounts", column: "account_id"
+  add_foreign_key "payments", "plutus_accounts", column: "account_id"
   add_foreign_key "payments", "sales"
   add_foreign_key "payments", "users"
   add_foreign_key "production_run_inputs", "inventories"
@@ -502,8 +511,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_17_000000) do
   add_foreign_key "promotions", "items", column: "product_id"
   add_foreign_key "sale_discounts", "sale_items"
   add_foreign_key "sale_discounts", "sales"
-  add_foreign_key "sale_items", "inventories", column: "product_id"
-  add_foreign_key "sale_items", "items", column: "product_id"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sales", "pos_devices"
   add_foreign_key "sales", "users"

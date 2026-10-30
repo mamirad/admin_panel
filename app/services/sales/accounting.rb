@@ -4,10 +4,10 @@ module Sales
       new(sale).post_sale
     end
 
-    def self.post_payment(sale, payment)
-      amount_account = account_for_payment(payment.payment_method)
+    def self.post_payment(sale, payment, transaction_date: Date.current)
+      amount_account = payment.account || account_for_payment(payment.payment_method)
       receivable = Plutus::Account.find_or_create_by!(name: "Accounts Receivable")
-      Plutus::Entry.create!(description: "Payment for #{sale.invoice_no}", commercial_document: sale,
+      Plutus::Entry.create!(description: "Payment for #{sale.invoice_no}", date: transaction_date, commercial_document: sale,
                             debits: [{ account: amount_account, amount: payment.amount }],
                             credits: [{ account: receivable, amount: payment.amount }])
     end

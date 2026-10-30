@@ -25,12 +25,14 @@ module Sales
 
         payment = Payment.create!(sale: sale, user: @user,
                                   payment_method: @payment[:payment_method],
-                                  amount: applied, reference: @payment[:reference])
+                                  amount: applied, reference: @payment[:reference],
+                                  account_id: @payment[:account_id])
         sale.update!(paid_amount: sale.paid_amount.to_d + applied,
                      change_given: change,
                      status: sale.paid_amount.to_d + applied >= sale.total.to_d ? :paid : :partially_paid)
-        Sales::PartnerLedgerPoster.post_payment(sale, payment)
-        Sales::Accounting.post_payment(sale, payment)
+        transaction_date = @payment[:transaction_date] || sale.sold_at.to_date
+        Sales::PartnerLedgerPoster.post_payment(sale, payment, transaction_date: transaction_date)
+        Sales::Accounting.post_payment(sale, payment, transaction_date: transaction_date)
         [sale, change]
       end
     end

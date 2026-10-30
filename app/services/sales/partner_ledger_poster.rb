@@ -4,7 +4,7 @@ module Sales
       new(sale).post_sale
     end
 
-    def self.post_payment(sale, payment)
+    def self.post_payment(sale, payment, transaction_date: sale.sold_at.to_date)
       return unless sale.business_partner&.customer?
 
       PartnerTransaction.create!(
@@ -12,13 +12,15 @@ module Sales
         transaction_type: :payment,
         debit: 0,
         credit: payment.amount,
-        transaction_date: sale.sold_at.to_date,
+        transaction_date: transaction_date,
         reference: payment,
         note: "Payment received for #{sale.invoice_no}"
       )
     end
 
     def self.payment_account_id(payment)
+      return payment.account_id if payment.account_id.present?
+
       names = {
         "cash" => "Cash",
         "jazzcash" => "JazzCash",

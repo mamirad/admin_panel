@@ -186,6 +186,21 @@
             <span class="app-header__dropdown-label">Add Partner</span>
           </span>
         <% end %>
+
+        <%= link_to business_partners_path(partner_type: 'customer'), class: "dropdown-item app-header__dropdown-item#{' is-active' if partner_list_active}", role: "menuitem", aria: (partner_list_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">List All Customers</span>
+          </span>
+        <% end %>
+
+        <%= link_to business_partners_path(partner_type: 'supplier'), class: "dropdown-item app-header__dropdown-item#{' is-active' if partner_list_active}", role: "menuitem", aria: (partner_list_active ? { current: "page" } : {}) do %>
+          <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+          <span class="app-header__dropdown-copy">
+            <span class="app-header__dropdown-label">List All suppliers</span>
+          </span>
+        <% end %>
+
         <%= link_to business_partners_path, class: "dropdown-item app-header__dropdown-item#{' is-active' if partner_list_active}", role: "menuitem", aria: (partner_list_active ? { current: "page" } : {}) do %>
           <span class="app-header__dropdown-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
           <span class="app-header__dropdown-copy">

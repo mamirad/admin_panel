@@ -29,4 +29,7 @@ module ApplicationHelper
 			end
 		end
 	end
+	def date_time_format(date_time)
+		date_time.strftime("%d %b %Y %I:%M %p")
+	end
 end

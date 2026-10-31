@@ -1,5 +1,5 @@
 {
-  "name": "my-desktop-app",
+  "name": "POS",
   "version": "1.0.0",
   "main": "main.js",
   "scripts": {
@@ -14,12 +14,21 @@
     "electron-builder": "*"
   },
   "build": {
-    "appId": "com.yourcompany.myapp",
-    "productName": "MyApp",
-    "win": { "target": "nsis", "signAndEditExecutable": false },
-    "nsis": { "oneClick": true, "perMachine": false },
+    "appId": "com.ruby.pos",
+    "productName": "POS",
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
     "extraResources": [
-      { "from": "resources-src/admin_panel", "to": "admin_panel" }
+      {
+        "from": "resources-src/admin_panel",
+        "to": "admin_panel"
+      }
     ]
   }
 }

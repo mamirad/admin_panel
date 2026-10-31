@@ -209,9 +209,9 @@ function buildMenu() {
   ];
 
   const template = [
-    { label: '◀ Back',    enabled: canBack(),    accelerator: 'Alt+Left',  click: goBack },
+    { label: '◀ Back', enabled: canBack(), accelerator: 'Alt+Left', click: goBack },
     { label: 'Forward ▶', enabled: canForward(), accelerator: 'Alt+Right', click: goForward },
-    { label: 'Reload',    accelerator: 'F5', click: () => hist() && hist().reload() },
+    { label: 'Reload', accelerator: 'F5', click: () => hist() && hist().reload() },
     { label: 'Printer', submenu: printerItems },
     {
       label: 'Edit',
@@ -289,7 +289,7 @@ async function startRails() {
   const env = railsEnv(port);
 
   // remove stale pid file from a previous crash
-  try { fs.unlinkSync(path.join(railsDir, 'tmp', 'pids', 'server.pid')); } catch (e) {}
+  try { fs.unlinkSync(path.join(railsDir, 'tmp', 'pids', 'server.pid')); } catch (e) { }
 
   let output = '';
   let startupError = null;
@@ -331,7 +331,7 @@ function stopRails() {
   quitting = true;
   if (railsProc && railsProc.pid) {
     try { execFileSync('taskkill', ['/pid', String(railsProc.pid), '/T', '/F'], { windowsHide: true }); }
-    catch (e) {}
+    catch (e) { }
     railsProc = null;
   }
 }
@@ -367,7 +367,7 @@ app.whenReady().then(async () => {
     if (!quitting) {
       await win.loadURL(`http://127.0.0.1:${port}`);
       // drop the "Please wait" page from history so Back never goes to it
-      try { win.webContents.navigationHistory?.clear?.(); } catch (e) {}
+      try { win.webContents.navigationHistory?.clear?.(); } catch (e) { }
       buildMenu();
     }
   } catch (e) {

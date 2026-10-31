@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['searchInput', 'couponInput', 'searchResults', 'payModal', 'payTotal', 'paymentAmount', 'receivedAmount', 'changeAmount', 'balanceAmount']
+  static targets = ['searchInput', 'couponInput', 'searchResults', 'payModal', 'payTotal', 'paymentAmount', 'receivedAmount', 'changeAmount', 'balanceAmount', 'walkInBalanceDiscount', 'walkInDiscountAmount']
 
   connect() {
     this.selectedLineIndex = -1
@@ -302,9 +302,11 @@ export default class extends Controller {
     const received = this.paymentAmountTargets.reduce((sum, input) => sum + Math.max(Number(input.value) || 0, 0), 0)
     const change = Math.max(received - total, 0)
     const balance = Math.max(total - received, 0)
+    const discount = this.hasWalkInBalanceDiscountTarget && this.walkInBalanceDiscountTarget.checked ? balance : 0
     this.receivedAmountTarget.textContent = received.toFixed(2)
     this.changeAmountTarget.textContent = change.toFixed(2)
-    this.balanceAmountTarget.textContent = balance.toFixed(2)
+    this.balanceAmountTarget.textContent = (balance - discount).toFixed(2)
+    if (this.hasWalkInDiscountAmountTarget) this.walkInDiscountAmountTarget.textContent = discount.toFixed(2)
   }
 
   exactPayment() {
@@ -327,6 +329,9 @@ export default class extends Controller {
       params.append('payments[][payment_method]', method)
       params.append('payments[][amount]', amount)
     })
+    if (this.hasWalkInBalanceDiscountTarget && this.walkInBalanceDiscountTarget.checked) {
+      params.append('discount_walk_in_balance', '1')
+    }
     if (token) params.append('authenticity_token', token)
 
     const button = this.element.querySelector('[data-action="click->pos#submitCheckout"]')

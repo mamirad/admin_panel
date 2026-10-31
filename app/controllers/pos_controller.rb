@@ -186,7 +186,12 @@ class PosController < ApplicationController
   end
 
   def checkout
-    sale, change = Sales::Complete.new(cart: @cart, user: current_user, payments: checkout_payments).call
+    sale, change = Sales::Complete.new(
+      cart: @cart,
+      user: current_user,
+      payments: checkout_payments,
+      discount_walk_in_balance: params[:discount_walk_in_balance] == "1"
+    ).call
 
     respond_to do |format|
       format.turbo_stream do
@@ -199,7 +204,11 @@ class PosController < ApplicationController
     @total = @cart.pricing.total
     respond_to do |format|
       format.turbo_stream do
-        render turbo_stream: turbo_stream.replace("pos_checkout", partial: "pos/pay_modal", locals: { total: @total, error: @checkout_error }),
+        render turbo_stream: turbo_stream.replace("pos_checkout", partial: "pos/pay_modal", locals: {
+          total: @total,
+          error: @checkout_error,
+          allow_walk_in_balance_discount: @cart.customer.nil?
+        }),
                status: :unprocessable_entity
       end
       format.html { redirect_to pos_path, alert: @checkout_error, status: :unprocessable_entity }
@@ -300,7 +309,11 @@ class PosController < ApplicationController
           turbo_stream.replace("pos_cart", partial: "pos/cart", locals: { cart: @cart }),
           turbo_stream.replace("pos_actions", partial: "pos/actions", locals: { cart: @cart }),
           turbo_stream.replace("pos_customer_selector", partial: "pos/customer_selector", locals: { customers: @customers||[], cart: @cart }),
-          turbo_stream.replace("pos_checkout", partial: "pos/pay_modal", locals: { total: @cart.pricing.total, error: nil }),
+          turbo_stream.replace("pos_checkout", partial: "pos/pay_modal", locals: {
+            total: @cart.pricing.total,
+            error: nil,
+            allow_walk_in_balance_discount: @cart.customer.nil?
+          }),
           helpers.turbo_stream_toast
         ]
         streams << turbo_stream.replace("pos-category-items", partial: "pos/category_items", locals: category_item_locals) if category_id.present?

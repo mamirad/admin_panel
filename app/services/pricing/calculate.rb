@@ -10,9 +10,10 @@ module Pricing
     Result = Struct.new(:lines, :subtotal, :discount, :tax, :total, :order_discounts,
                         :coupon, :coupon_error, :warnings, keyword_init: true)
 
-    def initialize(cart, settings = PosSettings.all)
+    def initialize(cart, settings = PosSettings.all, additional_order_discount: 0)
       @cart = cart
       @settings = settings
+      @additional_order_discount = additional_order_discount.to_d
     end
 
     def call
@@ -27,6 +28,10 @@ module Pricing
 
       manual_amount = manual_order_discount(running - order_discounts.sum { |row| row[:amount] })
       order_discounts << discount_row("order_manual", "Manual order discount", manual_amount, nil) if manual_amount.positive?
+      additional_amount = [@additional_order_discount, running - order_discounts.sum { |row| row[:amount] }].min
+      if additional_amount.positive?
+        order_discounts << discount_row("walk_in_balance", "Walk-in balance discount", additional_amount, nil)
+      end
       allocate_order_discounts(lines, order_discounts.sum { |row| row[:amount] })
 
       lines.each do |line|

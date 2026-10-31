@@ -80,5 +80,5 @@
       </div>
     </aside>
   </div>
-  <%= render "pos/pay_modal", total: @cart.pricing.total, error: nil %>
+  <%= render "pos/pay_modal", total: @cart.pricing.total, error: nil, allow_walk_in_balance_discount: @cart.customer.nil? %>
 </div>

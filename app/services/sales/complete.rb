@@ -2,10 +2,11 @@ module Sales
   class Complete
     class Error < StandardError; end
 
-    def initialize(cart:, user:, payments:)
+    def initialize(cart:, user:, payments:, discount_walk_in_balance: false)
       @cart = cart
       @user = user
       @payments = Array(payments)
+      @discount_walk_in_balance = discount_walk_in_balance
     end
 
     def call
@@ -14,13 +15,22 @@ module Sales
       pricing = @cart.pricing
       raise Error, "Coupon: #{pricing.coupon_error}" if pricing.coupon_error.present?
 
+      raise Error, "Payment amount must not be negative" if @payments.any? { |payment| payment[:amount].to_d.negative? }
       received = payment_total
       total = pricing.total.to_d
+      if @discount_walk_in_balance
+        raise Error, "Remaining balance discounts are only available for walk-in sales" if @cart.customer.present?
+
+        if received.positive? && received < total
+          pricing = pricing_after_walk_in_discount(pricing, received)
+          total = pricing.total.to_d
+        end
+      end
+
       paid = [received, total].min
       change = received - paid
       cash_received = payment_amount("cash")
 
-      raise Error, "Payment amount must not be negative" if @payments.any? { |payment| payment[:amount].to_d.negative? }
       raise Error, "Change can only be given from cash" if change > cash_received
       raise Error, "Select a customer for an unpaid or partially paid sale" if paid < total && @cart.customer.nil?
 
@@ -48,6 +58,33 @@ module Sales
 
     def payment_amount(payment_method)
       @payments.select { |payment| payment[:payment_method].to_s == payment_method }.sum { |payment| payment[:amount].to_d }
+    end
+
+    def pricing_after_walk_in_discount(pricing, received)
+      available_discount = pricing.lines.sum { |line| [line.gross_total - line.discount, 0.to_d].max }
+      low = 0
+      high = (available_discount * 100).floor
+
+      while low < high
+        cents = (low + high) / 2
+        candidate = calculate_pricing_with_discount(cents / 100.to_d)
+        candidate.total > received ? low = cents + 1 : high = cents
+      end
+
+      adjusted_pricing = calculate_pricing_with_discount(low / 100.to_d)
+      if adjusted_pricing.total != received
+        raise Error, "The remaining balance cannot be discounted to this exact payment amount"
+      end
+
+      adjusted_pricing
+    end
+
+    def calculate_pricing_with_discount(amount)
+      Pricing::Calculate.new(
+        @cart,
+        PosSettings.all,
+        additional_order_discount: amount
+      ).call
     end
 
     def create_sale(pricing, paid, change)

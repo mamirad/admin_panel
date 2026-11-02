@@ -7,7 +7,7 @@
 	["Cotton Oil Cake", "BYPRODUCT-COTTON-OIL-CAKE", :finished_good, :kg],
   ["Sesameseed Oil", "OIL-SESAME", :finished_good, :kg],
 	["Sesame Oil Cake", "BYPRODUCT-SESAME-OIL-CAKE", :finished_good, :kg],
-	["Wanda_29", "BYPRODUCT-WANDA_29", :finished_good, :bag],
+	["Wanda", "BYPRODUCT-WANDA", :finished_good, :bag],
 	["Chokar", "BYPRODUCT-CHOKAR", :finished_good, :bag]
 ].each do |name, sku, product_kind, unit_of_measure|
 	Item.find_or_create_by!(sku: sku) do |item|

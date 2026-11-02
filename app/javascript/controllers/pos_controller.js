@@ -16,7 +16,18 @@ export default class extends Controller {
   }
 
   handleKeyboard(event) {
-    if (event.key === 'F1') {
+    const editField = { q: '.cart_input_qty', r: '.cart_input_price', t: '.cart_input_total' }[event.key.toLowerCase()]
+    if (
+      editField &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      (!this.isTypingField(event.target) ||
+        (event.target === this.searchInputTarget && this.searchInputTarget.value.length === 0))
+    ) {
+      event.preventDefault()
+      this.focusSelectedLineField(editField)
+    } else if (event.key === 'F1') {
       event.preventDefault()
       this.focusSearchInput()
     } else if (event.key === 'F2') {
@@ -38,7 +49,11 @@ export default class extends Controller {
      else if (event.key === 'Escape' && this.hasPayModalTarget && !this.payModalTarget.hidden) {
       event.preventDefault()
       this.closePay()
-    } else if (['ArrowUp', 'ArrowDown', '+', '-', 'Delete'].includes(event.key) && this.isTypingField(event.target) === false) {
+    } else if (
+      ['ArrowUp', 'ArrowDown', '+', '-', 'Delete'].includes(event.key) &&
+      (!this.isTypingField(event.target) ||
+        (event.target === this.searchInputTarget && ['ArrowUp', 'ArrowDown'].includes(event.key)))
+    ) {
       event.preventDefault()
       this.handleLineShortcut(event.key)
     }
@@ -55,12 +70,25 @@ export default class extends Controller {
     if (key === 'ArrowDown') this.selectedLineIndex = Math.min(lines.length - 1, this.selectedLineIndex + 1)
     const line = lines[this.selectedLineIndex < 0 ? 0 : this.selectedLineIndex]
     if (!line) return
-    lines.forEach((node) => node.classList.remove('border-primary'))
-    line.classList.add('border-primary')
+    lines.forEach((node) => node.classList.remove('table-primary'))
+    line.classList.add('table-primary')
     const itemId = line.dataset.itemId
     if (key === '+') this.incrementLine({ currentTarget: { dataset: { itemId } } })
     if (key === '-') this.decrementLine({ currentTarget: { dataset: { itemId } } })
     if (key === 'Delete') this.removeFromCart({ currentTarget: { dataset: { itemId } } })
+  }
+
+  focusSelectedLineField(selector) {
+    const lines = [...this.element.querySelectorAll('[data-pos-line]')]
+    if (!lines.length) return
+
+    if (this.selectedLineIndex < 0 || this.selectedLineIndex >= lines.length) this.selectedLineIndex = 0
+    lines.forEach((node) => node.classList.remove('table-primary'))
+    const line = lines[this.selectedLineIndex]
+    line.classList.add('table-primary')
+    const input = line.querySelector(selector)
+    input?.focus()
+    input?.select()
   }
 
   focusSearchInput() {
@@ -252,6 +280,14 @@ export default class extends Controller {
     this.submitAction('/pos/set_line_price', {
       item_id: event.currentTarget.dataset.itemId,
       price: event.currentTarget.value
+    })
+    this.focusSearchInput()
+  }
+
+  setLineTotal(event) {
+    this.submitAction('/pos/set_line_total', {
+      item_id: event.currentTarget.dataset.itemId,
+      total: event.currentTarget.value
     })
     this.focusSearchInput()
   }

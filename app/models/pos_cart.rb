@@ -128,6 +128,19 @@ class PosCart
     true
   end
 
+  def set_line_total(item_id, value)
+    line = find_line(item_id)
+    return false if line.nil?
+
+    total = BigDecimal(value.to_s, exception: false)
+    quantity = line[:quantity].to_d
+    return false if total.nil? || !total.finite? || total.negative? || !quantity.positive?
+
+    line[:unit_price] = (total / quantity).round(2)
+    persist!
+    true
+  end
+
   def set_order_discount(type, value)
     val = value.to_d
     @order_discount = { type: type.to_s, value: val }

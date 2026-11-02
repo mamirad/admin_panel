@@ -145,6 +145,15 @@ class PosController < ApplicationController
     end
   end
 
+  def set_line_total
+    if @cart.set_line_total(params[:item_id], params[:total])
+      render_pos_update
+    else
+      flash.now[:alert] = "Enter a valid non-negative total."
+      render_pos_update(status: :unprocessable_entity)
+    end
+  end
+
   def remove_item
     @cart.remove_item(params[:item_id])
     render_pos_update

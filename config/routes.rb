@@ -16,6 +16,7 @@ Rails.application.routes.draw do
     post :decrement
     post :set_qty
     post :set_line_price
+    post :set_line_total
     post :remove_item
     post :undo_remove
     post :set_line_discount

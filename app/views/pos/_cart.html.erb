@@ -61,7 +61,9 @@
             <td class="text-right">
               <input id="price_<%= item_id %>" type="number" min="0" step="0.01" class="cart_input_price form-control form-control-sm text-right ml-auto" value="<%= price %>" data-turbo="true" data-action="change->pos#setLinePrice" data-item-id="<%= item_id %>" style="max-width: 8rem;" aria-label="Unit price for <%= line["name"] || line[:name] %>">
             </td>
-            <td class="text-right font-weight-bold text-nowrap"><%= number_to_currency(total, unit: "") %></td>
+            <td class="text-right">
+              <input type="number" min="0" step="0.01" class="cart_input_total form-control form-control-sm text-right ml-auto" value="<%= number_with_precision(total, precision: 2) %>" data-turbo="true" data-action="change->pos#setLineTotal" data-item-id="<%= item_id %>" style="max-width: 8rem;" aria-label="Total price for <%= line["name"] || line[:name] %>">
+            </td>
             <td class="text-right">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="red" class="bi bi-dash-circle-fill" viewBox="0 0 16 16" data-turbo="true" data-action="click->pos#removeFromCart" data-item-id="<%= item_id %>">
                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"/>
@@ -90,7 +92,14 @@
     max-width: 5rem !important;
     border: none;
   }
-  .cart_input:focus, .cart_input_price:focus{
+  .cart_input_total{
+    font-size: 15px;
+    font-weight: bold;
+    height: 18px;
+    max-width: 5rem !important;
+    border: none;
+  }
+  .cart_input:focus, .cart_input_qty:focus, .cart_input_price:focus, .cart_input_total:focus{
     outline: none;
     box-shadow: none;
   }

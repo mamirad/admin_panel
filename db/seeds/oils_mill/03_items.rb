@@ -1,5 +1,8 @@
 [
 	["Mustard Seed", "SEED-MUSTARD", :raw_material, :kg],
+	["canola Seed", "SEED-CANOLA", :raw_material, :kg],
+	["canola Oil", "OIL-CANOLA", :finished_good, :kg],
+	["canola Oil Cake", "BYPRODUCT-CANOLA-OIL-CAKE", :finished_good, :kg],
   ["Mustard Oil", "OIL-MUSTARD", :finished_good, :kg],
   ["Mustard Oil Cake", "BYPRODUCT-MUSTARD-OIL-CAKE", :finished_good, :kg],
 	["Cottonseed", "SEED-COTTON", :raw_material, :kg],

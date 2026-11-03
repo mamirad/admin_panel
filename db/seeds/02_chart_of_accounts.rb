@@ -1,6 +1,7 @@
 [
 	["Inventory", "Plutus::Asset"],
 	["Cash", "Plutus::Asset"],
+  ["Cash in Shop", "Plutus::Asset"],
   ["JazzCash", "Plutus::Asset"],
   ["Easypaisa", "Plutus::Asset"],
   ["Card", "Plutus::Asset"],

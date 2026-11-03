@@ -3,6 +3,7 @@ class SalesController < ApplicationController
 
   def index
     sales = filtered_sales
+    @daily_report_date = params[:date].presence ? Date.iso8601(params[:date]) : Date.current
 
     respond_to do |format|
       format.html do
@@ -18,6 +19,23 @@ class SalesController < ApplicationController
     end
   rescue ArgumentError
     redirect_to sales_path, alert: "Invalid date filter."
+  end
+
+  def daily_report
+    begin
+      report_date = params[:date].presence ? Date.iso8601(params[:date]) : Date.current
+    rescue Date::Error
+      return render plain: "Invalid report date.", status: :unprocessable_entity
+    end
+
+    if report_date > Date.current
+      return render plain: "Future dates are not available for sales reports.", status: :unprocessable_entity
+    end
+
+    send_data Reports::DailySalesPdf.new(date: report_date).render,
+              filename: "daily-sales-#{report_date.iso8601}.pdf",
+              type: "application/pdf",
+              disposition: "attachment"
   end
 
   def show

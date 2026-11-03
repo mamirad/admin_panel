@@ -1,0 +1,17 @@
+<% content_for :yield_heading, "Cash in Shop Balance" %>
+
+<h1>Cash in Shop</h1>
+<p>Current ledger balance: <strong><%= number_to_currency(@account.balance, unit: "") %></strong></p>
+
+<% if @balance_error.present? %>
+  <div class="alert alert-danger"><%= @balance_error %></div>
+<% end %>
+
+<%= form_with url: update_cash_in_shop_accounts_path, method: :patch, local: true do |form| %>
+  <div class="form-group">
+    <%= form.label :balance, "Set balance" %>
+    <%= form.number_field :balance, value: params[:balance] || @account.balance.to_s("F"), min: 0, step: "0.01", required: true, class: "form-control", style: "max-width: 20rem;" %>
+  </div>
+  <%= form.submit "Update balance", class: "btn btn-primary" %>
+  <%= link_to "Back to accounts", accounts_path, class: "btn btn-secondary" %>
+<% end %>

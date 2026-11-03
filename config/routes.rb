@@ -39,6 +39,7 @@ Rails.application.routes.draw do
     end
     resources :promotions
   end
+  get "sales/report.pdf", to: "sales#daily_report", as: :daily_sales_report
   resources :sales, only: [:index, :show] do
     member do
       get :receipt
@@ -61,6 +62,10 @@ Rails.application.routes.draw do
   resources :tax_rates
   resources :accounts, only: [:index, :new, :create] do
     get :ledger, on: :member
+    collection do
+      get :cash_in_shop
+      patch :update_cash_in_shop
+    end
   end
   devise_for :users
   get "dashboard/busiest_times", to: "home#busiest_times", as: :dashboard_busiest_times

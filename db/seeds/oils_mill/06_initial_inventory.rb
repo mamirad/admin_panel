@@ -5,6 +5,10 @@ cotton_oil_cake = Item.find_by!(sku: "BYPRODUCT-COTTON-OIL-CAKE")
 sesame_oil = Item.find_by!(sku: "OIL-SESAME")
 chokar = Item.find_by!(sku: "BYPRODUCT-CHOKAR")
 wanda = Item.find_by!(sku: "BYPRODUCT-WANDA")
+canola_seed = Item.find_by!(sku: "SEED-CANOLA")
+canola_oil = Item.find_by!(sku: "OIL-CANOLA")
+canola_oil_cake = Item.find_by!(sku: "BYPRODUCT-CANOLA-OIL-CAKE")
+
 mix_warehouse = Warehouse.find_by!(code: "SOM-WH-MIX-01")
 supplier = BusinessPartner.find_by!(name: "Ali Supplier")
 accounts_payable = Plutus::Account.find_by!(name: "Accounts Payable")
@@ -32,6 +36,72 @@ inventory_seeds = [
     note: "Opening mustard seed purchase on credit",
     credit: accounts_payable.id
   },
+  {
+    item: canola_seed,
+    warehouse: mix_warehouse,
+    business_partner: supplier,
+    transaction_type: :purchase,
+    quantity: 1000,
+    unit_purchase_cost: 220,
+    unit_sale_cost: 230,
+    unit_of_measure: :kg,
+    remaining_quantity: 1_000,
+    status: :active,
+    description: "Opening stock of canola seed for production and processing.",
+    barcode: "SEED-CANOLA-001",
+    batch_number: "CANOLA-2026-001",
+    expiry_date: Date.current + 1.year,
+    reorder_level: 0,
+    reorder_quantity: 0,
+    reserved_quantity: 0,
+    transaction_date: Date.current - 10.days,
+    note: "Opening canola seed purchase on credit",
+    credit: accounts_payable.id
+  },
+  {
+    item: canola_oil,
+    warehouse: mix_warehouse,
+    business_partner: supplier,
+    transaction_type: :purchase,
+    quantity: 1000,
+    unit_purchase_cost: 510,
+    unit_sale_cost: 550,
+    unit_of_measure: :kg,
+    remaining_quantity: 1_000,
+    status: :active,
+    description: "Opening stock of canola oil for production and processing.",
+    barcode: "OIL-CANOLA-001",
+    batch_number: "CANOLA-2026-001",
+    expiry_date: Date.current + 1.year,
+    reorder_level: 0,
+    reorder_quantity: 0,
+    reserved_quantity: 0,
+    transaction_date: Date.current - 10.days,
+    note: "Opening canola oil purchase on credit",
+    credit: accounts_payable.id
+  },
+  {
+    item: canola_oil_cake,
+    warehouse: mix_warehouse,
+    business_partner: supplier,
+    transaction_type: :purchase,
+    quantity: 1000,
+    unit_purchase_cost: 12,
+    unit_sale_cost: 15,
+    unit_of_measure: :kg,
+    remaining_quantity: 1_000,
+    status: :active,
+    description: "Opening stock of canola oil cake for production and processing.",
+    barcode: "BYPRODUCT-CANOLA-OIL-CAKE-001",
+    batch_number: "CANOLA-CAKE-2026-001",
+    expiry_date: Date.current + 1.year,
+    reorder_level: 0,
+    reorder_quantity: 0,
+    reserved_quantity: 0,
+    transaction_date: Date.current - 10.days,
+    note: "Opening canola oil cake purchase on credit",
+    credit: accounts_payable.id
+  },
   
   {
     item: wanda,
@@ -40,7 +110,7 @@ inventory_seeds = [
     transaction_type: :purchase,
     quantity: 1000,
     unit_purchase_cost: 3500,
-    unit_sale_cost: 3750,
+    unit_sale_cost: 3800,
     unit_of_measure: :bag,
     remaining_quantity: 1_000,
     status: :active,
@@ -127,7 +197,7 @@ inventory_seeds = [
     business_partner: supplier,
     transaction_type: :purchase,
     quantity: 1000,
-    unit_purchase_cost: 800,
+    unit_purchase_cost: 750,
     unit_sale_cost: 850,
     unit_of_measure: :kg,
     remaining_quantity: 1_000,
@@ -149,8 +219,8 @@ inventory_seeds = [
     business_partner: supplier,
     transaction_type: :purchase,
     quantity: 1000,
-    unit_purchase_cost: 120,
-    unit_sale_cost: 170,
+    unit_purchase_cost: 2000,
+    unit_sale_cost: 2200,
     unit_of_measure: :bag,
     remaining_quantity: 1_000,
     status: :active,

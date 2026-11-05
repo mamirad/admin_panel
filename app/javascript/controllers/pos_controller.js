@@ -116,9 +116,12 @@ export default class extends Controller {
       }
     }
 
-    const { quantity, query: code } = this.parseQuantityPrefix(rawValue)
+    const search = this.parseQuantityPrefix(rawValue)
+    const params = search.amount
+      ? { code: search.query, amount: search.amount }
+      : { code: search.query, quantity: search.quantity }
 
-    this.submitAction('/pos/add_item', { code, quantity })
+    this.submitAction('/pos/add_item', params)
     this.searchInputTarget.value = ''
     this.hideResults()
     this.focusSearchInput()
@@ -130,25 +133,30 @@ export default class extends Controller {
       return
     }
 
-    const { quantity, query } = this.parseQuantityPrefix(this.searchInputTarget.value.trim())
+    const { quantity, amount, query } = this.parseQuantityPrefix(this.searchInputTarget.value.trim())
     if (query.length < 3) {
       this.hideResults()
       return
     }
 
-    await this.fetchSuggestions(query, quantity)
+    await this.fetchSuggestions(query, quantity, amount)
   }
 
   parseQuantityPrefix(value) {
-    const prefixMatch = value.match(/^(\d+(?:\.\d+)?)\*/)
-    return prefixMatch
-      ? { quantity: prefixMatch[1], query: value.slice(prefixMatch[0].length) }
-      : { quantity: '1', query: value }
+    const prefixMatch = value.match(/^(\d+(?:\.\d+)?)([*/])/)
+    if (!prefixMatch) return { quantity: '1', amount: null, query: value }
+
+    const query = value.slice(prefixMatch[0].length)
+    return prefixMatch[2] === '/'
+      ? { quantity: '1', amount: prefixMatch[1], query }
+      : { quantity: prefixMatch[1], amount: null, query }
   }
 
-  async fetchSuggestions(query, quantity) {
+  async fetchSuggestions(query, quantity, amount) {
     try {
-      const response = await fetch(`/pos/search?query=${encodeURIComponent(query)}&quantity=${encodeURIComponent(quantity)}`, {
+      const searchParams = new URLSearchParams({ query, quantity })
+      if (amount) searchParams.set('amount', amount)
+      const response = await fetch(`/pos/search?${searchParams}`, {
         method: 'GET',
         headers: {
           Accept: 'application/json',
@@ -173,12 +181,13 @@ export default class extends Controller {
       this.searchResultsTarget.innerHTML = items.map((item) => `
         <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
                 data-action="click->pos#selectSearchedItem"
-                data-item-id="${item.id}" data-item-quantity="${this.escapeHtml(item.quantity)}">
+                data-item-id="${item.id}" data-item-quantity="${this.escapeHtml(item.quantity)}"
+                data-item-amount="${amount ? this.escapeHtml(amount) : ''}">
           <span>
             <span class="fw-semibold d-block">${this.escapeHtml(item.name)}</span>
             <small class="text-muted">${this.escapeHtml(item.sku || 'No SKU')}</small>
           </span>
-          <span class="badge text-bg-light">Add</span>
+          <span class="badge text-bg-light">${amount ? `Add ${this.escapeHtml(item.quantity)} ${this.escapeHtml(item.unit_of_measure || '')}` : 'Add'}</span>
         </button>
       `).join('')
 
@@ -240,7 +249,9 @@ export default class extends Controller {
   selectSearchedItem(event) {
     const itemId = event.currentTarget.dataset.itemId
     const quantity = event.currentTarget.dataset.itemQuantity || 1
-    this.submitAction('/pos/add_item', { item_id: itemId, quantity: quantity })
+    const amount = event.currentTarget.dataset.itemAmount
+    const params = amount ? { item_id: itemId, amount } : { item_id: itemId, quantity }
+    this.submitAction('/pos/add_item', params)
     this.searchInputTarget.value = ''
     this.hideResults()
     this.focusSearchInput()

@@ -36,7 +36,13 @@ class PosController < ApplicationController
   def search
     query = params[:query].to_s.strip
     quantity = params[:quantity].presence || "1"
+    amount = params[:amount]
     items = []
+
+    if amount.present? && !valid_amount?(amount)
+      render json: { items: [] }, status: :unprocessable_entity
+      return
+    end
 
     if query.length >= 3
       search_sql = "LOWER(name) LIKE :term OR LOWER(sku) LIKE :term OR sku LIKE :term"
@@ -45,12 +51,15 @@ class PosController < ApplicationController
                   .order(:name)
                   .limit(8)
                   .map do |item|
+                    inventory = item.fifo_inventory
+                    price = item.effective_sale_cost(inventory) || 0
                     {
                       id: item.id,
                       name: item.name,
                       sku: item.sku,
-                      price: item.effective_sale_cost(item.fifo_inventory) || 0,
-                      quantity: quantity
+                      price: price,
+                      quantity: amount.present? ? quantity_for_amount(amount, price) : quantity,
+                      unit_of_measure: item.unit_of_measure
                     }
                   end
     end
@@ -60,11 +69,28 @@ class PosController < ApplicationController
 
   def add_item
     item_id = params[:item_id].presence || params[:product_id].presence
+    amount = params[:amount]
     qty = (params[:quantity].presence || 1).to_d
     item = Item.find_by(id: item_id) || Item.find_by(sku: params[:code].to_s) || Item.find_by("LOWER(sku) = ?", params[:code].to_s.downcase)
     inventory = item&.fifo_inventory
     available_qty = item.present? ? Inventory.available_quantity(item_id: item.id).to_d : 0.to_d
     existing_quantity = item.present? ? (cart_line(item.id)&.dig(:quantity) || 0).to_d : 0.to_d
+
+    if amount.present?
+      unless valid_amount?(amount)
+        flash.now[:alert] = "Enter a valid total amount."
+        render_pos_update(category_id: params[:category_id])
+        return
+      end
+
+      qty = quantity_for_amount(amount, item&.effective_sale_cost(inventory))
+      unless qty.positive?
+        flash.now[:alert] = "The amount is not enough to buy this item."
+        render_pos_update(category_id: params[:category_id])
+        return
+      end
+    end
+
     if !qty.positive? || qty != qty.round(2)
       flash.now[:alert] = "Enter a valid quantity with up to two decimal places."
       render_pos_update(category_id: params[:category_id])
@@ -315,6 +341,18 @@ class PosController < ApplicationController
 
   def cart_line(item_id)
     @cart.lines.find { |line| line[:item_id].to_i == item_id.to_i }
+  end
+
+  def valid_amount?(amount)
+    amount.to_s.match?(/\A\d+(?:\.\d+)?\z/) && amount.to_d.positive?
+  end
+
+  def quantity_for_amount(amount, unit_price)
+    price = unit_price.to_d
+    return 0.to_d unless price.positive?
+
+    quantity_hundredths = (amount.to_d / price * 100).floor
+    BigDecimal(quantity_hundredths.to_s) / 100
   end
 
   def checkout_payments

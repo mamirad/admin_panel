@@ -194,6 +194,22 @@ class PosController < ApplicationController
     render_pos_update
   end
 
+  def create_customer
+    customer = BusinessPartner.new(
+      name: params[:name],
+      phone: params[:phone],
+      email: params[:email],
+      partner_type: :customer,
+      status: :active
+    )
+
+    if customer.save && @cart.set_customer(customer.id)
+      render json: { id: customer.id, name: customer.name }
+    else
+      render json: { errors: customer.errors.full_messages }, status: :unprocessable_entity
+    end
+  end
+
   def checkout
     sale, change = Sales::Complete.new(
       cart: @cart,

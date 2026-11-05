@@ -1,0 +1,25 @@
+<div class="pos-pay-modal" data-pos-target="newCustomerModal" hidden>
+  <div class="pos-pay-dialog" role="dialog" aria-modal="true" aria-labelledby="pos-new-customer-title">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 id="pos-new-customer-title" class="h4 mb-0">Add customer</h2>
+      <button type="button" class="btn-close" aria-label="Close" data-action="click->pos#closeNewCustomer">x</button>
+    </div>
+    <div class="alert alert-danger" data-pos-target="newCustomerErrors" hidden></div>
+    <form data-pos-target="newCustomerForm" data-action="submit->pos#createCustomer">
+      <div class="form-group">
+        <label for="pos-new-customer-name">Name</label>
+        <input id="pos-new-customer-name" name="name" type="text" class="form-control" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="pos-new-customer-phone">Phone</label>
+        <input id="pos-new-customer-phone" name="phone" type="tel" class="form-control" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label for="pos-new-customer-email">Email</label>
+        <input id="pos-new-customer-email" name="email" type="email" class="form-control" autocomplete="email">
+      </div>
+      <button type="submit" class="btn btn-primary">Save and select customer</button>
+      <button type="button" class="btn btn-secondary" data-action="click->pos#closeNewCustomer">Cancel</button>
+    </form>
+  </div>
+</div>

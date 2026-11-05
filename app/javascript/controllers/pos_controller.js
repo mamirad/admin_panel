@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 export default class extends Controller {
-  static targets = ['searchInput', 'couponInput', 'searchResults', 'payModal', 'payTotal', 'paymentAmount', 'receivedAmount', 'changeAmount', 'balanceAmount', 'walkInBalanceDiscount', 'walkInDiscountAmount']
+  static targets = ['searchInput', 'couponInput', 'searchResults', 'payModal', 'payTotal', 'paymentAmount', 'receivedAmount', 'changeAmount', 'balanceAmount', 'walkInBalanceDiscount', 'walkInDiscountAmount', 'newCustomerModal', 'newCustomerForm', 'newCustomerErrors']
 
   connect() {
     this.selectedLineIndex = -1
@@ -309,6 +309,61 @@ export default class extends Controller {
   selectCustomer(event) {
     const customerId = event.currentTarget.value
     this.submitAction('/pos/set_customer', { customer_id: customerId })
+  }
+
+  openNewCustomer() {
+    this.newCustomerModalTarget.hidden = false
+    this.newCustomerErrorsTarget.hidden = true
+    this.newCustomerFormTarget.querySelector('[name="name"]').focus()
+  }
+
+  closeNewCustomer() {
+    this.newCustomerModalTarget.hidden = true
+  }
+
+  async createCustomer(event) {
+    event.preventDefault()
+    const form = this.newCustomerFormTarget
+    const submitButton = form.querySelector('[type="submit"]')
+    const token = document.querySelector('meta[name="csrf-token"]')?.content
+    const params = new URLSearchParams(new FormData(form))
+    if (token) params.append('authenticity_token', token)
+    submitButton.disabled = true
+    this.newCustomerErrorsTarget.hidden = true
+
+    try {
+      const response = await fetch('/pos/create_customer', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'X-CSRF-Token': token || ''
+        },
+        body: params,
+        credentials: 'same-origin'
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        this.newCustomerErrorsTarget.textContent = (result.errors || ['Could not save customer.']).join(', ')
+        this.newCustomerErrorsTarget.hidden = false
+        return
+      }
+
+      const selector = this.element.querySelector('[data-pos-customer]')
+      const option = new Option(result.name, result.id, true, true)
+      selector.add(option)
+      selector.value = String(result.id)
+      window.$?.(selector).trigger('change.select2')
+      this.closeNewCustomer()
+      form.reset()
+    } catch (error) {
+      console.error('POS customer creation failed', error)
+      this.newCustomerErrorsTarget.textContent = 'Could not save customer. Please try again.'
+      this.newCustomerErrorsTarget.hidden = false
+    } finally {
+      submitButton.disabled = false
+    }
   }
 
   applyCoupon() {

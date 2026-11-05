@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     post :apply_coupon
     delete :remove_coupon
     post :set_customer
+    post :create_customer
     post :checkout
     delete :clear
     get :bootstrap

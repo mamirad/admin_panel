@@ -75,7 +75,7 @@
                           <tr>
                             <td><%= link_to row[:name], item_path(row[:id]) %></td>
                             <td><%= money(row[key]) %></td>
-                            <td><%= number_with_precision(row[:quantity], precision: 2) %></td>
+                            <td><%= top_product_quantity(row[:quantity], row[:unit_of_measure]) %></td>
                           </tr>
                         <% end %>
                       </tbody>

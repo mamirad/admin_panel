@@ -46,6 +46,8 @@ Rails.application.routes.draw do
       get :receipt
       post :add_payment
       post :cancel
+      patch "items/:sale_item_id", action: :update_item, as: :update_item
+      delete "items/:sale_item_id", action: :cancel_item, as: :cancel_item
     end
   end
   resources :business_partners, only: [:create]

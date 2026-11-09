@@ -34,6 +34,9 @@
                 <th>Discount</th>
                 <th>Total</th>
                 <th>Profit</th>
+                <% unless @sale.cancelled? %>
+                  <th>Actions</th>
+                <% end %>
               </tr>
             </thead>
 
@@ -49,6 +52,29 @@
                   <td><%= number_to_currency(item.discount, unit: "PKR ") %></td>
                   <td><%= number_to_currency(item.line_total, unit: "PKR ") %></td>
                   <td><%= number_to_currency(item.profit, unit: "PKR ") %></td>
+                  <% unless @sale.cancelled? %>
+                    <td class="text-nowrap">
+                      <%= form_with url: update_item_sale_path(@sale, item), method: :patch, class: "d-inline-flex align-items-center gap-1" do |form| %>
+                        <%= form.number_field :quantity, value: item.quantity, min: "0.01", step: "0.01", class: "form-control form-control-sm", style: "width: 6rem;", aria: { label: "Quantity for #{item.product.item.name}" } %>
+                        <%= form.submit "Update", class: "btn btn-sm btn-outline-primary" %>
+                      <% end %>
+                      <% if item.quantity.to_d > 1 %>
+                        <%= button_to "-1", update_item_sale_path(@sale, item), method: :patch,
+                            params: { quantity: item.quantity.to_d - 1 }, class: "btn btn-sm btn-outline-secondary",
+                            title: "Decrease quantity by one" %>
+                      <% end %>
+                      <%= button_to "+1", update_item_sale_path(@sale, item), method: :patch,
+                          params: { quantity: item.quantity.to_d + 1 }, class: "btn btn-sm btn-outline-secondary",
+                          title: "Increase quantity by one" %>
+                      <% if @sale.sale_items.size > 1 %>
+                        <%= button_to "Cancel item", cancel_item_sale_path(@sale, item), method: :delete,
+                            class: "btn btn-sm btn-outline-danger",
+                            data: { turbo_confirm: "Cancel this item, restore its stock, and update sale accounting?" } %>
+                      <% else %>
+                        <span class="small text-muted">Cancel the sale to remove its last item.</span>
+                      <% end %>
+                    </td>
+                  <% end %>
                 </tr>
               <% end %>
             </tbody>

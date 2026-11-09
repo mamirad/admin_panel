@@ -1,5 +1,5 @@
 class SalesController < ApplicationController
-  before_action :set_sale, only: %i[show receipt add_payment cancel]
+  before_action :set_sale, only: %i[show receipt add_payment cancel update_item cancel_item]
 
   def index
     sales = filtered_sales
@@ -62,6 +62,21 @@ class SalesController < ApplicationController
     Sales::Cancel.new(sale: @sale, user: current_user, reason: params[:reason]).call
     redirect_to sale_path(@sale), notice: "Sale cancelled and reversed.", status: :see_other
   rescue Sales::Cancel::Error, ActiveRecord::RecordInvalid => error
+    redirect_to sale_path(@sale), alert: error.message, status: :unprocessable_entity
+  end
+
+  def update_item
+    sale = Sales::UpdateItem.new(sale: @sale, sale_item_id: params[:sale_item_id],
+                                 quantity: params[:quantity]).call
+    redirect_to sale_path(sale), notice: "Sale item quantity updated.", status: :see_other
+  rescue Sales::UpdateItem::Error, ActiveRecord::RecordInvalid => error
+    redirect_to sale_path(@sale), alert: error.message, status: :unprocessable_entity
+  end
+
+  def cancel_item
+    sale = Sales::UpdateItem.new(sale: @sale, sale_item_id: params[:sale_item_id]).call
+    redirect_to sale_path(sale), notice: "Sale item cancelled and stock restored.", status: :see_other
+  rescue Sales::UpdateItem::Error, ActiveRecord::RecordInvalid => error
     redirect_to sale_path(@sale), alert: error.message, status: :unprocessable_entity
   end
 

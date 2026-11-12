@@ -52,7 +52,7 @@
             <div class="col-md-3">
               <div class="border rounded p-3 h-100">
                 <small class="text-muted d-block">Quantity</small>
-                <strong><%= number_with_delimiter(@inventory.quantity) %></strong>
+                <strong><%= number_with_precision(@inventory.quantity, precision: 3, strip_insignificant_zeros: true) %></strong>
               </div>
             </div>
 
@@ -140,12 +140,12 @@
 
         <div class="col-md-3">
           <div class="small text-muted">Reorder quantity</div>
-          <div><%= @inventory.reorder_quantity.presence || 0 %></div>
+          <div><%= number_with_precision(@inventory.reorder_quantity, precision: 3, strip_insignificant_zeros: true) %></div>
         </div>
 
         <div class="col-md-3">
           <div class="small text-muted">Reserved quantity</div>
-          <div><%= @inventory.reserved_quantity.presence || 0 %></div>
+          <div><%= number_with_precision(@inventory.reserved_quantity, precision: 3, strip_insignificant_zeros: true) %></div>
         </div>
 
         <div class="col-md-3">

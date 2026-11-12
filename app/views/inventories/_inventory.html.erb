@@ -16,7 +16,7 @@
 
   <div>
     <strong>Quantity:</strong>
-    <%= inventory.quantity %>
+    <%= number_with_precision(inventory.quantity, precision: 3, strip_insignificant_zeros: true) %>
   </div>
 
   <div>

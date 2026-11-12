@@ -148,7 +148,7 @@
                 <thead><tr><th>Item</th><th>Current</th><th>Reorder at</th><th>Suggested qty</th></tr></thead>
                 <tbody>
                   <% @stock_alerts[:low_stock][:rows].each do |row| %>
-                    <tr><td><%= link_to row[:name], item_path(row[:id]) %></td><td><%= number_with_precision(row[:quantity], precision: 2) %></td><td><%= number_with_precision(row[:reorder_level], precision: 2) %></td><td><%= number_with_precision(row[:reorder_quantity], precision: 2) %></td></tr>
+                    <tr><td><%= link_to row[:name], item_path(row[:id]) %></td><td><%= number_with_precision(row[:quantity], precision: 3, strip_insignificant_zeros: true) %></td><td><%= number_with_precision(row[:reorder_level], precision: 3, strip_insignificant_zeros: true) %></td><td><%= number_with_precision(row[:reorder_quantity], precision: 3, strip_insignificant_zeros: true) %></td></tr>
                   <% end %>
                 </tbody>
               </table>
@@ -170,7 +170,7 @@
                 <thead><tr><th>Item</th><th>Expires</th><th>Qty</th></tr></thead>
                 <tbody>
                   <% @stock_alerts[:expiring_soon][:rows].each do |row| %>
-                    <tr><td><%= link_to row[:name], item_path(row[:item_id]) %></td><td><%= row[:expiry_date] %></td><td><%= number_with_precision(row[:quantity], precision: 2) %></td></tr>
+                    <tr><td><%= link_to row[:name], item_path(row[:item_id]) %></td><td><%= row[:expiry_date] %></td><td><%= number_with_precision(row[:quantity], precision: 3, strip_insignificant_zeros: true) %></td></tr>
                   <% end %>
                 </tbody>
               </table>
@@ -248,7 +248,7 @@
                 <thead><tr><th>Reference</th><th>From → To</th><th>Qty</th><th>Date</th></tr></thead>
                 <tbody>
                   <% @operations[:pending_transfers][:rows].each do |transfer| %>
-                    <tr><td><%= link_to transfer[:reference], inventory_transfer_path(transfer[:id]) %></td><td><%= transfer[:source] %> → <%= transfer[:destination] %></td><td><%= number_with_precision(transfer[:quantity], precision: 2) %></td><td><%= transfer[:date] %></td></tr>
+                    <tr><td><%= link_to transfer[:reference], inventory_transfer_path(transfer[:id]) %></td><td><%= transfer[:source] %> → <%= transfer[:destination] %></td><td><%= number_with_precision(transfer[:quantity], precision: 3, strip_insignificant_zeros: true) %></td><td><%= transfer[:date] %></td></tr>
                   <% end %>
                 </tbody>
               </table>

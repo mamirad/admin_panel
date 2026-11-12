@@ -133,19 +133,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
     t.integer "item_id", null: false
     t.integer "warehouse_id", null: false
     t.integer "transaction_type", default: 0, null: false
-    t.decimal "quantity", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "unit_purchase_cost", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "unit_sale_cost", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "quantity", precision: 10, scale: 3, default: "0.0", null: false
+    t.decimal "unit_purchase_cost", precision: 10, scale: 3, default: "0.0", null: false
+    t.decimal "unit_sale_cost", precision: 10, scale: 3, default: "0.0", null: false
     t.integer "status", default: 0, null: false
     t.integer "unit_of_measure", default: 0, null: false
     t.text "description"
     t.string "barcode"
     t.string "batch_number"
     t.date "expiry_date"
-    t.decimal "reorder_level", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "reorder_quantity", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "reserved_quantity", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "remaining_quantity", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "reorder_level", precision: 10, scale: 3, default: "0.0", null: false
+    t.decimal "reorder_quantity", precision: 10, scale: 3, default: "0.0", null: false
+    t.decimal "reserved_quantity", precision: 10, scale: 3, default: "0.0", null: false
+    t.decimal "remaining_quantity", precision: 10, scale: 3, default: "0.0", null: false
     t.date "transaction_date", null: false
     t.string "reference_type"
     t.bigint "reference_id"
@@ -163,7 +163,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
     t.integer "inventory_id", null: false
     t.integer "source_warehouse_id", null: false
     t.integer "destination_warehouse_id", null: false
-    t.decimal "quantity", precision: 12, scale: 2, null: false
+    t.decimal "quantity", precision: 12, scale: 3, null: false
     t.integer "status", default: 0, null: false
     t.string "reference_no"
     t.string "note"
@@ -277,8 +277,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
   create_table "production_run_inputs", force: :cascade do |t|
     t.integer "production_run_id", null: false
     t.integer "inventory_id", null: false
-    t.decimal "quantity_consumed", precision: 12, scale: 2, null: false
-    t.decimal "quantity_wasted", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "quantity_consumed", precision: 12, scale: 3, null: false
+    t.decimal "quantity_wasted", precision: 12, scale: 3, default: "0.0", null: false
     t.string "waste_reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -290,7 +290,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
   create_table "production_run_outputs", force: :cascade do |t|
     t.integer "item_id", null: false
     t.integer "production_run_id", null: false
-    t.decimal "quantity_produced", precision: 12, scale: 2, null: false
+    t.decimal "quantity_produced", precision: 12, scale: 3, null: false
     t.decimal "market_value_per_unit", precision: 12, scale: 2, null: false
     t.decimal "allocated_cost", precision: 12, scale: 2, null: false
     t.integer "status", default: 0, null: false
@@ -363,7 +363,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
   create_table "sale_items", force: :cascade do |t|
     t.integer "sale_id", null: false
     t.integer "product_id", null: false
-    t.decimal "quantity", precision: 12, scale: 2, null: false
+    t.decimal "quantity", precision: 12, scale: 3, null: false
     t.decimal "unit_price", precision: 12, scale: 2, null: false
     t.decimal "unit_cost", precision: 12, scale: 2, default: "0.0", null: false
     t.decimal "gross_total", precision: 12, scale: 2, null: false

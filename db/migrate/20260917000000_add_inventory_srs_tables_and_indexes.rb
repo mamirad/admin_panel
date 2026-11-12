@@ -16,7 +16,7 @@ class AddInventorySrsTablesAndIndexes < ActiveRecord::Migration[8.1]
     create_table :production_run_outputs do |t|
       t.references :item, null: false, foreign_key: true
       t.references :production_run, null: false, foreign_key: true
-      t.decimal :quantity_produced, precision: 12, scale: 2, null: false
+      t.decimal :quantity_produced, precision: 12, scale: 3, null: false
       t.decimal :market_value_per_unit, precision: 12, scale: 2, null: false
       t.decimal :allocated_cost, precision: 12, scale: 2, null: false
       t.integer :status, default: 0, null: false
@@ -28,7 +28,7 @@ class AddInventorySrsTablesAndIndexes < ActiveRecord::Migration[8.1]
       t.references :inventory, null: false, foreign_key: true
       t.references :source_warehouse, null: false, foreign_key: { to_table: :warehouses }
       t.references :destination_warehouse, null: false, foreign_key: { to_table: :warehouses }
-      t.decimal :quantity, precision: 12, scale: 2, null: false
+      t.decimal :quantity, precision: 12, scale: 3, null: false
       t.integer :status, default: 0, null: false
       t.string :reference_no
       t.string :note

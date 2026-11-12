@@ -20,7 +20,7 @@ class PosCart
     return false if item.nil? || !item.active?
 
     qty = quantity.to_d
-    return false unless qty.positive? && qty == qty.round(2)
+    return false unless qty.positive? && qty == qty.round(3)
 
     existing = find_line(item_id)
     if existing
@@ -58,7 +58,7 @@ class PosCart
 
   def set_qty(item_id, quantity)
     qty = quantity.to_d
-    return false if qty.positive? && qty != qty.round(2)
+    return false if qty.positive? && qty != qty.round(3)
 
     if qty <= 0
       remove_item(item_id)

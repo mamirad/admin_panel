@@ -22,7 +22,7 @@
         <dd class="col-sm-8"><%= @inventory_transfer.destination_warehouse.name %></dd>
 
         <dt class="col-sm-4">Quantity</dt>
-        <dd class="col-sm-8"><%= @inventory_transfer.quantity %></dd>
+        <dd class="col-sm-8"><%= number_with_precision(@inventory_transfer.quantity, precision: 3, strip_insignificant_zeros: true) %></dd>
 
         <dt class="col-sm-4">Status</dt>
         <dd class="col-sm-8"><span class="badge text-bg-light text-capitalize"><%= @inventory_transfer.status %></span></dd>

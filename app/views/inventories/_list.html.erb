@@ -29,8 +29,8 @@
                   </td>
                 <% end %>
                 <td><%= warehouse.name %></td>
-                <td><strong><%= number_with_delimiter(available_quantity.to_f) %></strong> <span class="text-muted"><%= inventory.unit_of_measure.to_s %></span></td>
-                <td><strong><%= number_with_delimiter(remaining_quantity.to_f) %></strong> <span class="text-muted"><%= inventory.unit_of_measure.to_s %></span></td>
+                <td><strong><%= number_with_precision(available_quantity, precision: 3, strip_insignificant_zeros: true) %></strong> <span class="text-muted"><%= inventory.unit_of_measure.to_s %></span></td>
+                <td><strong><%= number_with_precision(remaining_quantity, precision: 3, strip_insignificant_zeros: true) %></strong> <span class="text-muted"><%= inventory.unit_of_measure.to_s %></span></td>
                 <td><%= last_row&.transaction_date&.strftime("%d %b %Y") %></td>
                 <td>
                   <%= link_to "View ledger", ledger_inventories_path(item_id: item.id, warehouse_id: warehouse.id), class: "btn btn-sm btn-outline-primary", data: { turbo: true, turbo_frame: "_top", controller: "browser_url", action: "click->browser-url#push" } %>

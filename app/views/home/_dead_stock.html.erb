@@ -8,7 +8,7 @@
             <thead><tr><th>Item</th><th>Qty</th><th>Stock value</th></tr></thead>
             <tbody>
               <% @dead_stock[:rows].each do |row| %>
-                <tr><td><%= link_to row[:name], item_path(row[:id]) %></td><td><%= number_with_precision(row[:quantity], precision: 2) %></td><td><%= money(row[:value]) %></td></tr>
+                <tr><td><%= link_to row[:name], item_path(row[:id]) %></td><td><%= number_with_precision(row[:quantity], precision: 3, strip_insignificant_zeros: true) %></td><td><%= money(row[:value]) %></td></tr>
               <% end %>
             </tbody>
           </table>

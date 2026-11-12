@@ -15,8 +15,8 @@
                         <td><%= run[:date] %></td>
                         <td><%= link_to run[:reference], production_run_path(run[:id]) %></td>
                         <td><%= link_to run[:item_name], item_path(run[:item_id]) %></td>
-                        <td><%= number_with_precision(run[:consumed], precision: 2) %></td>
-                        <td><%= number_with_precision(run[:produced], precision: 2) %></td>
+                        <td><%= number_with_precision(run[:consumed], precision: 3, strip_insignificant_zeros: true) %></td>
+                        <td><%= number_with_precision(run[:produced], precision: 3, strip_insignificant_zeros: true) %></td>
                         <td><%= number_to_percentage(run[:actual_yield], precision: 1) %></td>
                         <td><%= number_to_percentage(run[:expected_yield], precision: 1) %></td>
                         <td class="<%= 'text-danger' if run[:difference].negative? %>"><%= number_to_percentage(run[:difference], precision: 1) %></td>

@@ -32,8 +32,8 @@
                 <td><%= row.transaction_date %></td>
                 <td><%= row.item.name %></td>
                 <td><span class="badge text-bg-light"><%= row.transaction_type.to_s.humanize %></span></td>
-                <td><%= row.quantity %></td>
-                <td><%= row.remaining_quantity %></td>
+                <td><%= number_with_precision(row.quantity, precision: 3, strip_insignificant_zeros: true) %></td>
+                <td><%= number_with_precision(row.remaining_quantity, precision: 3, strip_insignificant_zeros: true) %></td>
                 <td><%= row.batch_number.presence || "—" %></td>
                 <td><%= [row.reference_type, row.reference_id].compact.join(" #") %></td>
                 <td><%= row.respond_to?(:running_balance) ? row.running_balance : "—" %></td>

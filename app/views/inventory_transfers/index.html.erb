@@ -31,7 +31,7 @@
                 <td><%= transfer.item.name %></td>
                 <td><%= transfer.source_warehouse.name %></td>
                 <td><%= transfer.destination_warehouse.name %></td>
-                <td><%= transfer.quantity %></td>
+                <td><%= number_with_precision(transfer.quantity, precision: 3, strip_insignificant_zeros: true) %></td>
                 <td><span class="badge text-bg-light text-capitalize"><%= transfer.status %></span></td>
                 <td><%= link_to "View", inventory_transfer_path(transfer), class: "btn btn-sm btn-outline-secondary" %></td>
               </tr>

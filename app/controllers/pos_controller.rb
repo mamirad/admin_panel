@@ -91,8 +91,8 @@ class PosController < ApplicationController
       end
     end
 
-    if !qty.positive? || qty != qty.round(2)
-      flash.now[:alert] = "Enter a valid quantity with up to two decimal places."
+    if !qty.positive? || qty != qty.round(3)
+      flash.now[:alert] = "Enter a valid quantity with up to three decimal places."
       render_pos_update(category_id: params[:category_id])
       return
     end
@@ -144,8 +144,8 @@ class PosController < ApplicationController
     item_id = params[:item_id]
     qty = params[:quantity]
     available_qty = Inventory.available_quantity(item_id: item_id).to_d
-    if qty.to_d.positive? && qty.to_d != qty.to_d.round(2)
-      flash.now[:alert] = "Enter a quantity with up to two decimal places."
+    if qty.to_d.positive? && qty.to_d != qty.to_d.round(3)
+      flash.now[:alert] = "Enter a quantity with up to three decimal places."
       render_pos_update
       return
     end
@@ -351,8 +351,8 @@ class PosController < ApplicationController
     price = unit_price.to_d
     return 0.to_d unless price.positive?
 
-    quantity_hundredths = (amount.to_d / price * 100).floor
-    BigDecimal(quantity_hundredths.to_s) / 100
+    quantity_thousandths = (amount.to_d / price * 1_000).floor
+    BigDecimal(quantity_thousandths.to_s) / 1_000
   end
 
   def checkout_payments

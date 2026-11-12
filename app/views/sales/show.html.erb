@@ -55,7 +55,7 @@
                   <% unless @sale.cancelled? %>
                     <td class="text-nowrap">
                       <%= form_with url: update_item_sale_path(@sale, item), method: :patch, class: "d-inline-flex align-items-center gap-1" do |form| %>
-                        <%= form.number_field :quantity, value: item.quantity, min: "0.01", step: "0.01", class: "form-control form-control-sm", style: "width: 6rem;", aria: { label: "Quantity for #{item.product.item.name}" } %>
+                        <%= form.number_field :quantity, value: item.quantity, min: "0.001", step: "0.001", class: "form-control form-control-sm", style: "width: 6rem;", aria: { label: "Quantity for #{item.product.item.name}" } %>
                         <%= form.submit "Update", class: "btn btn-sm btn-outline-primary" %>
                       <% end %>
                       <% if item.quantity.to_d > 1 %>

@@ -8,7 +8,7 @@ class Accounts::SetCashInShopBalance
   def call
     target_balance = parse_balance
     account = Plutus::Asset.find_or_create_by!(name: "Cash in Shop")
-    equity = Plutus::Equity.find_or_create_by!(name: "Opening Balance Equity")
+    cash = Plutus::Asset.find_by!(name: "Cash")
 
     Plutus::Entry.transaction do
       account.lock!
@@ -16,12 +16,12 @@ class Accounts::SetCashInShopBalance
       next account if difference.zero?
 
       cash_amount = { account: account, amount: difference.abs }
-      equity_amount = { account: equity, amount: difference.abs }
+      cash_source_amount = { account: cash, amount: difference.abs }
       Plutus::Entry.create!(
-        description: "Cash in Shop balance adjustment",
+        description: "Cash in Shop balance transfer",
         date: Date.current,
-        debits: difference.positive? ? [cash_amount] : [equity_amount],
-        credits: difference.positive? ? [equity_amount] : [cash_amount]
+        debits: difference.positive? ? [cash_amount] : [cash_source_amount],
+        credits: difference.positive? ? [cash_source_amount] : [cash_amount]
       )
       account
     end

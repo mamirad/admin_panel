@@ -12,11 +12,15 @@
     
   <div class="form-group">
     <%= form.label :business_partner_id, "Customer", class: "form-label" %>
-    <%= form.collection_select :business_partner_id, @customers, :id, :name, { include_blank: "All customers" }, class: "form-control " %>
+    <%= form.collection_select :business_partner_id, @customers, :id, :name, { include_blank: "All customers" }, class: "form-control select2 " %>
+  </div>
+  <div class="form-group">
+    <%= form.label :item_ids, "Items", class: "form-label" %>
+    <%= form.collection_select :item_ids, @items, :id, :name, { selected: params[:item_ids] }, { multiple: true, class: "form-control select2" } %>
   </div>
   <div class="form-group">
     <%= form.label :status, class: "form-label" %>
-    <%= form.select :status, Sale.statuses.keys.map { |status| [status.humanize, status] }, { include_blank: "All statuses" }, class: "form-control " %>
+    <%= form.select :status, Sale.statuses.keys.map { |status| [status.humanize, status] }, { include_blank: "All statuses" }, class: "form-control select2" %>
   </div>
   <div class="form-group">
     <%= form.submit "Filter", class: "btn btn-outline-primary" %>

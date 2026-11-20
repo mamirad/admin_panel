@@ -26,12 +26,12 @@ class BusinessPartners::IndexService
   def filter_by_name(scope)
     return scope if name.blank?
 
-    scope.where("name ILIKE ?", "%#{name}%")
+    scope.where("name LIKE ?", "%#{name}%")
   end
   def filter_by_mobile(scope)
     return scope if mobile.blank?
 
-    scope.where("mobile ILIKE ?", "%#{mobile}%")
+    scope.where("mobile LIKE ?", "%#{mobile}%")
   end
 
   def filter_by_type(scope)

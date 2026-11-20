@@ -19,6 +19,7 @@ gem 'terser' # for es6 js
 gem "select2-rails"
 gem 'will_paginate'
 gem 'prawn', '~> 2.5'
+gem 'csv'
 
 gem 'pg'
 gem 'sqlite3'

@@ -100,6 +100,7 @@ GEM
     concurrent-ruby (1.3.8)
     connection_pool (3.0.2)
     crass (1.0.7)
+    csv (3.2.8)
     date (3.5.1)
     delayed_job (4.2.0)
       activesupport (>= 3.0, < 9.0)
@@ -379,6 +380,7 @@ DEPENDENCIES
   byebug
   chartkick
   coffee-rails
+  csv
   delayed_job_active_record
   devise
   image_processing (~> 1.2)

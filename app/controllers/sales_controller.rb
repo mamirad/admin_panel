@@ -9,6 +9,7 @@ class SalesController < ApplicationController
       format.html do
         @sales = sales.paginate(page: params[:page], per_page: 25)
         @customers = BusinessPartner.where(partner_type: :customer).order(:name)
+        @items = Item.order(:name)
       end
       format.pdf do
         send_data Reports::SalesPdf.new(sales: sales).render,
@@ -89,6 +90,8 @@ class SalesController < ApplicationController
     sales = sales.where(status: params[:status]) if params[:status].present?
     sales = sales.where(business_partner_id: params[:business_partner_id]) if params[:business_partner_id].present?
     sales = sales.where("LOWER(invoice_no) LIKE ?", "%#{params[:invoice].to_s.strip.downcase}%") if params[:invoice].present?
+    item_ids = Array(params[:item_ids]).reject(&:blank?)
+    sales = sales.joins(sale_items: { product: :item }).where(items: { id: item_ids }).distinct if item_ids.present?
     sales
   end
 

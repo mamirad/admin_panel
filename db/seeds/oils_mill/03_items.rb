@@ -8,6 +8,7 @@
 	["Cottonseed", "SEED-COTTON", :raw_material, :kg],
 	["Cottonseed Oil", "OIL-COTTON", :finished_good, :kg],
 	["Cotton Oil Cake", "BYPRODUCT-COTTON-OIL-CAKE", :finished_good, :kg],
+	["sesameseed", "SEED-SESAME", :raw_material, :kg],
   ["Sesameseed Oil", "OIL-SESAME", :finished_good, :kg],
 	["Sesame Oil Cake", "BYPRODUCT-SESAME-OIL-CAKE", :finished_good, :kg],
 	["Wanda", "BYPRODUCT-WANDA", :finished_good, :bag],

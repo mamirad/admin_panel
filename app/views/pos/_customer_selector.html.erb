@@ -1,20 +1,33 @@
 <%= turbo_frame_tag "pos_customer_selector" do %>
   <div>
-    <label class="font-weight-bold" for="pos-customer">Customer</label>
-              <%#= form.collection_select :item_id, Item.order(:name), :id, :name, { include_blank: "Select an item" }, class: "form-control select2" %>
+    <label class="font-weight-bold" for="pos-customer">
+      Customer
+    </label>
 
-    <select id="pos-customer" class="form-control select2" data-pos-customer data-action="change->pos#selectCustomer">
-
+    <select
+      id="pos-customer"
+      class="form-control select2"
+      data-controller="select2"
+      data-pos-customer
+      data-action="change->pos#selectCustomer"
+    >
       <option value="">Walk-in</option>
-      <% @customers&.each do |customer| %>
-        <% if customer.nil? %>
-            <option value="0">Walk-in</option>
-        <% else %>
-            <option value="<%= customer.id %>" <%= "selected" if @cart.customer_id.to_i == customer.id.to_i %>><%= customer.name %></option>
-        <% end %>
+
+      <% customers&.each do |customer| %>
+        <option
+          value="<%= customer.id %>"
+          <%= "selected" if cart.customer_id.to_i == customer.id.to_i %>
+        >
+          <%= customer.name %>
+        </option>
       <% end %>
     </select>
-    <button type="button" class="btn btn-outline-primary btn-sm mt-2" data-action="click->pos#openNewCustomer">
+
+    <button
+      type="button"
+      class="btn btn-outline-primary btn-sm mt-2"
+      data-action="click->pos#openNewCustomer"
+    >
       Add customer
     </button>
   </div>

@@ -84,7 +84,7 @@ class SalesController < ApplicationController
   private
 
   def filtered_sales
-    sales = Sale.includes(:business_partner).order(sold_at: :desc)
+    sales = Sale.includes(:business_partner).order(business_partner_id: :desc, sold_at: :desc)
     sales = sales.where("sold_at >= ?", Date.current.beginning_of_day) if params[:date].blank?
     sales = sales.where(sold_at: Date.parse(params[:date]).all_day) if params[:date].present?
     sales = sales.where(status: params[:status]) if params[:status].present?

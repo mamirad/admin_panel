@@ -6,13 +6,16 @@ export default class extends Controller {
   connect() {
     this.selectedLineIndex = -1
     this.handleKeyboard = this.handleKeyboard.bind(this)
+    this.handleCustomerChange = (event) => this.selectCustomer(event)
     document.addEventListener('keydown', this.handleKeyboard)
+    $(this.element).on('change', '[data-pos-customer]', this.handleCustomerChange)
     this.focusSearchInput()
     this.hideResults()
   }
 
   disconnect() {
     document.removeEventListener('keydown', this.handleKeyboard)
+    $(this.element).off('change', '[data-pos-customer]', this.handleCustomerChange)
   }
 
   handleKeyboard(event) {

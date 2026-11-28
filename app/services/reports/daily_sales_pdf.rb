@@ -20,12 +20,13 @@ module Reports
       Prawn::Document.new(page_size: "LETTER", page_layout: :landscape, margin: PAGE_MARGIN) do |pdf|
         pdf.font "Helvetica"
         draw_title(pdf)
+        draw_sold_products(pdf)
         draw_table(
           pdf,
-          "Sold Products Detail",
-          ["Customer", "Product Name", "Qty", "Total Amount", "Paid By"],
-          sold_item_rows,
-          [145, 210, 70, 145, 158]
+          "Credit (Udhaar) Sales",
+          ["Customer", "Product", "Rate", "Qty", "Total"],
+          credit_sale_rows,
+          [150, 210, 130, 90, 148]
         )
         draw_table(
           pdf,
@@ -34,14 +35,7 @@ module Reports
           product_summary_rows,
           [390, 120, 218]
         )
-        draw_table(
-          pdf,
-          "Credit (Udhaar) Sales",
-          ["Customer", "Product", "Rate", "Qty", "Total"],
-          credit_sale_rows,
-          [150, 210, 130, 90, 148]
-        )
-        draw_summary(pdf, @report.summary(@date))
+        # draw_summary(pdf, @report.summary(@date))
         pdf.number_pages(
           "Page <page> of <total>",
           at: [pdf.bounds.right - 100, 0],
@@ -65,26 +59,107 @@ module Reports
       pdf.move_down 14
     end
 
-    def sold_item_rows
+    def draw_sold_products(pdf)
+      headers = ["Customer", "Sale At", "Qty", "Total Amount", "Paid By"]
+      widths = [140, 145, 100, 150, 193]
       rows = @report.sold_items(@date)
-      rows = [{ customer: "No sales", product_name: nil, quantity: nil, total_amount: nil, paid_by: nil }, *rows] if rows.length == 1
-      rows.map do |row|
-        [row[:customer] == "TOTAL" ? "TOTAL" : row[:customer], row[:product_name], quantity(row[:quantity]),
-         row[:total_amount] && money(row[:total_amount]), row[:paid_by]]
+      total_row = rows.last
+      item_rows = rows[0...-1]
+
+      ensure_space(pdf, 44 + TABLE_HEADER_HEIGHT + ROW_HEIGHT)
+      pdf.text "Sold Products Detail", size: 11, style: :bold
+      pdf.move_down 5
+
+      if item_rows.empty?
+        draw_table_header(pdf, headers, widths)
+        draw_table_row(pdf, ["No sales", nil, nil, nil, nil], widths)
+      else
+        item_rows.group_by { |row| row[:product_name] }.sort_by { |name, _| name.to_s.downcase }.each do |product_name, product_rows|
+          product_rows.sort_by! do |row|
+            partner_id = row[:business_partner_id]
+            [partner_id.nil? ? 1 : 0, -(partner_id || 0), -(row[:sold_at]&.to_f || 0)]
+          end
+
+          ensure_space(pdf, ROW_HEIGHT + TABLE_HEADER_HEIGHT + ROW_HEIGHT)
+          draw_sold_product_heading(pdf, product_name, widths)
+          draw_table_header(pdf, headers, widths)
+
+          product_rows.each do |row|
+            if pdf.cursor < pdf.bounds.bottom + ROW_HEIGHT
+              pdf.start_new_page
+              draw_sold_product_heading(pdf, product_name, widths)
+              draw_table_header(pdf, headers, widths)
+            end
+            draw_table_row(
+              pdf,
+              [row[:customer], row[:sold_at]&.strftime("%d %b %Y %H:%M"),
+               quantity(row[:quantity], row[:unit_of_measure]), money(row[:total_amount]), row[:paid_by]],
+              widths
+            )
+          end
+
+          if pdf.cursor < pdf.bounds.bottom + ROW_HEIGHT
+            pdf.start_new_page
+            draw_sold_product_heading(pdf, product_name, widths)
+            draw_table_header(pdf, headers, widths)
+          end
+          draw_table_row(
+            pdf,
+            ["TOTAL - #{product_name}", nil,
+             quantity(product_rows.sum { |row| row[:quantity].to_d }, product_rows.first[:unit_of_measure]),
+             money(product_rows.sum { |row| row[:total_amount].to_d }), nil],
+            widths,
+            total_row: true
+          )
+          pdf.move_down 30
+        end
       end
+
+      if pdf.cursor < pdf.bounds.bottom + ROW_HEIGHT
+        pdf.start_new_page
+        draw_table_header(pdf, headers, widths)
+      end
+      draw_table_row(
+        pdf,
+        ["GRAND TOTAL", nil, nil, money(total_row[:total_amount]), nil],
+        widths,
+        total_row: true
+      )
+      pdf.move_down SECTION_GAP
+    end
+
+    def draw_sold_product_heading(pdf, product_name, widths)
+      y = pdf.cursor
+      pdf.fill_color "FEF3C7"
+      pdf.fill_rectangle([0, y], widths.sum, ROW_HEIGHT)
+      pdf.fill_color "111827"
+      pdf.text_box(
+        safe_text(product_name),
+        at: [4, y - 3],
+        width: widths.sum - 8,
+        height: ROW_HEIGHT - 6,
+        size: 14,
+        style: :bold,
+        align: :center,
+        valign: :center
+      )
+      pdf.move_down ROW_HEIGHT
     end
 
     def product_summary_rows
       rows = @report.product_summary(@date)
-      rows = [{ product: "No sales", quantity: nil, total: nil }, *rows] if rows.length == 1
-      rows.map { |row| [row[:product], quantity(row[:quantity]), row[:total] && money(row[:total])] }
+      rows = [{ product: "No sales", quantity: nil, unit_of_measure: nil, total: nil }, *rows] if rows.length == 1
+      rows.map do |row|
+        [row[:product], quantity(row[:quantity], row[:unit_of_measure]), row[:total] && money(row[:total])]
+      end
     end
 
     def credit_sale_rows
       rows = @report.credit_sales(@date)
-      rows = [{ customer: "No sales", product: nil, rate: nil, quantity: nil, total: nil }, *rows] if rows.length == 1
+      rows = [{ customer: "No sales", product: nil, rate: nil, quantity: nil, unit_of_measure: nil, total: nil }, *rows] if rows.length == 1
       rows.map do |row|
-        [row[:customer], row[:product], row[:rate] && money(row[:rate]), quantity(row[:quantity]),
+        [row[:customer], row[:product], row[:rate] && money(row[:rate]),
+         quantity(row[:quantity], row[:unit_of_measure]),
          row[:total] && money(row[:total])]
       end
     end
@@ -182,10 +257,10 @@ module Reports
       index.positive? && (index == length - 1 || index == length - 2 || length == 3 && index == 1)
     end
 
-    def quantity(value)
+    def quantity(value, unit_of_measure = nil)
       return if value.nil?
 
-      value.to_d.to_s("F")
+      ApplicationController.helpers.top_product_quantity(value, unit_of_measure)
     end
 
     def money(value)
@@ -193,7 +268,7 @@ module Reports
     end
 
     def number_with_delimiter(number, **options)
-      ActionController::Base.helpers.number_with_delimiter(number, **options)
+      ApplicationController.helpers.number_with_delimiter(number, **options)
     end
 
     def safe_text(value)

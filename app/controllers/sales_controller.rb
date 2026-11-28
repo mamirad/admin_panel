@@ -7,7 +7,8 @@ class SalesController < ApplicationController
 
     respond_to do |format|
       format.html do
-        @sales = sales.paginate(page: params[:page], per_page: 25)
+        @sales = sales.includes(sale_items: { product: :item })
+                      .paginate(page: params[:page], per_page: 25)
         @customers = BusinessPartner.where(partner_type: :customer).order(:name)
         @items = Item.order(:name)
       end
@@ -15,7 +16,8 @@ class SalesController < ApplicationController
         send_data Reports::SalesPdf.new(sales: sales).render,
           filename: "sales-#{Date.current}.pdf",
           type: "application/pdf",
-          disposition: "attachment"
+          disposition: "inline",
+          stream: false
       end
     end
   rescue ArgumentError
@@ -36,7 +38,7 @@ class SalesController < ApplicationController
     send_data Reports::DailySalesPdf.new(date: report_date).render,
               filename: "daily-sales-#{report_date.iso8601}.pdf",
               type: "application/pdf",
-              disposition: "attachment"
+              disposition: "inline"
   end
 
   def show

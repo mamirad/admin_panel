@@ -14,8 +14,46 @@
       <%= form.submit "Download PDF Report", class: "btn btn-primary" %>
     </div>
   <% end %>
-  <div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover mb-0 align-middle"><thead><tr><th>Invoice</th><th>Time</th><th>Customer</th><th>Subtotal</th><th>Discount</th><th>Tax</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>
-    <% @sales.each do |sale| %><tr><td><%= link_to sale.invoice_no, sale_path(sale), class: "fw-semibold" %></td><td><%= l sale.sold_at, format: :short %></td><td><%= sale.business_partner&.name || "Walk-in" %></td><td><%= number_to_currency(sale.subtotal, unit: "PKR ") %></td><td><%= number_to_currency(sale.discount, unit: "PKR ") %></td><td><%= number_to_currency(sale.tax, unit: "PKR ") %></td><td class="fw-semibold"><%= number_to_currency(sale.total, unit: "PKR ") %></td><td><%= number_to_currency(sale.paid_amount, unit: "PKR ") %></td><td><%= number_to_currency(sale.balance_due, unit: "PKR ") %></td><td><span class="badge bg-<%= sale.paid? ? "success" : sale.cancelled? ? "secondary" : "warning" %>"><%= sale.status.humanize %></span></td></tr><% end %>
-  </tbody></table></div></div>
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Time</th>
+            <th>Items</th>
+            <th>Customer</th>
+            <th>Subtotal</th>
+            <th>Discount</th>
+            <th>Tax</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @sales.each do |sale| %>
+            <tr>
+              <td><%= link_to sale.invoice_no, sale_path(sale), class: "fw-semibold" %></td>
+              <td><%= l sale.sold_at, format: :short %></td>
+              <td>
+                <% item_names = sale.sale_items.map { |sale_item| sale_item.product.item.name }.sort %>
+                <%= item_names.any? ? safe_join(item_names, ", ") : "—" %>
+              </td>
+              <td><%= sale.business_partner&.name || "Walk-in" %></td>
+              <td><%= number_to_currency(sale.subtotal, unit: "PKR ") %></td>
+              <td><%= number_to_currency(sale.discount, unit: "PKR ") %></td>
+              <td><%= number_to_currency(sale.tax, unit: "PKR ") %></td>
+              <td class="fw-semibold"><%= number_to_currency(sale.total, unit: "PKR ") %></td>
+              <td><%= number_to_currency(sale.paid_amount, unit: "PKR ") %></td>
+              <td><%= number_to_currency(sale.balance_due, unit: "PKR ") %></td>
+              <td><span class="badge bg-<%= sale.paid? ? "success" : sale.cancelled? ? "secondary" : "warning" %>"><%= sale.status.humanize %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
   <div class="mt-3"><%= render "shared/will_paginate", scope: @sales %></div>
 </div>

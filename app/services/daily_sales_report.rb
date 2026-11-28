@@ -15,8 +15,11 @@ class DailySalesReport
     lines = sale_items_for(date).map do |sale_item|
       {
         customer: sale_item.sale.business_partner&.name || "Walk-in",
+        business_partner_id: sale_item.sale.business_partner_id,
+        sold_at: sale_item.sale.sold_at,
         product_name: sale_item.product.item.name,
         quantity: sale_item.quantity.to_d,
+        unit_of_measure: sale_item.product.unit_of_measure,
         total_amount: money(sale_item.line_total),
         paid_by: paid_by(sale_item.sale)
       }
@@ -31,6 +34,7 @@ class DailySalesReport
       {
         product: product_lines.first.product.item.name,
         quantity: product_lines.sum { |sale_item| sale_item.quantity.to_d },
+        unit_of_measure: product_lines.first.product.unit_of_measure,
         total: sum_money(product_lines, :line_total)
       }
     end
@@ -62,6 +66,7 @@ class DailySalesReport
           product: sale_item.product.item.name,
           rate: money(sale_item.unit_price),
           quantity: sale_item.quantity.to_d,
+          unit_of_measure: sale_item.product.unit_of_measure,
           total: share
         }
       end

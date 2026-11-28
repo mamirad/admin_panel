@@ -2,7 +2,7 @@ module HomeHelper
   def top_product_quantity(quantity, unit_of_measure)
     quantity = quantity.to_d
     unit_of_measure = unit_of_measure.to_s
-    if unit_of_measure == "kg" && quantity > 40
+    if unit_of_measure == "kg" && quantity >= 40
       maunds, remaining_kg = quantity.divmod(40)
       parts = []
       parts << "#{number_with_precision(maunds, precision: 0)} maund" if maunds.positive?

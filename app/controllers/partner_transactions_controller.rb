@@ -6,14 +6,29 @@ class PartnerTransactionsController < ApplicationController
   end
 
   def new
-    @transaction = @business_partner.partner_transactions.new(transaction_date: Date.current)
+    prepare_form
+    @transaction = if @business_partner
+      @business_partner.partner_transactions.new(transaction_date: Date.current)
+    else
+      PartnerTransaction.new(transaction_date: Date.current)
+    end
     load_outstanding_sales
   end
 
   def create
+    prepare_form
+    unless @business_partner
+      @transaction = PartnerTransaction.new(transaction_date: Date.current)
+      @transaction.errors.add(:business_partner, "must be selected")
+      return render :new, status: :unprocessable_entity
+    end
+
     @transaction = @business_partner.partner_transactions.new(transaction_params)
     if @business_partner.customer?
-      return render :new, status: :unprocessable_entity unless @transaction.valid?
+      unless @transaction.valid?
+        load_outstanding_sales
+        return render :new, status: :unprocessable_entity
+      end
 
       unapplied_amount = Sales::AllocatePartnerPayment.new(
         business_partner: @business_partner,
@@ -48,7 +63,13 @@ class PartnerTransactionsController < ApplicationController
   private
 
   def set_business_partner
-    @business_partner = BusinessPartner.find(params[:business_partner_id])
+    @business_partner = BusinessPartner.find(params[:business_partner_id]) if params[:business_partner_id].present?
+  end
+
+  def prepare_form
+    @business_partner_selectable = params[:business_partner_selectable] == "true" ||
+      [new_partner_transaction_path, partner_transactions_path].include?(request.path)
+    @business_partners = BusinessPartner.order(:name) if @business_partner_selectable
   end
 
   def transaction_params
@@ -62,7 +83,7 @@ class PartnerTransactionsController < ApplicationController
   end
 
   def load_outstanding_sales
-    return unless @business_partner.customer?
+    return unless @business_partner&.customer?
 
     @outstanding_sales = @business_partner.sales
       .where(status: %i[unpaid partially_paid])

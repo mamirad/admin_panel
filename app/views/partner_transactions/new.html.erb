@@ -6,9 +6,13 @@
           <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
             <div>
               <p class="text-muted mb-1">Partner payment</p>
-              <h1 class="h3 mb-0">Record payment for <%= @business_partner.name %></h1>
+              <h1 class="h3 mb-0"><%= @business_partner ? "Record payment for #{@business_partner.name}" : "Record partner payment" %></h1>
             </div>
-            <%= link_to "Back to ledger", business_partner_partner_transactions_path(@business_partner), class: "btn btn-outline-secondary btn-sm" %>
+            <% if @business_partner %>
+              <%= link_to "Back to ledger", business_partner_partner_transactions_path(@business_partner), class: "btn btn-outline-secondary btn-sm" %>
+            <% else %>
+              <%= link_to "Back to business partners", business_partners_path, class: "btn btn-outline-secondary btn-sm" %>
+            <% end %>
           </div>
         </div>
 
@@ -24,7 +28,21 @@
             </div>
           <% end %>
 
-          <%= form_with model: [@business_partner, @transaction], local: true, html: { class: "row g-3" } do |form| %>
+          <%= form_with model: @transaction,
+            url: (@business_partner_selectable ? partner_transactions_path : business_partner_partner_transactions_path(@business_partner)),
+            local: true, html: { class: "row g-3" } do |form| %>
+            <% if @business_partner_selectable %>
+              <%= hidden_field_tag :business_partner_selectable, true %>
+              <div class="col-12">
+                <%= label_tag :business_partner_id, "Business partner", class: "form-label" %>
+                <%= select_tag :business_partner_id,
+                  options_from_collection_for_select(@business_partners, :id, :name, @business_partner&.id),
+                  include_blank: "Select business partner",
+                  required: true,
+                  class: "form-control select2" %>
+              </div>
+            <% end %>
+
             <div class="col-md-6">
               <%= form.label :amount, class: "form-label" %>
               <div class="input-group">
@@ -38,7 +56,7 @@
               <%= form.date_field :transaction_date, required: true, class: "form-control form-control-lg" %>
             </div>
 
-            <% if @business_partner.customer? %>
+            <% if @business_partner&.customer? %>
               <div class="col-12">
                 <%= label_tag :sale_id, "Apply to sale (optional)", class: "form-label" %>
                 <%= select_tag :sale_id,
@@ -60,7 +78,7 @@
             </div>
 
             <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-              <%= link_to "Cancel", business_partner_partner_transactions_path(@business_partner), class: "btn btn-outline-secondary" %>
+              <%= link_to "Cancel", (@business_partner_selectable ? business_partners_path : business_partner_partner_transactions_path(@business_partner)), class: "btn btn-outline-secondary" %>
               <%= form.submit "Record payment", class: "btn btn-primary px-4" %>
             </div>
           <% end %>

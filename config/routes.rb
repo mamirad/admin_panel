@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :partner_transactions, only: [:new, :create]
   resources :business_partners do
     resources :partner_transactions, only: [:index, :new, :create]
   end

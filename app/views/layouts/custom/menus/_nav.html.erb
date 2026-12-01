@@ -170,6 +170,8 @@
       </div>
     </div>
     <%=nav_link_to(sales_path,'Sales',"M4 5h16v15H4zM8 9h8M8 13h3M8 17h8", data: {turbo: true, turbo_frame: "_top", controller: "browser_url", action: "click->browser-url#push"})%>
+    <%=nav_link_to(new_partner_transaction_path,'Record Payment',"M4 5h16v15H4zM8 9h8M8 13h3M8 17h8", data: {turbo: true, turbo_frame: "_top", controller: "browser_url", action: "click->browser-url#push"})%>
+
     <div class="app-header__dropdown dropdown">
       <% partner_menu_active = %w[business_partners partner_transactions].include?(controller_name) %>
       <button class="app-header__link app-header__dropdown-toggle<%= ' is-active' if partner_menu_active %>" type="button" id="partnerMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

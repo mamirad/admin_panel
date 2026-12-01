@@ -38,7 +38,7 @@
                 <%= select_tag :business_partner_id,
                   options_from_collection_for_select(@business_partners, :id, :name, @business_partner&.id),
                   include_blank: "Select business partner",
-                  required: true,
+                  required: true, autofocus: true,
                   class: "form-control select2" %>
               </div>
             <% end %>
@@ -87,3 +87,12 @@
     </div>
   </div>
 </div>
+<script>
+  $(document).ready(function() {
+  // Initialize Select2
+  $('#business_partner_id').select2();
+
+  // Open the dropdown and focus the search input
+  $('#business_partner_id').select2('open');
+});
+</script>

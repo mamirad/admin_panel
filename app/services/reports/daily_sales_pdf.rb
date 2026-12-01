@@ -31,9 +31,9 @@ module Reports
         draw_table(
           pdf,
           "Sale Summary by Product",
-          ["Product", "Qty", "Total"],
+          ["Product", "Qty", "Total", "AVG Rate"],
           product_summary_rows,
-          [390, 120, 218]
+          [350, 80, 178, 120]
         )
         # draw_summary(pdf, @report.summary(@date))
         pdf.number_pages(
@@ -103,11 +103,13 @@ module Reports
             draw_sold_product_heading(pdf, product_name, widths)
             draw_table_header(pdf, headers, widths)
           end
+          total_qty = product_rows.sum { |row| row[:quantity].to_d }
+          total_amount = product_rows.sum { |row| row[:total_amount].to_d }
           draw_table_row(
             pdf,
-            ["TOTAL - #{product_name}", nil,
-             quantity(product_rows.sum { |row| row[:quantity].to_d }, product_rows.first[:unit_of_measure]),
-             money(product_rows.sum { |row| row[:total_amount].to_d }), nil],
+            ["TOTAL - #{product_name}", "AVG RATE: #{money((total_amount / total_qty).round(2))}",
+             quantity(total_qty, product_rows.first[:unit_of_measure]),
+             money(total_amount), nil],
             widths,
             total_row: true
           )
@@ -150,7 +152,7 @@ module Reports
       rows = @report.product_summary(@date)
       rows = [{ product: "No sales", quantity: nil, unit_of_measure: nil, total: nil }, *rows] if rows.length == 1
       rows.map do |row|
-        [row[:product], quantity(row[:quantity], row[:unit_of_measure]), row[:total] && money(row[:total])]
+        [row[:product], quantity(row[:quantity], row[:unit_of_measure]), row[:total] && money(row[:total]), ("#{money((row[:total] / row[:quantity]).round(2))} / #{row[:unit_of_measure]}" rescue nil)]
       end
     end
 

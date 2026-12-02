@@ -1,6 +1,10 @@
 <% unless flash.empty? %>
+      <% if %w[success error].include?(flash[:beep]) %>
+        <div data-controller="beep" data-beep-kind-value="<%= flash[:beep] %>" hidden></div>
+      <% end %>
       <script type="text/javascript">
           <% flash.each do |f| %>
+            <% next if f[0].to_s == 'beep' %>
             <% type = f[0].to_s.gsub('alert', 'error').gsub('notice', 'info') %>
             <%if f[1].class.to_s == 'Array'%>
               <%f[1].each do |msg| %>

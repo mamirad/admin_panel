@@ -12,11 +12,13 @@ class PartnerTransactionsController < ApplicationController
     else
       PartnerTransaction.new(transaction_date: Date.current)
     end
+    @transaction.account_id ||= Plutus::Account.find_by(name: "Cash")&.id
     load_outstanding_sales
   end
 
   def create
     prepare_form
+    load_outstanding_sales
     unless @business_partner
       @transaction = PartnerTransaction.new(transaction_date: Date.current)
       @transaction.errors.add(:business_partner, "must be selected")
@@ -26,7 +28,6 @@ class PartnerTransactionsController < ApplicationController
     @transaction = @business_partner.partner_transactions.new(transaction_params)
     if @business_partner.customer?
       unless @transaction.valid?
-        load_outstanding_sales
         return render :new, status: :unprocessable_entity
       end
 
@@ -45,18 +46,19 @@ class PartnerTransactionsController < ApplicationController
       else
         "Payment recorded and applied to outstanding sales."
       end
-      redirect_to business_partner_partner_transactions_path(@business_partner), notice: notice
+      flash[:beep] = "success"
+      redirect_to new_partner_transaction_path, notice: notice
       return
     end
 
     if @transaction.save
-      redirect_to business_partner_partner_transactions_path(@business_partner), notice: "Payment recorded."
+      flash[:beep] = "success"
+      redirect_to new_partner_transaction_path
     else
       render :new, status: :unprocessable_entity
     end
   rescue Sales::AllocatePartnerPayment::Error => error
     @transaction.errors.add(:base, error.message)
-    load_outstanding_sales
     render :new, status: :unprocessable_entity
   end
 

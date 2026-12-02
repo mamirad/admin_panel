@@ -8,6 +8,7 @@
 //= link controllers/inventories_controller.js
 //= link controllers/production_inputs_controller.js
 //= link controllers/select2_controller.js
+//= link controllers/beep_controller.js
 
 
 //= link plutus/application.css

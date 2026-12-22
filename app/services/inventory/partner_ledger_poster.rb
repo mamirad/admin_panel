@@ -15,7 +15,8 @@ class Inventory::PartnerLedgerPoster
   private
 
   def total_amount
-    @inventory.quantity.to_d * @inventory.unit_purchase_cost.to_d
+    expense = @inventory.expenses.sum(:amount).to_d
+    (@inventory.quantity.to_d *  @inventory.unit_purchase_cost.to_d) - expense
   end
 
   def create_payment_if_settled

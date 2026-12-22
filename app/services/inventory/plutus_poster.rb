@@ -2,7 +2,8 @@
 class Inventory::PlutusPoster
   def initialize(txn)
     @txn = txn
-    @amount = txn.quantity.abs * txn.unit_purchase_cost
+    expense = @txn.expenses.sum(:amount).to_d
+    @amount = (@txn.quantity.abs * @txn.unit_purchase_cost) - expense
   end
 
   def call

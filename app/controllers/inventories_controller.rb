@@ -37,6 +37,7 @@ class InventoriesController < ApplicationController
     @inventory = Inventory.new
     @inventory.transaction_type = params[:transaction_type].presence || :purchase
     @inventory.transaction_date = Date.current
+    @inventory.credit = Plutus::Account.find_by(name: "Accounts Payable").id
     respond_to do |format|
       format.html
       format.turbo_stream do
@@ -172,6 +173,7 @@ class InventoriesController < ApplicationController
         :business_partner_id,
         :transaction_type,
         :quantity,
+        :total_inventory_amount,
         :unit_purchase_cost,
         :unit_sale_cost,
         :unit_of_measure,
@@ -187,7 +189,16 @@ class InventoriesController < ApplicationController
         :reference_type,
         :reference_id,
         :note,
-        :credit
+        :credit,
+        expenses_attributes: [[
+          :id,
+          :date_at,
+          :amount,
+          :details,
+          :expense_account_id,
+          :payment_account_id,
+          :_destroy
+        ]]
       ])
     end
 end

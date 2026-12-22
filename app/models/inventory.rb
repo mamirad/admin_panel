@@ -4,6 +4,8 @@ class Inventory < ApplicationRecord
   belongs_to :item
   belongs_to :warehouse
   belongs_to :business_partner, optional: true
+  has_many :expenses, inverse_of: :inventory, dependent: :nullify
+  accepts_nested_attributes_for :expenses, allow_destroy: true, reject_if: :blank_expense?
 
   INCREASE_TYPES = %w[purchase transfer_in adjustment_increase return_inbound production_output].freeze
   DECREASE_TYPES = %w[sale transfer_out adjustment_decrease return_outbound write_off].freeze
@@ -40,12 +42,14 @@ class Inventory < ApplicationRecord
     set: 10
   }, default: :pcs
 
-  attr_accessor :debit, :credit
+  attr_accessor :debit, :credit, :total_inventory_amount
 
   validates :quantity, :unit_purchase_cost, :transaction_date, :transaction_type, presence: true
   validates :quantity, :unit_purchase_cost, numericality: { greater_than: 0 }
+  validates :total_inventory_amount, numericality: { greater_than: 0 }, allow_blank: true
   validates :status, :unit_of_measure, presence: true
 
+  before_validation :calculate_unit_purchase_cost_from_total_amount
   after_create :post_plutus_entry
   after_create :post_partner_transaction
   before_create :set_remaining_quantity
@@ -54,6 +58,22 @@ class Inventory < ApplicationRecord
 
   def set_remaining_quantity
     self.remaining_quantity = quantity
+  end
+
+  def blank_expense?(attributes)
+    attributes["amount"].blank? &&
+      attributes["expense_account_id"].blank? &&
+      attributes["payment_account_id"].blank? &&
+      attributes["details"].blank?
+  end
+
+  def calculate_unit_purchase_cost_from_total_amount
+    total_amount = total_inventory_amount.to_d
+    quantity_value = quantity.to_d
+    return unless total_amount.positive? && quantity_value.positive?
+
+    expense_total = expenses.reject(&:marked_for_destruction?).sum { |expense| expense.amount.to_d }
+    self.unit_purchase_cost = ((total_amount + expense_total) / quantity_value).round(3)
   end
 
   def signed_quantity

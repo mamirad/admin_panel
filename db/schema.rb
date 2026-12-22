@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -124,8 +124,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
     t.integer "payment_account_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "inventory_id"
     t.index ["date_at"], name: "index_expenses_on_date_at"
     t.index ["expense_account_id"], name: "index_expenses_on_expense_account_id"
+    t.index ["inventory_id"], name: "index_expenses_on_inventory_id"
     t.index ["payment_account_id"], name: "index_expenses_on_payment_account_id"
   end
 
@@ -488,6 +490,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_000000) do
   add_foreign_key "coupon_redemptions", "coupons"
   add_foreign_key "coupon_redemptions", "sales"
   add_foreign_key "coupons", "business_partners"
+  add_foreign_key "expenses", "inventories"
   add_foreign_key "expenses", "plutus_accounts", column: "expense_account_id"
   add_foreign_key "expenses", "plutus_accounts", column: "payment_account_id"
   add_foreign_key "inventories", "items"

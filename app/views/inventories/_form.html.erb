@@ -1,4 +1,4 @@
-<%= form_with(model: inventory, local: true, data: { turbo: true, controller: 'browser_url', action: "click->browser-url#push" }) do |form| %>
+<%= form_with(model: inventory, local: true, data: { turbo: true, controller: "browser-url inventory-cost", action: "click->browser-url#push input->inventory-cost#calculate change->inventory-cost#calculate" }) do |form| %>
   <% if inventory.errors.any? %>
     <div class="alert alert-danger">
       <strong><%= pluralize(inventory.errors.count, "error") %> prevented this movement from being saved:</strong>
@@ -17,29 +17,33 @@
     </div>
     <div class="card-body">
       <div class="row">
-        <div class="col-md-6 mb-3">
+        <div class="col-md-2 mb-3">
           <%= form.label :transaction_type, "Movement type", class: "font-weight-bold" %>
           <%= form.select :transaction_type, Inventory.transaction_types.keys.map { |type| [type.humanize, type] }, {}, class: "form-control select2" %>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-2 mb-3">
           <%= form.label :transaction_date, "Date", class: "font-weight-bold" %>
           <%= form.date_field :transaction_date, class: "form-control" %>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
           <%= form.label :item_id, "Item", class: "font-weight-bold" %>
           <%= form.collection_select :item_id, Item.order(:name), :id, :name, { include_blank: "Select an item" }, class: "form-control select2" %>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-3 mb-3">
           <%= form.label :warehouse_id, "Warehouse", class: "font-weight-bold" %>
           <%= form.collection_select :warehouse_id, Warehouse.order(:name), :id, :name, { include_blank: "Select a warehouse" }, class: "form-control select2" %>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-4 mb-3">
           <%= form.label :business_partner_id, "Business partner", class: "font-weight-bold" %>
           <%= form.collection_select :business_partner_id, BusinessPartner.where(status: :active).order(:name), :id, :name, { include_blank: "No partner / internal movement" }, class: "form-control select2" %>
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-3 mb-3">
           <%= form.label :quantity, "Quantity", class: "font-weight-bold" %>
-          <%= form.number_field :quantity, min: 0.001, step: "0.001", class: "form-control", placeholder: "0.000" %>
+          <%= form.number_field :quantity, min: 0.001, step: "0.001", class: "form-control", placeholder: "0.000", data: { inventory_cost_target: "quantity" } %>
+        </div>
+        <div class="col-md-3 mb-3">
+          <%= form.label :unit_of_measure, "Unit of measure", class: "font-weight-bold" %>
+          <%= form.select :unit_of_measure, Inventory.unit_of_measures.keys.map { |value| [value.humanize, value] }, {}, class: "form-control" %>
         </div>
       </div>
     </div>
@@ -53,23 +57,26 @@
     <div class="card-body">
       <div class="row">
         <div class="col-md-4 mb-3">
-          <%= form.label :unit_purchase_cost, "Unit purchase cost (PKR)", class: "font-weight-bold" %>
-          <%= form.number_field :unit_purchase_cost, min: 0.01, step: "0.01", class: "form-control" %>
+          <%= form.label :total_inventory_amount, "Total inventory amount (PKR)", class: "font-weight-bold" %>
+          <%= form.number_field :total_inventory_amount, min: 0.01, step: "0.01", class: "form-control", data: { inventory_cost_target: "totalAmount" } %>
+          <small class="form-text text-muted">Temporary calculation input; it is not saved.</small>
+        </div>
+        <div class="col-md-4 mb-3">
+          <%= form.label :unit_purchase_cost, "Minimum unit rate (PKR)", class: "font-weight-bold" %>
+          <%= form.number_field :unit_purchase_cost, min: 0.001, step: "0.001", class: "form-control", data: { inventory_cost_target: "unitCost" } %>
+          <small class="form-text text-muted">Total amount divided by quantity, less the expense amounts below.</small>
         </div>
         <div class="col-md-4 mb-3">
           <%= form.label :unit_sale_cost, "Unit sale cost (PKR)", class: "font-weight-bold" %>
           <%= form.number_field :unit_sale_cost, min: 0.00, step: "0.01", class: "form-control" %>
         </div>
         <div class="col-md-4 mb-3">
-          <%= form.label :credit, "Credit account", class: "font-weight-bold" %>
-          <%= accounts_list(form, "credit") %>
+          <%#= form.label :credit, "Credit account", class: "font-weight-bold" %>
+          <%#= accounts_list(form, "credit") %>
+          <input type="hidden" name="inventory[credit]" value="<%= @inventory.credit %>">
         </div>
       </div>
       <div class="row">
-        <div class="col-md-4 mb-3">
-          <%= form.label :unit_of_measure, "Unit of measure", class: "font-weight-bold" %>
-          <%= form.select :unit_of_measure, Inventory.unit_of_measures.keys.map { |value| [value.humanize, value] }, {}, class: "form-control" %>
-        </div>
         <div class="col-md-4 mb-3">
           <%= form.label :status, "Status", class: "font-weight-bold" %>
           <%= form.select :status, Inventory.statuses.keys.map { |value| [value.to_s.humanize, value] }, {}, class: "form-control" %>
@@ -107,6 +114,30 @@
         <strong>Debit account:</strong> Inventory
         <span class="text-muted ml-2">The system posts the matching debit and credit automatically.</span>
       </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="mb-0">Related expenses</h5>
+        <small class="text-muted">Optional expenses are deducted from the minimum unit rate.</small>
+      </div>
+      <button type="button" class="btn btn-outline-primary" data-action="inventory-cost#add">
+        <span aria-hidden="true">+</span> Add expense
+      </button>
+    </div>
+    <div class="card-body">
+      <div data-inventory-cost-target="container">
+        <%= form.fields_for :expenses do |expense_form| %>
+          <%= render "expense_fields", form: expense_form %>
+        <% end %>
+      </div>
+      <template data-inventory-cost-target="template">
+        <%= form.fields_for :expenses, Expense.new(date_at: Date.current), child_index: "NEW_RECORD" do |expense_form| %>
+          <%= render "expense_fields", form: expense_form %>
+        <% end %>
+      </template>
     </div>
   </div>
 

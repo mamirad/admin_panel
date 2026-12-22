@@ -1,6 +1,7 @@
 class Expense < ApplicationRecord
   include HasPlutusEntry
 
+  belongs_to :inventory, optional: true
   belongs_to :expense_account, class_name: "Plutus::Expense", optional: true
   belongs_to :payment_account, class_name: "Plutus::Asset", optional: true
 

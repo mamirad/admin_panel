@@ -36,5 +36,10 @@ class HomeController < ApplicationController
   end
 
   def doc
+    render json: {
+      "dashboard": {
+        "test": "test"
+      }
+    }   
   end
 end

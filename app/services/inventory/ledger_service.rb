@@ -15,7 +15,7 @@ class Inventory::LedgerService
       increase_codes
     ])
 
-    scope.order(:transaction_date, :id).select(
+    scope.order(transaction_date: :desc).select(
       "inventories.*, SUM(#{case_sql}) OVER (ORDER BY transaction_date, id ROWS UNBOUNDED PRECEDING) AS running_balance"
     )
   end
